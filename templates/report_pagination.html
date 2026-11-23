@@ -1,0 +1,15 @@
+{% macro paginate(paging, endpoint, label) %}
+{% if paging.pages > 1 %}
+<nav class="catalog-pagination" aria-label="{{ label }}">
+  {% if paging.page > 1 %}
+  <a href="{{ url_for(endpoint, page=1) }}">First</a>
+  <a href="{{ url_for(endpoint, page=paging.page - 1) }}">Previous</a>
+  {% endif %}
+  <span aria-current="page">Page {{ paging.page }} of {{ paging.pages }}</span>
+  {% if paging.page < paging.pages %}
+  <a href="{{ url_for(endpoint, page=paging.page + 1) }}">Next</a>
+  <a href="{{ url_for(endpoint, page=paging.pages) }}">Last</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

@@ -1,0 +1,39 @@
+{% extends "report_base.html" %}
+{% from "report_pagination.html" import paginate %}
+{% block report_title %}Overdue Loans{% endblock %}
+{% block report_description %}Active physical loans whose due dates have passed, with patron contact details.{% endblock %}
+{% block report_content %}
+<section class="detail-card" aria-label="Overdue loan results">
+  <p class="report-note"><strong>{{ paging.total }} overdue loans</strong> as of {{ today }}</p>
+  {% if rows %}
+  <div class="detail-table" role="region" aria-label="Overdue loan results table" tabindex="0">
+    <table>
+      <thead><tr>
+        {% for label in ['Loan ID', 'Title', 'Catalog ID', 'Copy', 'Checkout date', 'Due date', 'Days overdue', 'Accrued fine', 'Patron', 'Email', 'Phones', 'Address', 'Membership'] %}
+        <th scope="col">{{ label }}</th>
+        {% endfor %}
+      </tr></thead>
+      <tbody>
+        {% for loan in rows %}
+        <tr>
+          <td>{{ loan.Loan_ID }}</td>
+          <td><a href="{{ url_for('material_detail', catalog_id=loan.Catalog_ID) }}">{{ loan.Title }}</a></td>
+          <td>{{ loan.Catalog_ID }}</td><td>{{ loan.Copy_Number }}</td>
+          <td>{{ loan.Checkout_Date }}</td><td>{{ loan.Due_Date }}</td>
+          <td>{{ loan.overdue_days }}</td><td>${{ loan.accrued_fine }}</td>
+          <td>{{ loan.F_Name }} {{ loan.L_Name }}<br>Card {{ loan.Card_Number }}</td>
+          <td>{{ loan.Email }}</td>
+          <td>{% for phone in phones[loan.Card_Number] %}{{ phone }}{% if not loop.last %}<br>{% endif %}{% else %}None listed{% endfor %}</td>
+          <td>{{ loan.Street }}<br>{{ loan.City }}, {{ loan.State }} {{ loan.Zip }}</td>
+          <td>{{ loan.Membership_Type }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ paginate(paging, 'staff_overdue', 'Overdue loan pages') }}
+  {% else %}
+  <p>There are no overdue loans.</p>
+  {% endif %}
+</section>
+{% endblock %}

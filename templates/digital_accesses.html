@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}My Digital Accesses | Pinecrest Library{% endblock %}
+{% block content %}
+<h1 class="page-heading">My Digital Accesses</h1>
+{% for status, heading, empty_text in [
+  ('Active', 'Currently active', 'You have no active digital sessions.'),
+  ('Completed', 'Completed history', 'You have no completed digital sessions.'),
+  ('Scheduled', 'Future accesses', '')
+] %}
+{% set records = groups[status] %}
+{% if records or empty_text %}
+<section class="detail-card" aria-labelledby="access-{{ status | lower }}">
+  <h2 id="access-{{ status | lower }}">{{ heading }}</h2>
+  {% if records %}
+  <div class="detail-table" role="region" aria-labelledby="access-{{ status | lower }}" tabindex="0">
+    <table>
+      <thead><tr>
+        {% for heading in ['Title', 'Catalog ID', 'Material type', 'Access type', 'Access start', 'Access end', 'Status'] %}
+        <th scope="col">{{ heading }}</th>
+        {% endfor %}
+        {% if status == 'Active' %}<th scope="col">Action</th>{% endif %}
+      </tr></thead>
+      <tbody>
+        {% for access in records %}
+        <tr>
+          <td><a href="{{ url_for('material_detail', catalog_id=access.Catalog_ID) }}">{{ access.Title }}</a></td>
+          <td>{{ access.Catalog_ID }}</td>
+          <td>{{ access.material_type }}</td>
+          <td>{{ access.Access_Type }}</td>
+          <td>{{ access.Access_Start }}</td>
+          <td>{{ access.Access_End if access.Access_End is not none else 'Open-ended' }}</td>
+          <td><span class="copy-status {{ 'available' if status == 'Active' else '' }}">{{ access.access_status }}</span></td>
+          {% if status == 'Active' %}
+          <td>
+            <form method="post" action="{{ url_for('patron_digital_end', access_id=access.Access_ID) }}">
+              <input type="hidden" name="csrf_token" value="{{ g.csrf_token }}">
+              <button type="submit" class="secondary-button" aria-label="End access to {{ access.Title }}">End Access</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>{{ empty_text }}</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endfor %}
+{% endblock %}

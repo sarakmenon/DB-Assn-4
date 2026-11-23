@@ -1,0 +1,31 @@
+{% extends "report_base.html" %}
+{% block report_title %}Loans by Genre and Membership Type{% endblock %}
+{% block report_description %}Counts current and historical physical loans using each patron's current membership type.{% endblock %}
+{% block report_content %}
+<form method="get" action="{{ url_for('staff_genre_membership') }}" class="report-filter detail-card">
+  <div><label for="genre">Genre</label>
+  <select id="genre" name="genre" required>
+    <option value="">Choose a genre</option>
+    {% for option in genres %}
+    <option value="{{ option }}" {% if genre == option %}selected{% endif %}>{{ option }}</option>
+    {% endfor %}
+  </select></div>
+  <button type="submit">Run Report</button>
+</form>
+{% if rows is defined %}
+<section class="detail-card circulation-card" aria-labelledby="genre-heading">
+  <h2 id="genre-heading">{{ genre }}</h2>
+  <p class="report-note"><strong>{{ total }} total loans</strong></p>
+  <div class="detail-table" role="region" aria-labelledby="genre-heading" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Membership type</th><th scope="col">Loans</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr><td>{{ row.Membership_Type }}</td><td>{{ row.loan_count }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

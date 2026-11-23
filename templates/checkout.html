@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Check Out a Copy | Pinecrest Library{% endblock %}
+{% block content %}
+<h1 class="page-heading">Check Out a Copy</h1>
+{% set fields = fields | default({}) %}
+<form method="get" action="{{ url_for('staff_checkout') }}" class="catalog-filters">
+  <div>
+    <label for="patron">Patron card number or email</label>
+    <input id="patron" name="patron" value="{{ fields.get('patron', '') }}" maxlength="255">
+  </div>
+  <div>
+    <label for="material">Catalog ID or title</label>
+    <input id="material" name="material" value="{{ fields.get('material', '') }}" maxlength="255">
+  </div>
+  <div>
+    <label for="copy">Copy number</label>
+    <input id="copy" name="copy" value="{{ fields.get('copy', '') }}" inputmode="numeric" maxlength="10">
+  </div>
+  <div class="catalog-actions"><button type="submit">Find patron and copy</button></div>
+</form>
+
+{% if patron is defined %}
+<section class="detail-card circulation-card">
+  <h2>{{ patron.F_Name }} {{ patron.L_Name }}</h2>
+  <dl class="detail-facts">
+    <div><dt>Card number</dt><dd>{{ patron.Card_Number }}</dd></div>
+    <div><dt>Membership</dt><dd>{{ patron.Membership_Type }}</dd></div>
+    <div><dt>Active loans</dt><dd>{{ active_count }} of {{ patron.Max_Loans }}</dd></div>
+    <div><dt>Loan period</dt><dd>{{ patron.Loan_Period_Days }} days</dd></div>
+    <div><dt>Checkout date</dt><dd>{{ checkout_date }}</dd></div>
+    <div><dt>Due date</dt><dd>{{ due_date }}</dd></div>
+  </dl>
+</section>
+{% endif %}
+
+{% if materials is defined and material is not defined %}
+<section class="detail-card circulation-card">
+  <h2>Select a material</h2>
+  <ul>
+    {% for choice in materials %}
+    <li><a href="{{ url_for('staff_checkout', patron=fields.get('patron', ''), material=choice.Catalog_ID) }}">{{ choice.Title }} ({{ choice.Catalog_ID }})</a></li>
+    {% endfor %}
+  </ul>
+  {% if materials | length == 30 %}<p>Showing up to 30 matches. Refine the title search if needed.</p>{% endif %}
+</section>
+{% elif material is defined %}
+<section class="detail-card circulation-card">
+  <h2>{{ material.Title }}</h2>
+  <p>Catalog ID {{ material.Catalog_ID }}</p>
+  {% if copies %}
+  <div class="detail-table circulation-card" role="region" aria-label="Copies" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Copy number</th><th scope="col">Status</th><th scope="col">Selection</th></tr></thead>
+      <tbody>
+        {% for item in copies %}
+        <tr>
+          <td>{{ item.Copy_Number }}</td>
+          <td>{{ item.Status }}</td>
+          <td>{% if copy and copy.Copy_Number == item.Copy_Number %}Selected{% else %}<a href="{{ url_for('staff_checkout', patron=fields.get('patron', ''), material=material.Catalog_ID, copy=item.Copy_Number) }}">Select copy {{ item.Copy_Number }}</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>No copies are listed for this material.</p>
+  {% endif %}
+
+  {% if copy and patron is defined %}
+    {% if copy.Status != 'Available' %}
+    <p class="notice circulation-card">Copy {{ copy.Copy_Number }} is unavailable ({{ copy.Status }}).</p>
+    {% elif active_count >= patron.Max_Loans %}
+    <p class="notice circulation-card">The patron has reached their maximum loan limit.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('staff_checkout') }}" class="circulation-card">
+      <input type="hidden" name="csrf_token" value="{{ g.csrf_token }}">
+      <input type="hidden" name="card_number" value="{{ patron.Card_Number }}">
+      <input type="hidden" name="catalog_id" value="{{ material.Catalog_ID }}">
+      <input type="hidden" name="copy_number" value="{{ copy.Copy_Number }}">
+      <button type="submit">Confirm Checkout</button>
+    </form>
+    {% endif %}
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

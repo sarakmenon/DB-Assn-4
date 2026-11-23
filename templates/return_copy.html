@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Return a Copy | Pinecrest Library{% endblock %}
+{% block content %}
+<h1 class="page-heading">Return a Copy</h1>
+{% set fields = fields | default({}) %}
+<form method="get" action="{{ url_for('staff_return') }}" class="catalog-filters">
+  {% for name, label in [('loan', 'Loan ID'), ('patron', 'Patron card number or email'), ('catalog_id', 'Catalog ID'), ('copy', 'Copy number'), ('title', 'Material title')] %}
+  <div>
+    <label for="{{ name }}">{{ label }}</label>
+    <input id="{{ name }}" name="{{ name }}" value="{{ fields.get(name, '') }}" maxlength="255"
+           {% if name in ('loan', 'catalog_id', 'copy') %}inputmode="numeric"{% endif %}>
+  </div>
+  {% endfor %}
+  <div class="catalog-actions"><button type="submit">Find active loans</button></div>
+</form>
+
+{% if loans %}
+<section class="detail-card circulation-card">
+  <h2>Active loans</h2>
+  <div class="detail-table" role="region" aria-label="Active loans" tabindex="0">
+    <table>
+      <thead><tr>
+        {% for label in ['Loan ID', 'Patron', 'Material', 'Copy', 'Checkout date', 'Due date', 'Overdue days', 'Estimated fine', 'Return'] %}
+        <th scope="col">{{ label }}</th>
+        {% endfor %}
+      </tr></thead>
+      <tbody>
+        {% for loan in loans %}
+        <tr>
+          <td>{{ loan.Loan_ID }}</td>
+          <td>{{ loan.F_Name }} {{ loan.L_Name }}</td>
+          <td>{{ loan.Title }}</td>
+          <td>{{ loan.Copy_Number }}</td>
+          <td>{{ loan.Checkout_Date }}</td>
+          <td>{{ loan.Due_Date }}</td>
+          <td>{{ loan.days }}</td>
+          <td>${{ loan.fine }}</td>
+          <td>
+            <form method="post" action="{{ url_for('staff_return') }}">
+              <input type="hidden" name="csrf_token" value="{{ g.csrf_token }}">
+              <input type="hidden" name="loan_id" value="{{ loan.Loan_ID }}">
+              <button type="submit" aria-label="Confirm Return of loan {{ loan.Loan_ID }}">Confirm Return</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if loans | length == 30 %}<p>Showing up to 30 active loans. Refine the search if needed.</p>{% endif %}
+</section>
+{% elif fields.values() | select | list and not error %}
+<p class="empty-results circulation-card">No matching active loans.</p>
+{% endif %}
+{% endblock %}

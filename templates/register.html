@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Register | Pinecrest Library{% endblock %}
+{% block main_class %}auth-main auth-wide{% endblock %}
+{% block content %}
+<section class="form-card" aria-labelledby="form-heading">
+<h1 id="form-heading">Register as a patron</h1>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ g.csrf_token }}">
+  <div class="registration-fields">
+  {% for key, label, maxlength, autocomplete in [
+    ('first_name', 'First name', 100, 'given-name'),
+    ('last_name', 'Last name', 100, 'family-name'),
+    ('email', 'Email', 255, 'email'),
+    ('street', 'Street address', 255, 'street-address'),
+    ('zip', 'ZIP code', 10, 'postal-code')
+  ] %}
+    <div>
+    <label for="{{ key }}">{{ label }}</label>
+    <input id="{{ key }}" name="{{ key }}" type="{{ 'email' if key == 'email' else 'text' }}"
+           value="{{ fields.get(key, '') }}" maxlength="{{ maxlength }}"
+           autocomplete="{{ autocomplete }}" required>
+    </div>
+  {% endfor %}
+  <div>
+  <label for="membership">Membership type</label>
+  <select id="membership" name="membership" required>
+    <option value="">Select a membership</option>
+    {% for membership in memberships %}
+      <option {% if fields.get('membership') == membership %}selected{% endif %}>{{ membership }}</option>
+    {% endfor %}
+  </select>
+  </div>
+  </div>
+  <fieldset>
+    <legend>Phone numbers</legend>
+    <div id="phone-fields">
+      {% for phone in phones %}
+        <label for="phone-{{ loop.index }}">{{ 'Primary phone number' if loop.first else 'Additional phone number' }}</label>
+        <input id="phone-{{ loop.index }}" name="phone" type="tel" maxlength="20"
+               value="{{ phone }}" {% if loop.first %}autocomplete="tel" required{% endif %}>
+      {% endfor %}
+    </div>
+    <button class="secondary-button" id="add-phone" type="button" hidden>Add another phone number</button>
+  </fieldset>
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="new-password"
+         aria-describedby="password-length" required>
+  <small id="password-length">Use 8 to 72 UTF-8 bytes. Most common English characters count as one byte.</small>
+  <label for="confirm_password">Confirm password</label>
+  <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required>
+  <button type="submit">Register</button>
+</form>
+<p class="form-footer"><a href="{{ url_for('login') }}">Return to login</a></p>
+</section>
+<script>
+  const addPhone = document.getElementById("add-phone");
+  const phoneFields = document.getElementById("phone-fields");
+  addPhone.hidden = false;
+  addPhone.addEventListener("click", () => {
+    const input = document.createElement("input");
+    input.id = "phone-" + (phoneFields.querySelectorAll("input").length + 1);
+    input.name = "phone";
+    input.type = "tel";
+    input.maxLength = 20;
+    const label = document.createElement("label");
+    label.htmlFor = input.id;
+    label.textContent = "Additional phone number";
+    phoneFields.append(label, input);
+    input.focus();
+  });
+</script>
+{% endblock %}

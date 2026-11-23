@@ -1,0 +1,54 @@
+Statement,Dataset,EXPLAIN access / key (estimated rows per access),TREE root estimated output rows,Actual output or affected rows,Median ms,Timing basis,Run 1,Run 2,Run 3,Run 4,Run 5
+3 Checkout/1,"snapshot, available copy",PATRON: const / PRIMARY (est. 1),1.0,1.0,0.0004,server root iterator,0.0004,0.0004,0.0002,0.0004,0.0001
+3 Checkout/2,"snapshot, available copy",COPY: const / PRIMARY (est. 1),1.0,1.0,0.0003,server root iterator,0.0002,0.0001,0.0003,0.0003,0.0003
+3 Checkout/3,"snapshot, available copy",MEMBERSHIP_RULES: const / PRIMARY (est. 1),1.0,1.0,0.0003,server root iterator,0.0003,0.0003,0.0003,0.0001,0.0002
+3 Checkout/4,"snapshot, available copy",LOAN: range / fk_loan_copy (est. 5),0.5,0.0,0.0341,server root iterator,0.0638,0.0395,0.0341,0.0339,0.033
+3 Checkout/5,"snapshot, available copy",LOAN: ref / fk_loan_patron (est. 31),1.0,1.0,0.0964,server root iterator,0.148,0.11,0.0964,0.0948,0.0937
+3 Checkout/6,"snapshot, available copy",No tables used,1.0,1.0,0.0002,server root iterator,0.0002,0.0002,0.0002,0.0001,0.0001
+3 Checkout/7,"snapshot, available copy",LOAN: ALL / - (est. -),,1,1.2070999946445227,rolled-back client execute,0.9374000073876232,1.2323999835643917,1.2070999946445227,1.0011999984271824,1.3991000014357269
+3 Checkout/8,"snapshot, available copy",COPY: range / PRIMARY (est. 1),,1,1.0310999932698905,rolled-back client execute,1.0310999932698905,0.893300020834431,1.0000999900512397,1.4139999984763563,1.3552999880630523
+3 Checkout/9,"snapshot, available copy",MATERIAL: const / PRIMARY (est. 1),1.0,1.0,0.0002,server root iterator,0.0002,0.0001,0.0002,0.0002,0.0003
+1 ISBN/1,"live, reads only",MATERIAL: ALL / - (est. 49962),,12.0,31.6,server root iterator,30.8,64.3,39.1,31.4,31.6
+1 ISBN/2,"live, reads only",MATERIAL: ALL / - (est. 49962),,6.0,29.5,server root iterator,27.4,29.5,28.9,31.4,31.2
+1 ISBN/3,"live, reads only",No tables used,1.0,1.0,0.0002,server root iterator,0.0004,0.0002,0.0002,0.0002,0.0002
+1 ISBN/4,"live, reads only",isbn: const / ISBN (est. 1); m: const / PRIMARY (est. 1),1.0,1.0,0.0021,server root iterator,0.0029,0.0022,0.0021,0.002,0.0017
+1 ISBN/5,"live, reads only",isbn: const / ISBN (est. 1); m: const / PRIMARY (est. 1),1.0,1.0,0.0012,server root iterator,0.0012,0.0012,0.0012,0.0009,0.001
+1 ISBN/6,"live, reads only",cb: ref / PRIMARY (est. 2); c: eq_ref / PRIMARY (est. 1),,2.0,0.058,server root iterator,1.46,0.058,0.0462,0.0442,0.0619
+1 ISBN/7,"live, reads only",m: const / PRIMARY (est. 1); p: const / PRIMARY (est. 1); d: const / PRIMARY (est. 0); b: const / PRIMARY (est. 1); cd: const / PRIMARY (est. 0); dvd: const / PRIMARY (est. 0); e: const / PRIMARY (est. 0); s: const / PRIMARY (est. 0); a: ref / fk_access_digital (est. 1); a: ref / fk_access_digital (est. 1); cp: ref / PRIMARY (est. 3),1.0,1.0,0.0001,server root iterator,0.0002,0.0001,0.0001,0.0,0.0002
+2 Keyword+genre+language/1,"live, reads only",MATERIAL: ALL / - (est. 49962),,12.0,32.1,server root iterator,30.4,41.4,32.1,32.0,34.9
+2 Keyword+genre+language/2,"live, reads only",MATERIAL: ALL / - (est. 49962),,6.0,33.1,server root iterator,33.1,34.9,38.6,32.7,32.5
+2 Keyword+genre+language/3,"live, reads only",No tables used,1.0,1.0,0.0002,server root iterator,0.0002,0.0001,0.0002,0.0003,0.0003
+2 Keyword+genre+language/4,"live, reads only",m: ALL / - (est. 49962),1.0,1.0,29.0,server root iterator,33.8,32.7,28.1,28.8,29.0
+2 Keyword+genre+language/5,"live, reads only",m: ALL / - (est. 49962),20.0,20.0,34.0,server root iterator,34.7,34.0,33.0,34.0,33.4
+2 Keyword+genre+language/6,"live, reads only",cb: range / PRIMARY (est. 31); c: eq_ref / PRIMARY (est. 1),,31.0,0.437,server root iterator,19.2,0.477,0.437,0.423,0.28
+2 Keyword+genre+language/7,"live, reads only",m: range / PRIMARY (est. 20); p: eq_ref / PRIMARY (est. 1); d: eq_ref / PRIMARY (est. 1); b: eq_ref / PRIMARY (est. 1); cd: eq_ref / PRIMARY (est. 1); dvd: eq_ref / PRIMARY (est. 1); e: eq_ref / PRIMARY (est. 1); s: eq_ref / PRIMARY (est. 1); a: ref / fk_access_digital (est. 6); a: ref / fk_access_digital (est. 6); cp: ref / PRIMARY (est. 2),20.0,20.0,0.906,server root iterator,44.2,0.906,1.74,0.638,0.878
+5 Dashboard/1,"live, reads only",p: const / PRIMARY (est. 1); r: const / PRIMARY (est. 1),1.0,1.0,0.0002,server root iterator,0.0002,0.0002,0.0002,0.0002,0.0001
+5 Dashboard/2,"live, reads only",No tables used,1.0,1.0,0.0002,server root iterator,0.0002,0.0002,0.0001,0.0004,0.0002
+5 Dashboard/3,"live, reads only",LOAN: ref / fk_loan_patron (est. 30),1.0,1.0,0.204,server root iterator,3.01,0.296,0.201,0.187,0.204
+5 Dashboard/4,"live, reads only",l: ref / fk_loan_patron (est. 30); m: eq_ref / PRIMARY (est. 1); p: eq_ref / PRIMARY (est. 1); d: eq_ref / PRIMARY (est. 1); b: eq_ref / PRIMARY (est. 1); cd: eq_ref / PRIMARY (est. 1); dvd: eq_ref / PRIMARY (est. 1); e: eq_ref / PRIMARY (est. 1); s: eq_ref / PRIMARY (est. 1),30.0,0.0,0.135,server root iterator,0.135,0.173,0.141,0.114,0.125
+5 Dashboard/5,"live, reads only",l: ref / fk_loan_patron (est. 30); m: eq_ref / PRIMARY (est. 1); p: eq_ref / PRIMARY (est. 1); d: eq_ref / PRIMARY (est. 1); b: eq_ref / PRIMARY (est. 1); cd: eq_ref / PRIMARY (est. 1); dvd: eq_ref / PRIMARY (est. 1); e: eq_ref / PRIMARY (est. 1); s: eq_ref / PRIMARY (est. 1),20.0,20.0,1.04,server root iterator,93.0,1.04,1.23,0.949,0.81
+5b Dashboard with active loan/1,"snapshot, one overdue loan",p: const / PRIMARY (est. 1); r: const / PRIMARY (est. 1),1.0,1.0,0.0003,server root iterator,0.0002,0.0004,0.0003,0.0005,0.0003
+5b Dashboard with active loan/2,"snapshot, one overdue loan",No tables used,1.0,1.0,0.0003,server root iterator,0.0003,0.0002,0.0003,0.0003,0.0001
+5b Dashboard with active loan/3,"snapshot, one overdue loan",LOAN: ref / fk_loan_patron (est. 32),1.0,1.0,0.139,server root iterator,5.56,0.18,0.139,0.123,0.123
+5b Dashboard with active loan/4,"snapshot, one overdue loan",l: ref / fk_loan_patron (est. 32); m: eq_ref / PRIMARY (est. 1); p: eq_ref / PRIMARY (est. 1); d: eq_ref / PRIMARY (est. 1); b: eq_ref / PRIMARY (est. 1); cd: eq_ref / PRIMARY (est. 1); dvd: eq_ref / PRIMARY (est. 1); e: eq_ref / PRIMARY (est. 1); s: eq_ref / PRIMARY (est. 1),32.0,1.0,0.237,server root iterator,2.57,0.23,0.237,0.506,0.208
+5b Dashboard with active loan/5,"snapshot, one overdue loan",l: ref / fk_loan_patron (est. 32); m: eq_ref / PRIMARY (est. 1); p: eq_ref / PRIMARY (est. 1); d: eq_ref / PRIMARY (est. 1); b: eq_ref / PRIMARY (est. 1); cd: eq_ref / PRIMARY (est. 1); dvd: eq_ref / PRIMARY (est. 1); e: eq_ref / PRIMARY (est. 1); s: eq_ref / PRIMARY (est. 1),20.0,20.0,0.591,server root iterator,15.8,0.591,0.689,0.541,0.554
+6 Overdue/1,"live, reads only",No tables used,1.0,1.0,0.0003,server root iterator,0.0003,0.0003,0.0003,0.0004,0.0002
+6 Overdue/2,"live, reads only",LOAN: ALL / - (est. 498386),1.0,1.0,163.0,server root iterator,311.0,164.0,161.0,163.0,163.0
+6 Overdue/3,"live, reads only",l: ALL / - (est. 498386); r: ALL / - (est. 5); p: eq_ref / PRIMARY (est. 1); z: eq_ref / PRIMARY (est. 1); m: eq_ref / PRIMARY (est. 1),,0.0,226.0,server root iterator,232.0,230.0,226.0,225.0,224.0
+6b Overdue with contact rows/1,"snapshot, one overdue loan",No tables used,1.0,1.0,0.0001,server root iterator,0.0003,0.0004,0.0,0.0001,0.0001
+6b Overdue with contact rows/2,"snapshot, one overdue loan",LOAN: ALL / - (est. 500008),1.0,1.0,160.0,server root iterator,377.0,164.0,160.0,155.0,154.0
+6b Overdue with contact rows/3,"snapshot, one overdue loan",l: ALL / - (est. 500008); r: ALL / - (est. 5); p: eq_ref / PRIMARY (est. 1); z: eq_ref / PRIMARY (est. 1); m: eq_ref / PRIMARY (est. 1),,1.0,226.0,server root iterator,261.0,224.0,232.0,226.0,218.0
+6b Overdue with contact rows/4,"snapshot, one overdue loan",PATRON_PHONE: ref / PRIMARY (est. 1),1.0,1.0,0.0138,server root iterator,0.0221,0.0177,0.0138,0.0138,0.013
+4 Return/1,"snapshot, one overdue loan",LOAN: const / PRIMARY (est. 1),1.0,1.0,0.0002,server root iterator,0.0003,0.0002,0.0001,0.0001,0.0002
+4 Return/2,"snapshot, one overdue loan",PATRON: const / PRIMARY (est. 1),1.0,1.0,0.0002,server root iterator,0.0003,0.0002,0.0001,0.0003,0.0001
+4 Return/3,"snapshot, one overdue loan",COPY: const / PRIMARY (est. 1),1.0,1.0,0.0002,server root iterator,0.0003,0.0002,0.0003,0.0,0.0002
+4 Return/4,"snapshot, one overdue loan",LOAN: const / PRIMARY (est. 1),1.0,1.0,0.0002,server root iterator,0.0001,0.0002,0.0002,0.0001,0.0002
+4 Return/5,"snapshot, one overdue loan",LOAN: range / fk_loan_copy (est. 5),0.5,0.0,0.0457,server root iterator,0.0415,0.0472,0.0497,0.0457,0.0419
+4 Return/6,"snapshot, one overdue loan",MEMBERSHIP_RULES: const / PRIMARY (est. 1),1.0,1.0,0.0002,server root iterator,0.0001,0.0001,0.0003,0.0002,0.0002
+4 Return/7,"snapshot, one overdue loan",No tables used,1.0,1.0,0.0001,server root iterator,0.0,0.0,0.0001,0.0001,0.0003
+4 Return/8,"snapshot, one overdue loan",LOAN: range / PRIMARY (est. 1),,1,1.3117000053171068,rolled-back client execute,3.1478000164497644,2.221500006271526,1.0470999986864626,0.991299981251359,1.3117000053171068
+4 Return/9,"snapshot, one overdue loan",COPY: range / PRIMARY (est. 1),,1,0.8203999896068126,rolled-back client execute,0.9370000043418258,0.7829999958630651,1.0902000067289919,0.8203999896068126,0.7755999977234751
+4 Return/10,"snapshot, one overdue loan",MATERIAL: const / PRIMARY (est. 1),1.0,1.0,0.0002,server root iterator,0.0003,0.0003,0.0001,0.0001,0.0002
+7 Monthly top 10/1,"live, reads only",<derived2>: ALL / - (est. 10); m: eq_ref / PRIMARY (est. 1); p: eq_ref / PRIMARY (est. 1); d: eq_ref / PRIMARY (est. 1); b: eq_ref / PRIMARY (est. 1); cd: eq_ref / PRIMARY (est. 1); dvd: eq_ref / PRIMARY (est. 1); e: eq_ref / PRIMARY (est. 1); s: eq_ref / PRIMARY (est. 1); LOAN: index / fk_loan_copy (est. 498386),,10.0,1219.0,server root iterator,1700.0,1239.0,1184.0,1219.0,1215.0
+8 Genre membership/1,"live, reads only",MATERIAL: ALL / - (est. 49962),,12.0,33.4,server root iterator,31.5,33.4,33.4,33.7,31.8
+8 Genre membership/2,"live, reads only",r: index / PRIMARY (est. 5); <derived2>: ref / <auto_key0> (est. 631); m: ALL / - (est. 49962); l: ref / fk_loan_copy (est. 12); p: eq_ref / PRIMARY (est. 1),,5.0,304.0,server root iterator,424.0,303.0,305.0,299.0,304.0

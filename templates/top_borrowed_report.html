@@ -1,0 +1,30 @@
+{% extends "report_base.html" %}
+{% block report_title %}Top 10 Most-Borrowed Titles{% endblock %}
+{% block report_description %}Counts physical checkout events in the selected month, including active and returned loans.{% endblock %}
+{% block report_content %}
+<form method="get" action="{{ url_for('staff_top_borrowed') }}" class="report-filter detail-card">
+  <div><label for="month">Month and year</label>
+  <input id="month" name="month" type="month" value="{{ month }}" min="1000-01" max="9999-11" required></div>
+  <button type="submit">Run Report</button>
+</form>
+{% if selected_month is defined %}
+<section class="detail-card circulation-card" aria-labelledby="monthly-heading">
+  <h2 id="monthly-heading">{{ selected_month }}</h2>
+  {% if rows %}
+  <div class="detail-table" role="region" aria-labelledby="monthly-heading" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Rank</th><th scope="col">Title</th><th scope="col">Catalog ID</th><th scope="col">Material type</th><th scope="col">Loans</th></tr></thead>
+      <tbody>
+      {% for row in rows %}
+      <tr><td>{{ loop.index }}</td><td><a href="{{ url_for('material_detail', catalog_id=row.Catalog_ID) }}">{{ row.Title }}</a></td>
+          <td>{{ row.Catalog_ID }}</td><td>{{ row.material_type }}</td><td>{{ row.loan_count }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>No loans were recorded in this month.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

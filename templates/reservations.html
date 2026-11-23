@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}My Reservations | Pinecrest Library{% endblock %}
+{% block content %}
+<h1 class="page-heading">My Reservations</h1>
+{% if reservations %}
+<section class="detail-card">
+  <div class="detail-table" role="region" aria-label="My reservations" tabindex="0">
+    <table>
+      <thead><tr>
+        {% for heading in ['Reservation ID', 'Title', 'Catalog ID', 'Material type', 'Placed on', 'Status', 'Action'] %}
+        <th scope="col">{{ heading }}</th>
+        {% endfor %}
+      </tr></thead>
+      <tbody>
+        {% for hold in reservations %}
+        <tr>
+          <td>{{ hold.Reservation_ID }}</td>
+          <td><a href="{{ url_for('material_detail', catalog_id=hold.Catalog_ID) }}">{{ hold.Title }}</a></td>
+          <td>{{ hold.Catalog_ID }}</td>
+          <td>{{ hold.material_type }}</td>
+          <td>{{ hold.Reserve_Date }}</td>
+          <td><span class="copy-status {{ 'available' if hold.Reserve_Status == 'Pending' else '' }}">{{ hold.Reserve_Status }}</span></td>
+          <td>
+            {% if hold.Reserve_Status == 'Pending' %}
+            <form method="post" action="{{ url_for('patron_reservation_cancel', reservation_id=hold.Reservation_ID) }}">
+              <input type="hidden" name="csrf_token" value="{{ g.csrf_token }}">
+              <button type="submit" class="secondary-button" aria-label="Cancel reservation {{ hold.Reservation_ID }}">Cancel Hold</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<p class="empty-results">You have no reservations. Open a title in the <a href="{{ url_for('catalog') }}">catalog</a> to place a hold.</p>
+{% endif %}
+{% endblock %}

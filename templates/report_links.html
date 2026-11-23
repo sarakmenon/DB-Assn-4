@@ -1,0 +1,17 @@
+<section class="report-links circulation-card" aria-label="Available reports">
+  {% if request.endpoint != 'staff_reports' %}
+  <h2><a href="{{ url_for('staff_reports') }}">Reports</a></h2>
+  {% endif %}
+  <div class="report-grid">
+    {% for endpoint, title, description in [
+      ('staff_overdue', 'Overdue Loans', 'Review overdue loans and patron contact details.'),
+      ('staff_top_borrowed', 'Top 10 Most-Borrowed Titles', 'Rank titles by checkouts in a selected month.'),
+      ('staff_genre_membership', 'Loans by Genre and Membership Type', 'Compare borrowing by membership type for a genre.')
+    ] %}
+    <div class="detail-card">
+      <h3><a href="{{ url_for(endpoint) }}">{{ title }}</a></h3>
+      <p>{{ description }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>

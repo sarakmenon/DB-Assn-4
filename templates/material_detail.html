@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}{{ material.Title if material is defined else 'Material not found' }} | Pinecrest Library{% endblock %}
+{% block content %}
+<p class="detail-back"><a href="{{ back_url }}">&larr; Back to Catalog</a></p>
+{% if material is not defined %}
+<h1 class="page-heading">Material not found</h1>
+<p>This catalog item could not be found. Return to the catalog to find another item.</p>
+{% else %}
+<div class="page-heading detail-heading">
+  <p class="portal-label">{{ material.material_type }}</p>
+  <h1>{{ material.Title }}</h1>
+  <p>
+    {% if material.free_units is not none %}
+      {{ material.free_units }} {{ material.availability_label }}
+    {% else %}
+      Availability unknown
+    {% endif %}
+  </p>
+  {% if session.role == 'patron' %}
+  <form method="post" action="{{ url_for('patron_reservation_create') }}" class="circulation-card">
+    <input type="hidden" name="csrf_token" value="{{ g.csrf_token }}">
+    <input type="hidden" name="catalog_id" value="{{ material.Catalog_ID }}">
+    <button type="submit" class="secondary-button">Place Hold</button>
+  </form>
+  {% endif %}
+</div>
+
+{% set subtype_fields = {
+  'Book': [('ISBN', 'ISBN', ''), ('Page count', 'Page_Count', ''), ('Format', 'Format', '')],
+  'CD': [('Track count', 'Track_Count', ''), ('Duration', 'Duration_Min', ' min')],
+  'DVD': [('Runtime', 'Runtime_Min', ' min'), ('MPAA rating', 'MPAA_Rating', ''), ('Region code', 'Region_Code', '')],
+  'E-Book': [('File format', 'File_Format', ''), ('File size', 'File_Size_MB', ' MB'), ('Total licenses', 'Num_Licenses', '')],
+  'Streaming': [('License expiration date', 'License_Expiry', ''), ('Maximum concurrent streams', 'Max_Streams', '')]
+}.get(material.material_type, []) %}
+
+<div class="detail-grid">
+  <section class="detail-card" aria-labelledby="material-info">
+    <h2 id="material-info">Material information</h2>
+    <dl class="detail-facts">
+      {% for label, key in [('Catalog ID', 'Catalog_ID'), ('Material type', 'material_type'), ('Genre', 'Genre'),
+                             ('Language', 'Language'), ('Publication year', 'Pub_Year'), ('Publisher', 'Publisher')] %}
+      <div><dt>{{ label }}</dt><dd>{{ material[key] }}</dd></div>
+      {% endfor %}
+    </dl>
+  </section>
+
+  {% if subtype_fields %}
+  <section class="detail-card" aria-labelledby="format-info">
+    <h2 id="format-info">{{ material.material_type }} details</h2>
+    <dl class="detail-facts">
+      {% for label, key, suffix in subtype_fields %}
+      {% if material[key] is not none %}
+      <div><dt>{{ label }}</dt><dd>{{ material[key] }}{{ suffix }}</dd></div>
+      {% endif %}
+      {% endfor %}
+    </dl>
+  </section>
+  {% endif %}
+</div>
+
+<section class="detail-card" aria-labelledby="creator-heading">
+  <h2 id="creator-heading">Creators and roles</h2>
+  {% if creators %}
+  <div class="detail-table" role="region" aria-labelledby="creator-heading" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Creator</th><th scope="col">Role</th></tr></thead>
+      <tbody>
+        {% for creator in creators %}
+        <tr><td>{{ creator.Name }}</td><td>{{ creator.Role }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>No creators are listed for this material.</p>
+  {% endif %}
+</section>
+
+{% if material.is_physical %}
+<section class="detail-card" aria-labelledby="copies-heading">
+  <h2 id="copies-heading">Physical copies</h2>
+  <dl class="detail-facts">
+    <div><dt>Total copies</dt><dd>{{ copies | length }}</dd></div>
+    <div><dt>Available copies</dt><dd>{{ material.free_units }}</dd></div>
+  </dl>
+  {% if copies %}
+  <div class="detail-table" role="region" aria-labelledby="copies-heading" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          {% for label in ['Copy number', 'Status', 'Shelf location', 'Condition', 'Acquisition date', 'Section', 'Floor'] %}
+          <th scope="col">{{ label }}</th>
+          {% endfor %}
+          {% if session.role == 'staff' %}<th scope="col">Actions</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for copy in copies %}
+        <tr>
+          <td>{{ copy.Copy_Number }}</td>
+          <td><span class="copy-status {{ copy.Status | lower | replace(' ', '-') }}">{{ copy.Status }}</span></td>
+          <td>{{ copy.Location_Desc }}</td>
+          <td>{{ copy.Condition }}</td>
+          <td>{{ copy.Acquisition_Date }}</td>
+          <td>{{ copy.Section }}</td>
+          <td>{{ copy.Floor }}</td>
+          {% if session.role == 'staff' %}
+          <td>{% if copy.Status == 'Available' %}<a href="{{ url_for('staff_checkout', material=material.Catalog_ID, copy=copy.Copy_Number) }}">Checkout<span class="visually-hidden"> copy {{ copy.Copy_Number }}</span></a>{% endif %}</td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>No physical copies are listed.</p>
+  {% endif %}
+</section>
+{% elif material.material_type in ('E-Book', 'Streaming') %}
+{% set ebook = material.material_type == 'E-Book' %}
+{% set units = 'Licenses' if ebook else 'Streams' %}
+<section class="detail-card" aria-labelledby="digital-heading">
+  <h2 id="digital-heading">Digital availability</h2>
+  <dl class="detail-facts">
+    <div><dt>{{ 'Total licenses' if ebook else 'Maximum concurrent streams' }}</dt><dd>{{ material.Num_Licenses if ebook else material.Max_Streams }}</dd></div>
+    <div><dt>{{ units }} currently in use</dt><dd>{{ material.units_in_use }}</dd></div>
+    <div><dt>{{ units }} currently free</dt><dd>{{ material.free_units }}</dd></div>
+  </dl>
+  {% if material.license_expired %}
+  <p class="notice">The streaming license has expired.</p>
+  {% elif not material.free_units %}
+  <p class="notice">{{ 'No e-book licenses are currently free.' if ebook else 'No streaming slots are currently free.' }}</p>
+  {% endif %}
+  {% if session.role == 'patron' %}
+  <form method="post" action="{{ url_for('patron_digital_borrow' if ebook else 'patron_digital_stream', catalog_id=material.Catalog_ID) }}" class="circulation-card">
+    <input type="hidden" name="csrf_token" value="{{ g.csrf_token }}">
+    <button type="submit" {% if not material.free_units %}disabled{% endif %}>{{ 'Borrow E-Book' if ebook else 'Start Stream' }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Pinecrest Library{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% set session_role = session.get('role') %}
+  {% set signed_in = session.get('user_id') is not none and session_role in ('patron', 'staff') %}
+  {% set dashboard_endpoint = session_role ~ '_dashboard' if signed_in else none %}
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container site-header-inner">
+      <a class="site-brand" href="{{ url_for('index') }}">
+        <span class="book-mark" aria-hidden="true"></span>Pinecrest Library
+      </a>
+      {% if signed_in %}
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="{{ url_for(dashboard_endpoint) }}"{% if request.endpoint == dashboard_endpoint %} aria-current="page"{% endif %}>Dashboard</a>
+        <a href="{{ url_for('catalog') }}"{% if request.endpoint == 'catalog' %} aria-current="page"{% endif %}>Catalog</a>
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ g.csrf_token }}">
+          <button type="submit">Log Out</button>
+        </form>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main id="main-content" class="container site-main {% block main_class %}{% endblock %}" tabindex="-1">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="notice{% if category == 'error' %} error{% endif %}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+    {% endfor %}
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Pinecrest Library Management System</div>
+  </footer>
+</body>
+</html>

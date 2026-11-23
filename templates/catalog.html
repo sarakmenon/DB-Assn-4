@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Catalog search | Pinecrest Library{% endblock %}
+{% block content %}
+<section class="catalog">
+<h1 class="page-heading">Catalog search</h1>
+<form method="get" action="{{ url_for('catalog') }}" class="catalog-filters">
+  {% for key, label, maxlength in [('title', 'Title keyword', 255), ('creator', 'Creator name', 200), ('isbn', 'ISBN (exact)', 20)] %}
+  <div>
+    <label for="{{ key }}">{{ label }}</label>
+    <input id="{{ key }}" name="{{ key }}" maxlength="{{ maxlength }}" value="{{ filters.get(key, '') }}">
+  </div>
+  {% endfor %}
+  {% for key, label, choices, placeholder in [
+      ('genre', 'Genre', genres, 'All Genres'),
+      ('language', 'Language', languages, 'All Languages'),
+      ('type', 'Material type', types, 'All Types')
+  ] %}
+  <div>
+    <label for="{{ key }}">{{ label }}</label>
+    <select id="{{ key }}" name="{{ key }}">
+      <option value="">{{ placeholder }}</option>
+      {% for choice in choices %}
+      <option value="{{ choice }}" {% if filters.get(key) == choice %}selected{% endif %}>{{ choice }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endfor %}
+  {% for key, label in [('min_year', 'Minimum publication year'), ('max_year', 'Maximum publication year')] %}
+  <div>
+    <label for="{{ key }}">{{ label }}</label>
+    <input id="{{ key }}" name="{{ key }}" type="number" min="1000" max="2100" value="{{ filters.get(key, '') }}">
+  </div>
+  {% endfor %}
+  <div>
+    <label for="sort">Sort by</label>
+    <select id="sort" name="sort">
+      <option value="title">Title</option>
+      <option value="year" {% if filters.get('sort') == 'year' %}selected{% endif %}>Publication year</option>
+    </select>
+  </div>
+  <div>
+    <label for="direction">Sort direction</label>
+    <select id="direction" name="direction">
+      <option value="asc">Ascending</option>
+      <option value="desc" {% if filters.get('direction') == 'desc' %}selected{% endif %}>Descending</option>
+    </select>
+  </div>
+  <label class="catalog-checkbox">
+    <input type="checkbox" name="available" value="1" {% if filters.get('available') == '1' %}checked{% endif %}>
+    Available now
+  </label>
+  <div class="catalog-actions">
+    <button type="submit">Search</button>
+    <a class="button secondary-button" href="{{ url_for('catalog') }}">Clear Filters</a>
+  </div>
+</form>
+
+{% if total is defined %}
+<div class="results-heading">
+<h2>Results</h2>
+<p>{{ total }} matching materials{% if pages %} · Page {{ page }} of {{ pages }}{% else %} &middot; 0 pages{% endif %}</p>
+</div>
+{% if rows %}
+<div class="catalog-table" role="region" aria-label="Catalog results" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        {% for heading in ['Catalog ID', 'Title', 'Creators', 'Material type', 'Genre', 'Language', 'Year', 'ISBN', 'Availability'] %}
+        <th scope="col">{{ heading }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.Catalog_ID }}</td>
+        <td><a href="{{ url_for('material_detail', catalog_id=row.Catalog_ID, page=page, **link_filters) }}">{{ row.Title }}</a></td>
+        <td>{{ row.creators | join(', ') or '—' }}</td>
+        <td>{{ row.material_type }}</td>
+        <td>{{ row.Genre }}</td>
+        <td>{{ row.Language }}</td>
+        <td>{{ row.Pub_Year }}</td>
+        <td>{{ row.ISBN or '—' }}</td>
+        <td>{% if row.free_units is not none %}{{ row.free_units }} {{ row.availability_label }}{% else %}Unknown{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% macro page_control(label, target, enabled) -%}
+  {% if enabled %}
+    <a href="{{ url_for('catalog', page=target, **link_filters) }}">{{ label }}</a>
+  {% else %}
+    <span aria-disabled="true">{{ label }}</span>
+  {% endif %}
+{%- endmacro %}
+<nav class="catalog-pagination" aria-label="Catalog pages">
+  {{ page_control('First', 1, page > 1) }}
+  {{ page_control('Previous', page - 1, page > 1) }}
+  {% for number in nearby %}
+    {% if number == page %}
+    <span aria-current="page">{{ number }}</span>
+    {% else %}
+    {{ page_control(number, number, true) }}
+    {% endif %}
+  {% endfor %}
+  {{ page_control('Next', page + 1, page < pages) }}
+  {{ page_control('Last', pages, page < pages) }}
+</nav>
+{% else %}
+<p class="empty-results">No materials match your filters.</p>
+{% endif %}
+{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading">
+  <p class="portal-label">{{ portal_role }} Portal</p>
+  <h1>Welcome, {{ first_name }}!</h1>
+</div>
+
+{% block dashboard_sections %}{% endblock %}
+
+{% if portal_role == 'Staff' %}
+<section class="detail-card circulation-card" aria-labelledby="circulation-heading">
+  <h2 id="circulation-heading">Circulation</h2>
+  <div class="catalog-actions">
+    <a class="button" href="{{ url_for('staff_checkout') }}">Check Out a Copy</a>
+    <a class="button secondary-button" href="{{ url_for('staff_return') }}">Return a Copy</a>
+  </div>
+</section>
+{% include "report_links.html" %}
+<section class="catalog-card" aria-labelledby="catalog-card-title">
+  <div>
+    <h2 id="catalog-card-title">Explore the library catalog</h2>
+    <p>Find books, CDs, DVDs, e-books, and streaming materials. Check what’s available now.</p>
+    <a class="button" href="{{ url_for('catalog') }}">Search the Catalog <span aria-hidden="true">&rarr;</span></a>
+  </div>
+  <div class="books-illustration" aria-hidden="true"><span></span><span></span><span></span></div>
+</section>
+{% else %}
+<section class="catalog-card" aria-labelledby="catalog-card-title">
+  <div>
+    <h2 id="catalog-card-title">Explore the library catalog</h2>
+    <p>Find books, CDs, DVDs, e-books, and streaming materials. Check what’s available now.</p>
+    <a class="button" href="{{ url_for('catalog') }}">Search the Catalog <span aria-hidden="true">&rarr;</span></a>
+  </div>
+  <div class="books-illustration" aria-hidden="true"><span></span><span></span><span></span></div>
+</section>
+
+<section class="detail-card circulation-card" aria-labelledby="patron-activity-heading">
+  <h2 id="patron-activity-heading">My Library Activity</h2>
+  <div class="catalog-actions">
+    <a class="button" href="{{ url_for('patron_reservations') }}">My Reservations</a>
+    <a class="button secondary-button" href="{{ url_for('patron_digital_accesses') }}">My Digital Accesses</a>
+  </div>
+</section>
+{% endif %}
+
+<section class="account-card" aria-labelledby="account-title">
+  <span class="account-mark" aria-hidden="true"></span>
+  <div>
+    <h2 id="account-title">Your account</h2>
+    <p>{{ name }} <span aria-hidden="true">&middot;</span> {{ portal_role }}</p>
+  </div>
+</section>
+{% endblock %}

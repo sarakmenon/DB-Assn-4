@@ -1,0 +1,82 @@
+{% extends "dashboard.html" %}
+{% from "report_pagination.html" import paginate %}
+{% set portal_role = "Patron" %}
+{% block title %}Patron dashboard | Pinecrest Library{% endblock %}
+{% block dashboard_sections %}
+<div class="report-grid" aria-label="Loan summary">
+  <section class="detail-card">
+    <h2>Active loans</h2>
+    <p>{{ summary.active_count }} of {{ max_loans }} allowed</p>
+  </section>
+  <section class="detail-card">
+    <h2>Overdue loans</h2>
+    <p>{{ summary.overdue_count }}</p>
+  </section>
+  <section class="detail-card">
+    <h2>Total fines owed</h2>
+    <p>${{ summary.total_fines }}</p>
+    <p class="fine-caption">Accrued ${{ summary.accrued_total }} &middot; Recorded ${{ summary.recorded_total }}</p>
+    <p class="fine-caption">Recorded fines are treated as outstanding. The system tracks fine amounts only.</p>
+  </section>
+</div>
+
+<section class="detail-card circulation-card" aria-labelledby="current-heading">
+  <h2 id="current-heading">Current Loans</h2>
+  {% if current %}
+  <div class="detail-table" role="region" aria-labelledby="current-heading" tabindex="0">
+    <table>
+      <thead><tr>
+        {% for label in ['Loan ID', 'Title', 'Type', 'Catalog ID', 'Copy', 'Checkout date', 'Due date', 'Status', 'Days', 'Accrued fine'] %}
+        <th scope="col">{{ label }}</th>
+        {% endfor %}
+      </tr></thead>
+      <tbody>
+        {% for loan in current %}
+        <tr>
+          <td>{{ loan.Loan_ID }}</td>
+          <td><a href="{{ url_for('material_detail', catalog_id=loan.Catalog_ID) }}">{{ loan.Title }}</a></td>
+          <td>{{ loan.material_type }}</td><td>{{ loan.Catalog_ID }}</td><td>{{ loan.Copy_Number }}</td>
+          <td>{{ loan.Checkout_Date }}</td><td>{{ loan.Due_Date }}</td>
+          <td><span class="copy-status {{ 'lost' if loan.loan_status == 'Overdue' else ('damaged' if loan.loan_status == 'Due Today' else 'available') }}">{{ loan.loan_status }}</span></td>
+          <td>{% if loan.days_remaining < 0 %}{{ loan.days_remaining | abs }} overdue{% else %}{{ loan.days_remaining }} remaining{% endif %}</td>
+          <td>${{ loan.accrued_fine }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>You have no current loans.</p>
+  {% endif %}
+</section>
+
+<section class="detail-card" aria-labelledby="history-heading">
+  <h2 id="history-heading">Loan History</h2>
+  {% if history %}
+  <p class="report-note">{{ history_paging.total }} returned loans</p>
+  <div class="detail-table" role="region" aria-labelledby="history-heading" tabindex="0">
+    <table>
+      <thead><tr>
+        {% for label in ['Loan ID', 'Title', 'Type', 'Copy', 'Checkout date', 'Due date', 'Return date', 'Final fine', 'Status'] %}
+        <th scope="col">{{ label }}</th>
+        {% endfor %}
+      </tr></thead>
+      <tbody>
+        {% for loan in history %}
+        <tr>
+          <td>{{ loan.Loan_ID }}</td>
+          <td><a href="{{ url_for('material_detail', catalog_id=loan.Catalog_ID) }}">{{ loan.Title }}</a></td>
+          <td>{{ loan.material_type }}</td><td>{{ loan.Copy_Number }}</td>
+          <td>{{ loan.Checkout_Date }}</td><td>{{ loan.Due_Date }}</td><td>{{ loan.Return_Date }}</td>
+          <td>${{ loan.Fine_Amount }}</td><td>{{ loan.loan_status }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ paginate(history_paging, 'patron_dashboard', 'Loan history pages') }}
+  {% else %}
+  <p>You have no returned loans yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

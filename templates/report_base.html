@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ self.report_title() }} | Pinecrest Library{% endblock %}
+{% block content %}
+<p class="detail-back"><a href="{{ url_for('staff_reports') }}">&larr; Back to Reports</a></p>
+<div class="page-heading">
+  <h1>{% block report_title %}{% endblock %}</h1>
+  <p>{% block report_description %}{% endblock %}</p>
+</div>
+{% block report_content %}{% endblock %}
+{% endblock %}
