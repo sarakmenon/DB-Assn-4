@@ -1,0 +1,46 @@
+id,operation,statement,access_key_table_estimates,root_estimated_rows,actual_output_or_affected_rows,basis,median_ms,run_1_ms,run_2_ms,run_3_ms,run_4_ms,run_5_ms
+1.1,Exact ISBN catalog,Genre choices,MATERIAL ALL - (48714),,12.0,Server root iterator,35.8,14.0,12.7,35.8,45.3,47.0
+1.2,Exact ISBN catalog,Language choices,MATERIAL ALL - (48714),,6.0,Server root iterator,43.4,41.3,43.4,45.9,47.9,41.5
+1.3,Exact ISBN catalog,Timestamp,No tables used - - (-),1.0,1.0,Server root iterator,0.0002,0.0004,0.0004,0.0002,0.0002,0.0001
+1.4,Exact ISBN catalog,Match count,isbn const ISBN (1) / m const PRIMARY (1),1.0,1.0,Server root iterator,0.0011,0.0017,0.0012,0.0011,0.0008,0.0007
+1.5,Exact ISBN catalog,Result page,isbn const ISBN (1) / m const PRIMARY (1),1.0,1.0,Server root iterator,0.0007,0.0007,0.0008,0.0008,0.0006,0.0007
+1.6,Exact ISBN catalog,Creator details,cb ref PRIMARY (2) / c eq_ref PRIMARY (1),,2.0,Server root iterator,0.018,0.286,0.0235,0.018,0.0175,0.0172
+1.7,Exact ISBN catalog,Subtype and availability,m const PRIMARY (1) / p const PRIMARY (1) / d const PRIMARY (0) / b const PRIMARY (1) / cd const PRIMARY (0) / dvd const PRIMARY (0) / e const PRIMARY (0) / s const PRIMARY (0) / a ref fk_access_digital (1) / a ref fk_access_digital (1) / cp ref PRIMARY (3),1.0,1.0,Server root iterator,0.0003,0.0004,0.0003,0.0002,0.0003,0.0002
+2.1,Keyword catalog,Genre choices,MATERIAL ALL - (48714),,12.0,Server root iterator,39.0,36.4,39.0,44.5,40.9,38.1
+2.2,Keyword catalog,Language choices,MATERIAL ALL - (48714),,6.0,Server root iterator,36.7,36.6,38.0,36.9,36.7,36.0
+2.3,Keyword catalog,Timestamp,No tables used - - (-),1.0,1.0,Server root iterator,0.0002,0.0005,0.0001,0.0002,0.0001,0.0003
+2.4,Keyword catalog,Match count,m ALL - (48714),1.0,1.0,Server root iterator,42.3,32.6,42.3,47.1,43.2,33.9
+2.5,Keyword catalog,Result page,m ALL - (48714),20.0,20.0,Server root iterator,40.3,14.8,12.4,40.3,48.0,46.9
+2.6,Keyword catalog,Creator details,cb range PRIMARY (29) / c eq_ref PRIMARY (1),,29.0,Server root iterator,0.217,0.207,0.211,0.37,0.402,0.217
+2.7,Keyword catalog,Subtype and availability,m range PRIMARY (20) / p eq_ref PRIMARY (1) / d eq_ref PRIMARY (1) / b eq_ref PRIMARY (1) / cd eq_ref PRIMARY (1) / dvd eq_ref PRIMARY (1) / e eq_ref PRIMARY (1) / s eq_ref PRIMARY (1) / a ALL - (100000) / a ALL - (100000) / cp ref PRIMARY (2),20.0,20.0,Server root iterator,0.85,0.85,0.874,0.791,0.865,0.839
+3.1,Checkout transaction,Patron lock,PATRON const PRIMARY (1),1.0,1.0,Server root iterator,0.0003,0.0004,0.0003,0.0002,0.0003,0.0002
+3.2,Checkout transaction,Copy lock,COPY const PRIMARY (1),1.0,1.0,Server root iterator,0.0002,0.0004,0.0001,0.0002,0.0002,0.0001
+3.3,Checkout transaction,Membership lock,MEMBERSHIP_RULES const PRIMARY (1),1.0,1.0,Server root iterator,0.0004,0.0005,0.0004,0.0003,0.0004,0.0007
+3.4,Checkout transaction,Other active loan,LOAN range fk_loan_copy (3),0.3,0.0,Server root iterator,0.0113,0.3,0.0134,0.0113,0.0104,0.0103
+3.5,Checkout transaction,Patron active count,LOAN ref fk_loan_patron (34),1.0,1.0,Server root iterator,0.0483,0.0795,0.0677,0.0483,0.0467,0.0458
+3.6,Checkout transaction,Database date,No tables used - - (-),1.0,1.0,Server root iterator,0.0001,0.0001,0.0002,0.0001,0.0001,0.0002
+3.7,Checkout transaction,Insert loan,LOAN ALL - (-),,1,"Client execute (DML, rollback)",0.3535,0.6046,0.3535,0.3677,0.2618,0.2416
+3.8,Checkout transaction,Set copy checked out,COPY range PRIMARY (1),,1,"Client execute (DML, rollback)",0.3397,0.391,0.3688,0.3318,0.3393,0.3397
+3.9,Checkout transaction,Read title,MATERIAL const PRIMARY (1),1.0,1.0,Server root iterator,0.0002,0.0004,0.0002,0.0002,0.0003,0.0001
+4.1,Return transaction,Read loan keys,LOAN const PRIMARY (1),1.0,1.0,Server root iterator,0.0002,0.0003,0.0002,0.0001,0.0003,0.0001
+4.2,Return transaction,Patron lock,PATRON const PRIMARY (1),1.0,1.0,Server root iterator,0.0002,0.0002,0.0003,0.0002,0.0002,0.0001
+4.3,Return transaction,Copy lock,COPY const PRIMARY (1),1.0,1.0,Server root iterator,0.0002,0.0002,0.0003,0.0002,0.0,0.0002
+4.4,Return transaction,Loan lock,LOAN const PRIMARY (1),1.0,1.0,Server root iterator,0.0002,0.0001,0.0002,0.0002,0.0002,0.0002
+4.5,Return transaction,Other active loan,LOAN range fk_loan_copy (2),0.2,0.0,Server root iterator,0.0065,0.0102,0.0074,0.0065,0.0062,0.006
+4.6,Return transaction,Membership lock,MEMBERSHIP_RULES const PRIMARY (1),1.0,1.0,Server root iterator,0.0003,0.0003,0.0003,0.0003,0.0002,0.0018
+4.7,Return transaction,Database date,No tables used - - (-),1.0,1.0,Server root iterator,0.0003,0.0003,0.0001,0.0004,0.0003,0.0004
+4.8,Return transaction,Update return and fine,LOAN range PRIMARY (1),,1,"Client execute (DML, rollback)",0.3605,0.3956,0.4247,0.3605,0.3299,0.3113
+4.9,Return transaction,Set copy available,COPY range PRIMARY (1),,1,"Client execute (DML, rollback)",0.4034,0.3928,0.3653,0.9638,0.5771,0.4034
+4.10,Return transaction,Read title,MATERIAL const PRIMARY (1),1.0,1.0,Server root iterator,0.0002,0.0004,0.0002,0.0001,0.0001,0.0002
+5.1,Patron dashboard,Patron and membership,p const PRIMARY (1) / r const PRIMARY (1),1.0,1.0,Server root iterator,0.0002,0.0009,0.0006,0.0002,0.0002,0.0002
+5.2,Patron dashboard,Database date,No tables used - - (-),1.0,1.0,Server root iterator,0.0001,0.0001,0.0003,0.0001,0.0003,0.0001
+5.3,Patron dashboard,Loan summary,LOAN ref fk_loan_patron (34),1.0,1.0,Server root iterator,0.0765,0.0956,0.088,0.0765,0.0642,0.0557
+5.4,Patron dashboard,Current loans,l ref fk_loan_patron (34) / m eq_ref PRIMARY (1) / p eq_ref PRIMARY (1) / d eq_ref PRIMARY (1) / b eq_ref PRIMARY (1) / cd eq_ref PRIMARY (1) / dvd eq_ref PRIMARY (1) / e eq_ref PRIMARY (1) / s eq_ref PRIMARY (1),34.0,4.0,Server root iterator,0.102,0.134,0.123,0.0997,0.099,0.102
+5.5,Patron dashboard,History page,l ref fk_loan_patron (34) / m eq_ref PRIMARY (1) / p eq_ref PRIMARY (1) / d eq_ref PRIMARY (1) / b eq_ref PRIMARY (1) / cd eq_ref PRIMARY (1) / dvd eq_ref PRIMARY (1) / e eq_ref PRIMARY (1) / s eq_ref PRIMARY (1),20.0,20.0,Server root iterator,0.274,0.529,0.301,0.274,0.255,0.251
+6.1,Staff overdue report,Database date,No tables used - - (-),1.0,1.0,Server root iterator,0.0002,0.0003,0.0003,0.0001,0.0002,0.0002
+6.2,Staff overdue report,Overdue count,LOAN ALL - (486002),1.0,1.0,Server root iterator,246.0,238.0,267.0,246.0,232.0,248.0
+6.3,Staff overdue report,Overdue page,l ALL - (486002) / p eq_ref PRIMARY (1) / r eq_ref PRIMARY (1) / z eq_ref PRIMARY (1) / m eq_ref PRIMARY (1),20.0,20.0,Server root iterator,356.0,347.0,377.0,356.0,356.0,334.0
+6.4,Staff overdue report,Patron phones,PATRON_PHONE range PRIMARY (26),26.0,26.0,Server root iterator,0.0325,0.0342,0.0305,0.0336,0.0325,0.0309
+7.1,Monthly top 10,Top 10 ranking and material joins,<derived2> ALL - (10) / m eq_ref PRIMARY (1) / p eq_ref PRIMARY (1) / d eq_ref PRIMARY (1) / b eq_ref PRIMARY (1) / cd eq_ref PRIMARY (1) / dvd eq_ref PRIMARY (1) / e eq_ref PRIMARY (1) / s eq_ref PRIMARY (1) / LOAN index fk_loan_copy (486002),,10.0,Server root iterator,1791.0,1809.0,1791.0,1793.0,1756.0,1748.0
+8.1,Genre by membership,Genre choices,MATERIAL ALL - (48714),,12.0,Server root iterator,36.2,36.8,32.7,36.2,34.3,41.5
+8.2,Genre by membership,Genre aggregates and membership totals,r index PRIMARY (5) / <derived2> ref <auto_key0> (701) / m ALL - (48714) / l ref fk_loan_copy (14) / p eq_ref PRIMARY (1),,5.0,Server root iterator,443.0,443.0,446.0,425.0,445.0,432.0

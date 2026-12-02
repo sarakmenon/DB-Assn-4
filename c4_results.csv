@@ -1,0 +1,9 @@
+mode,run,elapsed_ms
+baseline,1,659.732
+baseline,2,638.243
+baseline,3,659.56
+baseline,median,659.56
+indexed,1,1562.224
+indexed,2,1096.588
+indexed,3,970.39
+indexed,median,1096.588

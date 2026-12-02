@@ -908,14 +908,18 @@ SELECT l.Loan_ID, l.Catalog_ID, l.Copy_Number, l.Checkout_Date, l.Due_Date,
        z.City, z.State, p.Membership_Type,
        DATEDIFF(%(today)s, l.Due_Date) AS overdue_days,
        DATEDIFF(%(today)s, l.Due_Date) * r.Daily_Fine_Rate AS accrued_fine
-FROM LOAN l
+FROM (
+    SELECT Loan_ID, Catalog_ID, Copy_Number, Checkout_Date, Due_Date, Card_Number
+    FROM LOAN
+    WHERE Return_Date IS NULL AND Due_Date < %(today)s
+    ORDER BY Due_Date ASC, Loan_ID ASC
+    LIMIT %(limit)s OFFSET %(offset)s
+) AS l
 JOIN MATERIAL m ON m.Catalog_ID = l.Catalog_ID
 JOIN PATRON p ON p.Card_Number = l.Card_Number
 JOIN ZIP_INFO z ON z.Zip = p.Zip
 JOIN MEMBERSHIP_RULES r ON r.Membership_Type = p.Membership_Type
-WHERE l.Return_Date IS NULL AND l.Due_Date < %(today)s
 ORDER BY l.Due_Date ASC, l.Loan_ID ASC
-LIMIT %(limit)s OFFSET %(offset)s
 """
 TOP_BORROWED_SQL = f"""
 SELECT m.Catalog_ID, m.Title, {MATERIAL_TYPE} AS material_type, ranked.loan_count
@@ -936,11 +940,15 @@ SELECT r.Membership_Type, COALESCE(t.loan_count, 0) AS loan_count,
        SUM(COALESCE(t.loan_count, 0)) OVER () AS total
 FROM MEMBERSHIP_RULES r
 LEFT JOIN (
-    SELECT p.Membership_Type, COUNT(*) AS loan_count
-    FROM MATERIAL m
-    JOIN LOAN l ON l.Catalog_ID = m.Catalog_ID
-    JOIN PATRON p ON p.Card_Number = l.Card_Number
-    WHERE m.Genre = %s
+    SELECT p.Membership_Type, SUM(a.loan_count) AS loan_count
+    FROM (
+        SELECT l.Card_Number, COUNT(*) AS loan_count
+        FROM MATERIAL m
+        JOIN LOAN l ON l.Catalog_ID = m.Catalog_ID
+        WHERE m.Genre = %s
+        GROUP BY l.Card_Number
+    ) AS a
+    JOIN PATRON p ON p.Card_Number = a.Card_Number
     GROUP BY p.Membership_Type
 ) AS t ON t.Membership_Type = r.Membership_Type
 ORDER BY loan_count DESC, r.Membership_Type ASC
