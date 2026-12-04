@@ -1,0 +1,1026 @@
+[
+  {
+    "id": "1.1",
+    "operation": "Exact ISBN catalog",
+    "label": "Genre choices",
+    "sql": "SELECT DISTINCT Genre FROM MATERIAL ORDER BY Genre",
+    "parameters": [],
+    "runs": [
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0123..0.0452 rows=12 loops=1)\n",
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0084..0.0378 rows=12 loops=1)\n",
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0076..0.036 rows=12 loops=1)\n",
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0115..0.0504 rows=12 loops=1)\n",
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0316..0.143 rows=12 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "1.2",
+    "operation": "Exact ISBN catalog",
+    "label": "Language choices",
+    "sql": "SELECT DISTINCT Language FROM MATERIAL ORDER BY Language",
+    "parameters": [],
+    "runs": [
+      "-> Sort: material.`Language`  (actual time=45..45 rows=6 loops=1)\n    -> Table scan on <temporary>  (cost=10330..10956 rows=49883) (actual time=45..45 rows=6 loops=1)\n        -> Temporary table with deduplication  (cost=10330..10330 rows=49883) (actual time=45..45 rows=6 loops=1)\n            -> Covering index scan on MATERIAL using idx_material_genre_lang_year  (cost=5341 rows=49883) (actual time=0.0347..22.8 rows=50000 loops=1)\n",
+      "-> Sort: material.`Language`  (actual time=62.6..62.6 rows=6 loops=1)\n    -> Table scan on <temporary>  (cost=10330..10956 rows=49883) (actual time=62.6..62.6 rows=6 loops=1)\n        -> Temporary table with deduplication  (cost=10330..10330 rows=49883) (actual time=62.6..62.6 rows=6 loops=1)\n            -> Covering index scan on MATERIAL using idx_material_genre_lang_year  (cost=5341 rows=49883) (actual time=0.0393..29.4 rows=50000 loops=1)\n",
+      "-> Sort: material.`Language`  (actual time=43.2..43.2 rows=6 loops=1)\n    -> Table scan on <temporary>  (cost=10330..10956 rows=49883) (actual time=43.2..43.2 rows=6 loops=1)\n        -> Temporary table with deduplication  (cost=10330..10330 rows=49883) (actual time=43.2..43.2 rows=6 loops=1)\n            -> Covering index scan on MATERIAL using idx_material_genre_lang_year  (cost=5341 rows=49883) (actual time=0.0319..22.4 rows=50000 loops=1)\n",
+      "-> Sort: material.`Language`  (actual time=61.9..61.9 rows=6 loops=1)\n    -> Table scan on <temporary>  (cost=10330..10956 rows=49883) (actual time=61.8..61.8 rows=6 loops=1)\n        -> Temporary table with deduplication  (cost=10330..10330 rows=49883) (actual time=61.8..61.8 rows=6 loops=1)\n            -> Covering index scan on MATERIAL using idx_material_genre_lang_year  (cost=5341 rows=49883) (actual time=0.0226..28.7 rows=50000 loops=1)\n",
+      "-> Sort: material.`Language`  (actual time=65.5..65.5 rows=6 loops=1)\n    -> Table scan on <temporary>  (cost=10330..10956 rows=49883) (actual time=65.4..65.4 rows=6 loops=1)\n        -> Temporary table with deduplication  (cost=10330..10330 rows=49883) (actual time=65.4..65.4 rows=6 loops=1)\n            -> Covering index scan on MATERIAL using idx_material_genre_lang_year  (cost=5341 rows=49883) (actual time=0.0371..32 rows=50000 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "1.3",
+    "operation": "Exact ISBN catalog",
+    "label": "Timestamp",
+    "sql": "SELECT CURRENT_TIMESTAMP AS as_of",
+    "parameters": [],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..300e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..200e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "1.4",
+    "operation": "Exact ISBN catalog",
+    "label": "Match count",
+    "sql": "SELECT COUNT(*) FROM MATERIAL m WHERE \n            EXISTS (SELECT 1 FROM BOOK isbn WHERE isbn.Catalog_ID = m.Catalog_ID AND isbn.ISBN = %(isbn)s)",
+    "parameters": {
+      "as_of": "2026-12-04 02:02:29",
+      "isbn": "9780000020000"
+    },
+    "runs": [
+      "-> Aggregate: count(0)  (cost=0.1..0.1 rows=1) (actual time=800e-6..900e-6 rows=1 loops=1)\n    -> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n",
+      "-> Aggregate: count(0)  (cost=0.1..0.1 rows=1) (actual time=900e-6..0.001 rows=1 loops=1)\n    -> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..200e-6 rows=1 loops=1)\n",
+      "-> Aggregate: count(0)  (cost=0.1..0.1 rows=1) (actual time=800e-6..800e-6 rows=1 loops=1)\n    -> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..200e-6 rows=1 loops=1)\n",
+      "-> Aggregate: count(0)  (cost=0.1..0.1 rows=1) (actual time=0.001..0.0011 rows=1 loops=1)\n    -> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..100e-6 rows=1 loops=1)\n",
+      "-> Aggregate: count(0)  (cost=0.1..0.1 rows=1) (actual time=700e-6..700e-6 rows=1 loops=1)\n    -> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "1.5",
+    "operation": "Exact ISBN catalog",
+    "label": "Result page",
+    "sql": "SELECT m.Catalog_ID, m.Title, m.Genre, m.Language, m.Pub_Year FROM MATERIAL m WHERE \n            EXISTS (SELECT 1 FROM BOOK isbn WHERE isbn.Catalog_ID = m.Catalog_ID AND isbn.ISBN = %(isbn)s)\n         ORDER BY m.Title ASC, m.Catalog_ID ASC LIMIT %(limit)s OFFSET %(offset)s",
+    "parameters": {
+      "as_of": "2026-12-04 02:02:29",
+      "isbn": "9780000020000",
+      "limit": 20,
+      "offset": 0
+    },
+    "runs": [
+      "-> Limit: 20 row(s)  (cost=0..0 rows=1) (actual time=400e-6..500e-6 rows=1 loops=1)\n    -> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..100e-6 rows=1 loops=1)\n",
+      "-> Limit: 20 row(s)  (cost=0..0 rows=1) (actual time=400e-6..500e-6 rows=1 loops=1)\n    -> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..100e-6 rows=1 loops=1)\n",
+      "-> Limit: 20 row(s)  (cost=0..0 rows=1) (actual time=400e-6..600e-6 rows=1 loops=1)\n    -> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..200e-6 rows=1 loops=1)\n",
+      "-> Limit: 20 row(s)  (cost=0..0 rows=1) (actual time=300e-6..500e-6 rows=1 loops=1)\n    -> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..0 rows=1 loops=1)\n",
+      "-> Limit: 20 row(s)  (cost=0..0 rows=1) (actual time=400e-6..500e-6 rows=1 loops=1)\n    -> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..0 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "1.6",
+    "operation": "Exact ISBN catalog",
+    "label": "Creator details",
+    "sql": "SELECT cb.Catalog_ID, c.Name\n        FROM CREATED_BY cb JOIN CREATOR c ON c.Creator_ID = cb.Creator_ID\n        WHERE cb.Catalog_ID IN (%(id0)s)\n        ORDER BY c.Name, c.Creator_ID",
+    "parameters": {
+      "id0": 20000
+    },
+    "runs": [
+      "-> Sort: c.`Name`, c.Creator_ID  (actual time=0.0423..0.0424 rows=2 loops=1)\n    -> Stream results  (cost=2.91 rows=2) (actual time=0.0303..0.0352 rows=2 loops=1)\n        -> Nested loop inner join  (cost=2.91 rows=2) (actual time=0.0287..0.0332 rows=2 loops=1)\n            -> Covering index lookup on cb using PRIMARY (Catalog_ID=20000)  (cost=1.02 rows=2) (actual time=0.0236..0.0255 rows=2 loops=1)\n            -> Single-row index lookup on c using PRIMARY (Creator_ID=cb.Creator_ID)  (cost=0.895 rows=1) (actual time=0.0033..0.0033 rows=1 loops=2)\n",
+      "-> Sort: c.`Name`, c.Creator_ID  (actual time=0.075..0.0753 rows=2 loops=1)\n    -> Stream results  (cost=2.91 rows=2) (actual time=0.039..0.056 rows=2 loops=1)\n        -> Nested loop inner join  (cost=2.91 rows=2) (actual time=0.035..0.0503 rows=2 loops=1)\n            -> Covering index lookup on cb using PRIMARY (Catalog_ID=20000)  (cost=1.02 rows=2) (actual time=0.0213..0.0271 rows=2 loops=1)\n            -> Single-row index lookup on c using PRIMARY (Creator_ID=cb.Creator_ID)  (cost=0.895 rows=1) (actual time=0.0106..0.0108 rows=1 loops=2)\n",
+      "-> Sort: c.`Name`, c.Creator_ID  (actual time=0.0247..0.0248 rows=2 loops=1)\n    -> Stream results  (cost=2.91 rows=2) (actual time=0.0133..0.0182 rows=2 loops=1)\n        -> Nested loop inner join  (cost=2.91 rows=2) (actual time=0.0118..0.0162 rows=2 loops=1)\n            -> Covering index lookup on cb using PRIMARY (Catalog_ID=20000)  (cost=1.02 rows=2) (actual time=0.0073..0.0091 rows=2 loops=1)\n            -> Single-row index lookup on c using PRIMARY (Creator_ID=cb.Creator_ID)  (cost=0.895 rows=1) (actual time=0.0031..0.00315 rows=1 loops=2)\n",
+      "-> Sort: c.`Name`, c.Creator_ID  (actual time=0.0204..0.0205 rows=2 loops=1)\n    -> Stream results  (cost=2.91 rows=2) (actual time=0.0112..0.0148 rows=2 loops=1)\n        -> Nested loop inner join  (cost=2.91 rows=2) (actual time=0.01..0.0131 rows=2 loops=1)\n            -> Covering index lookup on cb using PRIMARY (Catalog_ID=20000)  (cost=1.02 rows=2) (actual time=0.0059..0.0075 rows=2 loops=1)\n            -> Single-row index lookup on c using PRIMARY (Creator_ID=cb.Creator_ID)  (cost=0.895 rows=1) (actual time=0.00225..0.0023 rows=1 loops=2)\n",
+      "-> Sort: c.`Name`, c.Creator_ID  (actual time=0.0277..0.0278 rows=2 loops=1)\n    -> Stream results  (cost=2.91 rows=2) (actual time=0.0097..0.0129 rows=2 loops=1)\n        -> Nested loop inner join  (cost=2.91 rows=2) (actual time=0.0082..0.011 rows=2 loops=1)\n            -> Covering index lookup on cb using PRIMARY (Catalog_ID=20000)  (cost=1.02 rows=2) (actual time=0.0054..0.0069 rows=2 loops=1)\n            -> Single-row index lookup on c using PRIMARY (Creator_ID=cb.Creator_ID)  (cost=0.895 rows=1) (actual time=0.0017..0.0017 rows=1 loops=2)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "1.7",
+    "operation": "Exact ISBN catalog",
+    "label": "Subtype and availability",
+    "sql": "SELECT m.Catalog_ID, b.ISBN,\n            \n    CASE\n        WHEN b.Catalog_ID IS NOT NULL THEN 'Book'\n        WHEN cd.Catalog_ID IS NOT NULL THEN 'CD'\n        WHEN dvd.Catalog_ID IS NOT NULL THEN 'DVD'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'E-Book'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'Streaming'\n        WHEN p.Catalog_ID IS NOT NULL THEN 'Physical'\n        WHEN d.Catalog_ID IS NOT NULL THEN 'Digital'\n        ELSE 'Unclassified'\n    END\n AS material_type,\n            \n    CASE\n        WHEN p.Catalog_ID IS NOT NULL THEN (\n    SELECT COUNT(*) FROM COPY cp\n    WHERE cp.Catalog_ID = m.Catalog_ID AND cp.Status = 'Available'\n)\n        WHEN e.Catalog_ID IS NOT NULL THEN GREATEST(0, e.Num_Licenses - (\n    SELECT COUNT(*) FROM ACCESSES a\n    WHERE a.Catalog_ID = m.Catalog_ID AND a.Access_Type = 'Download'\n      AND \n    a.Access_Start <= %(as_of)s\n    AND (a.Access_End IS NULL OR a.Access_End > %(as_of)s)\n))\n        WHEN s.Catalog_ID IS NOT NULL THEN\n            CASE WHEN s.License_Expiry >= DATE(%(as_of)s)\n                 THEN GREATEST(0, s.Max_Streams - (\n    SELECT COUNT(*) FROM ACCESSES a\n    WHERE a.Catalog_ID = m.Catalog_ID AND a.Access_Type = 'Stream'\n      AND \n    a.Access_Start <= %(as_of)s\n    AND (a.Access_End IS NULL OR a.Access_End > %(as_of)s)\n))\n                 ELSE 0 END\n    END\n AS free_units,\n            \n    CASE\n        WHEN p.Catalog_ID IS NOT NULL THEN 'available copies'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'free licenses'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'free streaming slots'\n    END\n AS availability_label\n        FROM MATERIAL m\n        \nLEFT JOIN PHYSICAL_MATERIAL p ON p.Catalog_ID = m.Catalog_ID\nLEFT JOIN DIGITAL_MATERIAL d ON d.Catalog_ID = m.Catalog_ID\nLEFT JOIN BOOK b ON b.Catalog_ID = m.Catalog_ID\nLEFT JOIN CD cd ON cd.Catalog_ID = m.Catalog_ID\nLEFT JOIN DVD dvd ON dvd.Catalog_ID = m.Catalog_ID\nLEFT JOIN E_BOOK e ON e.Catalog_ID = m.Catalog_ID\nLEFT JOIN STREAMING s ON s.Catalog_ID = m.Catalog_ID\n\n        WHERE m.Catalog_ID IN (%(id0)s)",
+    "parameters": {
+      "id0": 20000,
+      "as_of": "2026-12-04 02:02:29"
+    },
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..200e-6 rows=1 loops=1)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.597 rows=1) (actual time=0.0082..0.0082 rows=1 loops=1)\n        -> Filter: (cp.`Status` = 'Available')  (cost=0.567 rows=0.3) (actual time=0.0057..0.007 rows=1 loops=1)\n            -> Index lookup on cp using PRIMARY (Catalog_ID='20000')  (cost=0.567 rows=3) (actual time=0.004..0.0059 rows=3 loops=1)\n-> Select #3 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.26 rows=1) (never executed)\n        -> Filter: ((a.Access_Type = 'Download') and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=0.255 rows=0.05) (never executed)\n            -> Index lookup on a using fk_access_digital (Catalog_ID='20000')  (cost=0.255 rows=1) (never executed)\n-> Select #4 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.26 rows=1) (never executed)\n        -> Filter: ((a.Access_Type = 'Stream') and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=0.255 rows=0.05) (never executed)\n            -> Index lookup on a using fk_access_digital (Catalog_ID='20000')  (cost=0.255 rows=1) (never executed)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.597 rows=1) (actual time=0.0086..0.0087 rows=1 loops=1)\n        -> Filter: (cp.`Status` = 'Available')  (cost=0.567 rows=0.3) (actual time=0.0059..0.0073 rows=1 loops=1)\n            -> Index lookup on cp using PRIMARY (Catalog_ID='20000')  (cost=0.567 rows=3) (actual time=0.0043..0.0062 rows=3 loops=1)\n-> Select #3 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.26 rows=1) (never executed)\n        -> Filter: ((a.Access_Type = 'Download') and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=0.255 rows=0.05) (never executed)\n            -> Index lookup on a using fk_access_digital (Catalog_ID='20000')  (cost=0.255 rows=1) (never executed)\n-> Select #4 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.26 rows=1) (never executed)\n        -> Filter: ((a.Access_Type = 'Stream') and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=0.255 rows=0.05) (never executed)\n            -> Index lookup on a using fk_access_digital (Catalog_ID='20000')  (cost=0.255 rows=1) (never executed)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..100e-6 rows=1 loops=1)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.597 rows=1) (actual time=0.0084..0.0084 rows=1 loops=1)\n        -> Filter: (cp.`Status` = 'Available')  (cost=0.567 rows=0.3) (actual time=0.0058..0.0072 rows=1 loops=1)\n            -> Index lookup on cp using PRIMARY (Catalog_ID='20000')  (cost=0.567 rows=3) (actual time=0.004..0.0058 rows=3 loops=1)\n-> Select #3 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.26 rows=1) (never executed)\n        -> Filter: ((a.Access_Type = 'Download') and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=0.255 rows=0.05) (never executed)\n            -> Index lookup on a using fk_access_digital (Catalog_ID='20000')  (cost=0.255 rows=1) (never executed)\n-> Select #4 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.26 rows=1) (never executed)\n        -> Filter: ((a.Access_Type = 'Stream') and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=0.255 rows=0.05) (never executed)\n            -> Index lookup on a using fk_access_digital (Catalog_ID='20000')  (cost=0.255 rows=1) (never executed)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.597 rows=1) (actual time=0.0088..0.0089 rows=1 loops=1)\n        -> Filter: (cp.`Status` = 'Available')  (cost=0.567 rows=0.3) (actual time=0.0062..0.0076 rows=1 loops=1)\n            -> Index lookup on cp using PRIMARY (Catalog_ID='20000')  (cost=0.567 rows=3) (actual time=0.0044..0.0063 rows=3 loops=1)\n-> Select #3 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.26 rows=1) (never executed)\n        -> Filter: ((a.Access_Type = 'Download') and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=0.255 rows=0.05) (never executed)\n            -> Index lookup on a using fk_access_digital (Catalog_ID='20000')  (cost=0.255 rows=1) (never executed)\n-> Select #4 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.26 rows=1) (never executed)\n        -> Filter: ((a.Access_Type = 'Stream') and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=0.255 rows=0.05) (never executed)\n            -> Index lookup on a using fk_access_digital (Catalog_ID='20000')  (cost=0.255 rows=1) (never executed)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.597 rows=1) (actual time=0.009..0.009 rows=1 loops=1)\n        -> Filter: (cp.`Status` = 'Available')  (cost=0.567 rows=0.3) (actual time=0.0061..0.0076 rows=1 loops=1)\n            -> Index lookup on cp using PRIMARY (Catalog_ID='20000')  (cost=0.567 rows=3) (actual time=0.0043..0.0062 rows=3 loops=1)\n-> Select #3 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.26 rows=1) (never executed)\n        -> Filter: ((a.Access_Type = 'Download') and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=0.255 rows=0.05) (never executed)\n            -> Index lookup on a using fk_access_digital (Catalog_ID='20000')  (cost=0.255 rows=1) (never executed)\n-> Select #4 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.26 rows=1) (never executed)\n        -> Filter: ((a.Access_Type = 'Stream') and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=0.255 rows=0.05) (never executed)\n            -> Index lookup on a using fk_access_digital (Catalog_ID='20000')  (cost=0.255 rows=1) (never executed)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "2.1",
+    "operation": "Keyword catalog",
+    "label": "Genre choices",
+    "sql": "SELECT DISTINCT Genre FROM MATERIAL ORDER BY Genre",
+    "parameters": [],
+    "runs": [
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0194..0.056 rows=12 loops=1)\n",
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.013..0.0458 rows=12 loops=1)\n",
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0255..0.23 rows=12 loops=1)\n",
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0174..0.0548 rows=12 loops=1)\n",
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0181..0.0717 rows=12 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "2.2",
+    "operation": "Keyword catalog",
+    "label": "Language choices",
+    "sql": "SELECT DISTINCT Language FROM MATERIAL ORDER BY Language",
+    "parameters": [],
+    "runs": [
+      "-> Sort: material.`Language`  (actual time=45.6..45.6 rows=6 loops=1)\n    -> Table scan on <temporary>  (cost=10330..10956 rows=49883) (actual time=45.6..45.6 rows=6 loops=1)\n        -> Temporary table with deduplication  (cost=10330..10330 rows=49883) (actual time=45.6..45.6 rows=6 loops=1)\n            -> Covering index scan on MATERIAL using idx_material_genre_lang_year  (cost=5341 rows=49883) (actual time=0.0214..22.6 rows=50000 loops=1)\n",
+      "-> Sort: material.`Language`  (actual time=56.6..56.6 rows=6 loops=1)\n    -> Table scan on <temporary>  (cost=10330..10956 rows=49883) (actual time=56.5..56.5 rows=6 loops=1)\n        -> Temporary table with deduplication  (cost=10330..10330 rows=49883) (actual time=56.5..56.5 rows=6 loops=1)\n            -> Covering index scan on MATERIAL using idx_material_genre_lang_year  (cost=5341 rows=49883) (actual time=0.0367..27.3 rows=50000 loops=1)\n",
+      "-> Sort: material.`Language`  (actual time=44.8..44.8 rows=6 loops=1)\n    -> Table scan on <temporary>  (cost=10330..10956 rows=49883) (actual time=44.8..44.8 rows=6 loops=1)\n        -> Temporary table with deduplication  (cost=10330..10330 rows=49883) (actual time=44.8..44.8 rows=6 loops=1)\n            -> Covering index scan on MATERIAL using idx_material_genre_lang_year  (cost=5341 rows=49883) (actual time=0.0331..23.2 rows=50000 loops=1)\n",
+      "-> Sort: material.`Language`  (actual time=57.7..57.7 rows=6 loops=1)\n    -> Table scan on <temporary>  (cost=10330..10956 rows=49883) (actual time=57.7..57.7 rows=6 loops=1)\n        -> Temporary table with deduplication  (cost=10330..10330 rows=49883) (actual time=57.7..57.7 rows=6 loops=1)\n            -> Covering index scan on MATERIAL using idx_material_genre_lang_year  (cost=5341 rows=49883) (actual time=0.0257..27.5 rows=50000 loops=1)\n",
+      "-> Sort: material.`Language`  (actual time=57.5..57.5 rows=6 loops=1)\n    -> Table scan on <temporary>  (cost=10330..10956 rows=49883) (actual time=57.5..57.5 rows=6 loops=1)\n        -> Temporary table with deduplication  (cost=10330..10330 rows=49883) (actual time=57.5..57.5 rows=6 loops=1)\n            -> Covering index scan on MATERIAL using idx_material_genre_lang_year  (cost=5341 rows=49883) (actual time=0.0222..28.1 rows=50000 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "2.3",
+    "operation": "Keyword catalog",
+    "label": "Timestamp",
+    "sql": "SELECT CURRENT_TIMESTAMP AS as_of",
+    "parameters": [],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..300e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "2.4",
+    "operation": "Keyword catalog",
+    "label": "Match count",
+    "sql": "SELECT COUNT(*) FROM MATERIAL m WHERE MATCH(m.Title) AGAINST (%(title)s IN NATURAL LANGUAGE MODE) AND m.Genre = %(genre)s AND m.Language = %(language)s",
+    "parameters": {
+      "as_of": "2026-12-04 02:02:29",
+      "title": "Climate",
+      "genre": "Science",
+      "language": "English"
+    },
+    "runs": [
+      "-> Aggregate: count(0)  (cost=1.01 rows=1) (actual time=5.93..5.93 rows=1 loops=1)\n    -> Filter: ((m.`Language` = 'English') and (m.Genre = 'Science') and (match m.Title against ('Climate')))  (cost=1.01 rows=0.0597) (actual time=0.0826..5.85 rows=571 loops=1)\n        -> Full-text index search on m using idx_material_title_fulltext (Title='Climate')  (cost=1.01 rows=1) (actual time=0.0807..5.01 rows=809 loops=1)\n",
+      "-> Aggregate: count(0)  (cost=1.01 rows=1) (actual time=3.48..3.48 rows=1 loops=1)\n    -> Filter: ((m.`Language` = 'English') and (m.Genre = 'Science') and (match m.Title against ('Climate')))  (cost=1.01 rows=0.0597) (actual time=0.0808..3.41 rows=571 loops=1)\n        -> Full-text index search on m using idx_material_title_fulltext (Title='Climate')  (cost=1.01 rows=1) (actual time=0.079..2.92 rows=809 loops=1)\n",
+      "-> Aggregate: count(0)  (cost=1.01 rows=1) (actual time=2.9..2.9 rows=1 loops=1)\n    -> Filter: ((m.`Language` = 'English') and (m.Genre = 'Science') and (match m.Title against ('Climate')))  (cost=1.01 rows=0.0597) (actual time=0.0848..2.85 rows=571 loops=1)\n        -> Full-text index search on m using idx_material_title_fulltext (Title='Climate')  (cost=1.01 rows=1) (actual time=0.0825..2.55 rows=809 loops=1)\n",
+      "-> Aggregate: count(0)  (cost=1.01 rows=1) (actual time=2.07..2.07 rows=1 loops=1)\n    -> Filter: ((m.`Language` = 'English') and (m.Genre = 'Science') and (match m.Title against ('Climate')))  (cost=1.01 rows=0.0597) (actual time=0.0907..2.03 rows=571 loops=1)\n        -> Full-text index search on m using idx_material_title_fulltext (Title='Climate')  (cost=1.01 rows=1) (actual time=0.0881..1.77 rows=809 loops=1)\n",
+      "-> Aggregate: count(0)  (cost=1.01 rows=1) (actual time=2.49..2.49 rows=1 loops=1)\n    -> Filter: ((m.`Language` = 'English') and (m.Genre = 'Science') and (match m.Title against ('Climate')))  (cost=1.01 rows=0.0597) (actual time=0.0734..2.44 rows=571 loops=1)\n        -> Full-text index search on m using idx_material_title_fulltext (Title='Climate')  (cost=1.01 rows=1) (actual time=0.072..2.14 rows=809 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "2.5",
+    "operation": "Keyword catalog",
+    "label": "Result page",
+    "sql": "SELECT m.Catalog_ID, m.Title, m.Genre, m.Language, m.Pub_Year FROM MATERIAL m WHERE MATCH(m.Title) AGAINST (%(title)s IN NATURAL LANGUAGE MODE) AND m.Genre = %(genre)s AND m.Language = %(language)s ORDER BY m.Pub_Year DESC, m.Catalog_ID ASC LIMIT %(limit)s OFFSET %(offset)s",
+    "parameters": {
+      "as_of": "2026-12-04 02:02:29",
+      "title": "Climate",
+      "genre": "Science",
+      "language": "English",
+      "limit": 20,
+      "offset": 0
+    },
+    "runs": [
+      "-> Limit: 20 row(s)  (cost=1.01 rows=1) (actual time=5.68..5.72 rows=20 loops=1)\n    -> Sort row IDs: m.Pub_Year DESC, m.Catalog_ID, limit input to 20 row(s) per chunk  (cost=1.01 rows=1) (actual time=5.68..5.72 rows=20 loops=1)\n        -> Filter: ((m.`Language` = 'English') and (m.Genre = 'Science') and (match m.Title against ('Climate')))  (cost=1.01 rows=1) (actual time=0.235..5.15 rows=571 loops=1)\n            -> Full-text index search on m using idx_material_title_fulltext (Title='Climate')  (cost=1.01 rows=1) (actual time=0.231..4.25 rows=809 loops=1)\n",
+      "-> Limit: 20 row(s)  (cost=1.01 rows=1) (actual time=2.03..2.08 rows=20 loops=1)\n    -> Sort row IDs: m.Pub_Year DESC, m.Catalog_ID, limit input to 20 row(s) per chunk  (cost=1.01 rows=1) (actual time=2.03..2.07 rows=20 loops=1)\n        -> Filter: ((m.`Language` = 'English') and (m.Genre = 'Science') and (match m.Title against ('Climate')))  (cost=1.01 rows=1) (actual time=0.0729..1.83 rows=571 loops=1)\n            -> Full-text index search on m using idx_material_title_fulltext (Title='Climate')  (cost=1.01 rows=1) (actual time=0.0715..1.6 rows=809 loops=1)\n",
+      "-> Limit: 20 row(s)  (cost=1.01 rows=1) (actual time=2.44..2.49 rows=20 loops=1)\n    -> Sort row IDs: m.Pub_Year DESC, m.Catalog_ID, limit input to 20 row(s) per chunk  (cost=1.01 rows=1) (actual time=2.44..2.49 rows=20 loops=1)\n        -> Filter: ((m.`Language` = 'English') and (m.Genre = 'Science') and (match m.Title against ('Climate')))  (cost=1.01 rows=1) (actual time=0.0805..2.23 rows=571 loops=1)\n            -> Full-text index search on m using idx_material_title_fulltext (Title='Climate')  (cost=1.01 rows=1) (actual time=0.0786..1.93 rows=809 loops=1)\n",
+      "-> Limit: 20 row(s)  (cost=1.01 rows=1) (actual time=1.3..1.31 rows=20 loops=1)\n    -> Sort row IDs: m.Pub_Year DESC, m.Catalog_ID, limit input to 20 row(s) per chunk  (cost=1.01 rows=1) (actual time=1.3..1.3 rows=20 loops=1)\n        -> Filter: ((m.`Language` = 'English') and (m.Genre = 'Science') and (match m.Title against ('Climate')))  (cost=1.01 rows=1) (actual time=0.072..1.21 rows=571 loops=1)\n            -> Full-text index search on m using idx_material_title_fulltext (Title='Climate')  (cost=1.01 rows=1) (actual time=0.0708..1.08 rows=809 loops=1)\n",
+      "-> Limit: 20 row(s)  (cost=1.01 rows=1) (actual time=2.69..2.95 rows=20 loops=1)\n    -> Sort row IDs: m.Pub_Year DESC, m.Catalog_ID, limit input to 20 row(s) per chunk  (cost=1.01 rows=1) (actual time=2.67..2.93 rows=20 loops=1)\n        -> Filter: ((m.`Language` = 'English') and (m.Genre = 'Science') and (match m.Title against ('Climate')))  (cost=1.01 rows=1) (actual time=0.0957..2.44 rows=571 loops=1)\n            -> Full-text index search on m using idx_material_title_fulltext (Title='Climate')  (cost=1.01 rows=1) (actual time=0.0937..2.1 rows=809 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "2.6",
+    "operation": "Keyword catalog",
+    "label": "Creator details",
+    "sql": "SELECT cb.Catalog_ID, c.Name\n        FROM CREATED_BY cb JOIN CREATOR c ON c.Creator_ID = cb.Creator_ID\n        WHERE cb.Catalog_ID IN (%(id0)s, %(id1)s, %(id2)s, %(id3)s, %(id4)s, %(id5)s, %(id6)s, %(id7)s, %(id8)s, %(id9)s, %(id10)s, %(id11)s, %(id12)s, %(id13)s, %(id14)s, %(id15)s, %(id16)s, %(id17)s, %(id18)s, %(id19)s)\n        ORDER BY c.Name, c.Creator_ID",
+    "parameters": {
+      "id0": 5524,
+      "id1": 6962,
+      "id2": 13155,
+      "id3": 15381,
+      "id4": 24300,
+      "id5": 25166,
+      "id6": 36293,
+      "id7": 37469,
+      "id8": 38990,
+      "id9": 49199,
+      "id10": 4462,
+      "id11": 9850,
+      "id12": 10709,
+      "id13": 20941,
+      "id14": 21073,
+      "id15": 27707,
+      "id16": 28143,
+      "id17": 5273,
+      "id18": 7379,
+      "id19": 7899
+    },
+    "runs": [
+      "-> Sort: c.`Name`, c.Creator_ID  (actual time=0.108..0.109 rows=28 loops=1)\n    -> Stream results  (cost=45.1 rows=28) (actual time=0.016..0.0931 rows=28 loops=1)\n        -> Nested loop inner join  (cost=45.1 rows=28) (actual time=0.0138..0.0872 rows=28 loops=1)\n            -> Filter: (cb.Catalog_ID in (5524,6962,13155,15381,24300,25166,36293,37469,38990,49199,4462,9850,10709,20941,21073,27707,28143,5273,7379,7899))  (cost=21.9 rows=28) (actual time=0.0091..0.0455 rows=28 loops=1)\n                -> Covering index range scan on cb using PRIMARY over (Catalog_ID = 4462) OR (Catalog_ID = 5273) OR (18 more)  (cost=21.9 rows=28) (actual time=0.0084..0.0423 rows=28 loops=1)\n            -> Single-row index lookup on c using PRIMARY (Creator_ID=cb.Creator_ID)  (cost=0.73 rows=1) (actual time=0.00136..0.00139 rows=1 loops=28)\n",
+      "-> Sort: c.`Name`, c.Creator_ID  (actual time=0.1..0.101 rows=28 loops=1)\n    -> Stream results  (cost=45.1 rows=28) (actual time=0.0119..0.0873 rows=28 loops=1)\n        -> Nested loop inner join  (cost=45.1 rows=28) (actual time=0.0106..0.0812 rows=28 loops=1)\n            -> Filter: (cb.Catalog_ID in (5524,6962,13155,15381,24300,25166,36293,37469,38990,49199,4462,9850,10709,20941,21073,27707,28143,5273,7379,7899))  (cost=21.9 rows=28) (actual time=0.0066..0.0421 rows=28 loops=1)\n                -> Covering index range scan on cb using PRIMARY over (Catalog_ID = 4462) OR (Catalog_ID = 5273) OR (18 more)  (cost=21.9 rows=28) (actual time=0.0062..0.0395 rows=28 loops=1)\n            -> Single-row index lookup on c using PRIMARY (Creator_ID=cb.Creator_ID)  (cost=0.73 rows=1) (actual time=0.00125..0.00128 rows=1 loops=28)\n",
+      "-> Sort: c.`Name`, c.Creator_ID  (actual time=0.0908..0.0917 rows=28 loops=1)\n    -> Stream results  (cost=45.1 rows=28) (actual time=0.0136..0.0762 rows=28 loops=1)\n        -> Nested loop inner join  (cost=45.1 rows=28) (actual time=0.0119..0.0697 rows=28 loops=1)\n            -> Filter: (cb.Catalog_ID in (5524,6962,13155,15381,24300,25166,36293,37469,38990,49199,4462,9850,10709,20941,21073,27707,28143,5273,7379,7899))  (cost=21.9 rows=28) (actual time=0.0075..0.0432 rows=28 loops=1)\n                -> Covering index range scan on cb using PRIMARY over (Catalog_ID = 4462) OR (Catalog_ID = 5273) OR (18 more)  (cost=21.9 rows=28) (actual time=0.0068..0.0399 rows=28 loops=1)\n            -> Single-row index lookup on c using PRIMARY (Creator_ID=cb.Creator_ID)  (cost=0.73 rows=1) (actual time=811e-6..829e-6 rows=1 loops=28)\n",
+      "-> Sort: c.`Name`, c.Creator_ID  (actual time=0.413..0.415 rows=28 loops=1)\n    -> Stream results  (cost=45.1 rows=28) (actual time=0.0402..0.354 rows=28 loops=1)\n        -> Nested loop inner join  (cost=45.1 rows=28) (actual time=0.0362..0.321 rows=28 loops=1)\n            -> Filter: (cb.Catalog_ID in (5524,6962,13155,15381,24300,25166,36293,37469,38990,49199,4462,9850,10709,20941,21073,27707,28143,5273,7379,7899))  (cost=21.9 rows=28) (actual time=0.0249..0.203 rows=28 loops=1)\n                -> Covering index range scan on cb using PRIMARY over (Catalog_ID = 4462) OR (Catalog_ID = 5273) OR (18 more)  (cost=21.9 rows=28) (actual time=0.0234..0.187 rows=28 loops=1)\n            -> Single-row index lookup on c using PRIMARY (Creator_ID=cb.Creator_ID)  (cost=0.73 rows=1) (actual time=0.0036..0.00366 rows=1 loops=28)\n",
+      "-> Sort: c.`Name`, c.Creator_ID  (actual time=0.0905..0.0915 rows=28 loops=1)\n    -> Stream results  (cost=45.1 rows=28) (actual time=0.0122..0.0764 rows=28 loops=1)\n        -> Nested loop inner join  (cost=45.1 rows=28) (actual time=0.0108..0.0699 rows=28 loops=1)\n            -> Filter: (cb.Catalog_ID in (5524,6962,13155,15381,24300,25166,36293,37469,38990,49199,4462,9850,10709,20941,21073,27707,28143,5273,7379,7899))  (cost=21.9 rows=28) (actual time=0.0072..0.0456 rows=28 loops=1)\n                -> Covering index range scan on cb using PRIMARY over (Catalog_ID = 4462) OR (Catalog_ID = 5273) OR (18 more)  (cost=21.9 rows=28) (actual time=0.0067..0.0422 rows=28 loops=1)\n            -> Single-row index lookup on c using PRIMARY (Creator_ID=cb.Creator_ID)  (cost=0.73 rows=1) (actual time=729e-6..746e-6 rows=1 loops=28)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "2.7",
+    "operation": "Keyword catalog",
+    "label": "Subtype and availability",
+    "sql": "SELECT m.Catalog_ID, b.ISBN,\n            \n    CASE\n        WHEN b.Catalog_ID IS NOT NULL THEN 'Book'\n        WHEN cd.Catalog_ID IS NOT NULL THEN 'CD'\n        WHEN dvd.Catalog_ID IS NOT NULL THEN 'DVD'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'E-Book'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'Streaming'\n        WHEN p.Catalog_ID IS NOT NULL THEN 'Physical'\n        WHEN d.Catalog_ID IS NOT NULL THEN 'Digital'\n        ELSE 'Unclassified'\n    END\n AS material_type,\n            \n    CASE\n        WHEN p.Catalog_ID IS NOT NULL THEN (\n    SELECT COUNT(*) FROM COPY cp\n    WHERE cp.Catalog_ID = m.Catalog_ID AND cp.Status = 'Available'\n)\n        WHEN e.Catalog_ID IS NOT NULL THEN GREATEST(0, e.Num_Licenses - (\n    SELECT COUNT(*) FROM ACCESSES a\n    WHERE a.Catalog_ID = m.Catalog_ID AND a.Access_Type = 'Download'\n      AND \n    a.Access_Start <= %(as_of)s\n    AND (a.Access_End IS NULL OR a.Access_End > %(as_of)s)\n))\n        WHEN s.Catalog_ID IS NOT NULL THEN\n            CASE WHEN s.License_Expiry >= DATE(%(as_of)s)\n                 THEN GREATEST(0, s.Max_Streams - (\n    SELECT COUNT(*) FROM ACCESSES a\n    WHERE a.Catalog_ID = m.Catalog_ID AND a.Access_Type = 'Stream'\n      AND \n    a.Access_Start <= %(as_of)s\n    AND (a.Access_End IS NULL OR a.Access_End > %(as_of)s)\n))\n                 ELSE 0 END\n    END\n AS free_units,\n            \n    CASE\n        WHEN p.Catalog_ID IS NOT NULL THEN 'available copies'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'free licenses'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'free streaming slots'\n    END\n AS availability_label\n        FROM MATERIAL m\n        \nLEFT JOIN PHYSICAL_MATERIAL p ON p.Catalog_ID = m.Catalog_ID\nLEFT JOIN DIGITAL_MATERIAL d ON d.Catalog_ID = m.Catalog_ID\nLEFT JOIN BOOK b ON b.Catalog_ID = m.Catalog_ID\nLEFT JOIN CD cd ON cd.Catalog_ID = m.Catalog_ID\nLEFT JOIN DVD dvd ON dvd.Catalog_ID = m.Catalog_ID\nLEFT JOIN E_BOOK e ON e.Catalog_ID = m.Catalog_ID\nLEFT JOIN STREAMING s ON s.Catalog_ID = m.Catalog_ID\n\n        WHERE m.Catalog_ID IN (%(id0)s, %(id1)s, %(id2)s, %(id3)s, %(id4)s, %(id5)s, %(id6)s, %(id7)s, %(id8)s, %(id9)s, %(id10)s, %(id11)s, %(id12)s, %(id13)s, %(id14)s, %(id15)s, %(id16)s, %(id17)s, %(id18)s, %(id19)s)",
+    "parameters": {
+      "id0": 5524,
+      "id1": 6962,
+      "id2": 13155,
+      "id3": 15381,
+      "id4": 24300,
+      "id5": 25166,
+      "id6": 36293,
+      "id7": 37469,
+      "id8": 38990,
+      "id9": 49199,
+      "id10": 4462,
+      "id11": 9850,
+      "id12": 10709,
+      "id13": 20941,
+      "id14": 21073,
+      "id15": 27707,
+      "id16": 28143,
+      "id17": 5273,
+      "id18": 7379,
+      "id19": 7899,
+      "as_of": "2026-12-04 02:02:29"
+    },
+    "runs": [
+      "-> Nested loop left join  (cost=87.2 rows=20) (actual time=0.0926..0.967 rows=20 loops=1)\n    -> Nested loop left join  (cost=79.5 rows=20) (actual time=0.0864..0.865 rows=20 loops=1)\n        -> Nested loop left join  (cost=70.7 rows=20) (actual time=0.0812..0.755 rows=20 loops=1)\n            -> Nested loop left join  (cost=63.7 rows=20) (actual time=0.0762..0.652 rows=20 loops=1)\n                -> Nested loop left join  (cost=56.7 rows=20) (actual time=0.07..0.548 rows=20 loops=1)\n                    -> Nested loop left join  (cost=42.9 rows=20) (actual time=0.0623..0.418 rows=20 loops=1)\n                        -> Nested loop left join  (cost=35.3 rows=20) (actual time=0.0554..0.308 rows=20 loops=1)\n                            -> Filter: (m.Catalog_ID in (5524,6962,13155,15381,24300,25166,36293,37469,38990,49199,4462,9850,10709,20941,21073,27707,28143,5273,7379,7899))  (cost=24 rows=20) (actual time=0.0344..0.144 rows=20 loops=1)\n                                -> Covering index range scan on m using PRIMARY over (Catalog_ID = 4462) OR (Catalog_ID = 5273) OR (18 more)  (cost=24 rows=20) (actual time=0.0324..0.13 rows=20 loops=1)\n                            -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.467 rows=1) (actual time=0.00758..0.00763 rows=0.9 loops=20)\n                        -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.288 rows=1) (actual time=0.00502..0.00503 rows=0.1 loops=20)\n                    -> Single-row index lookup on b using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.594 rows=1) (actual time=0.00606..0.00609 rows=0.55 loops=20)\n                -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00481..0.00482 rows=0.1 loops=20)\n            -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00473..0.00474 rows=0.25 loops=20)\n        -> Single-row index lookup on e using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.345 rows=1) (actual time=0.00502..0.00503 rows=0.05 loops=20)\n    -> Single-row index lookup on s using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.289 rows=1) (actual time=0.00468..0.00468 rows=0.05 loops=20)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.555 rows=1) (actual time=0.0148..0.0149 rows=1 loops=18)\n        -> Filter: (cp.`Status` = 'Available')  (cost=0.545 rows=0.1) (actual time=0.0106..0.0131 rows=1.83 loops=18)\n            -> Index lookup on cp using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.545 rows=1) (actual time=0.00882..0.0112 rows=2.94 loops=18)\n-> Select #3 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (actual time=97.5..97.5 rows=1 loops=1)\n        -> Filter: ((a.Access_Type = 'Download') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=9976 rows=133) (actual time=97.5..97.5 rows=0 loops=1)\n            -> Table scan on a  (cost=9976 rows=99914) (actual time=0.0336..67.3 rows=100000 loops=1)\n-> Select #4 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (actual time=86.6..86.6 rows=1 loops=1)\n        -> Filter: ((a.Access_Type = 'Stream') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=9976 rows=133) (actual time=86.6..86.6 rows=0 loops=1)\n            -> Table scan on a  (cost=9976 rows=99914) (actual time=0.0426..65.8 rows=100000 loops=1)\n",
+      "-> Nested loop left join  (cost=87.2 rows=20) (actual time=0.361..1.57 rows=20 loops=1)\n    -> Nested loop left join  (cost=79.5 rows=20) (actual time=0.351..1.45 rows=20 loops=1)\n        -> Nested loop left join  (cost=70.7 rows=20) (actual time=0.341..1.33 rows=20 loops=1)\n            -> Nested loop left join  (cost=63.7 rows=20) (actual time=0.331..1.2 rows=20 loops=1)\n                -> Nested loop left join  (cost=56.7 rows=20) (actual time=0.322..1.07 rows=20 loops=1)\n                    -> Nested loop left join  (cost=42.9 rows=20) (actual time=0.31..0.736 rows=20 loops=1)\n                        -> Nested loop left join  (cost=35.3 rows=20) (actual time=0.296..0.592 rows=20 loops=1)\n                            -> Filter: (m.Catalog_ID in (5524,6962,13155,15381,24300,25166,36293,37469,38990,49199,4462,9850,10709,20941,21073,27707,28143,5273,7379,7899))  (cost=24 rows=20) (actual time=0.274..0.409 rows=20 loops=1)\n                                -> Covering index range scan on m using PRIMARY over (Catalog_ID = 4462) OR (Catalog_ID = 5273) OR (18 more)  (cost=24 rows=20) (actual time=0.272..0.391 rows=20 loops=1)\n                            -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.467 rows=1) (actual time=0.00855..0.0086 rows=0.9 loops=20)\n                        -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.288 rows=1) (actual time=0.00662..0.00662 rows=0.1 loops=20)\n                    -> Single-row index lookup on b using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.594 rows=1) (actual time=0.0162..0.0162 rows=0.55 loops=20)\n                -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00605..0.00606 rows=0.1 loops=20)\n            -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00561..0.00562 rows=0.25 loops=20)\n        -> Single-row index lookup on e using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.345 rows=1) (actual time=0.00574..0.00575 rows=0.05 loops=20)\n    -> Single-row index lookup on s using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.289 rows=1) (actual time=0.00561..0.00562 rows=0.05 loops=20)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.555 rows=1) (actual time=0.0193..0.0194 rows=1 loops=18)\n        -> Filter: (cp.`Status` = 'Available')  (cost=0.545 rows=0.1) (actual time=0.0142..0.0171 rows=1.83 loops=18)\n            -> Index lookup on cp using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.545 rows=1) (actual time=0.0118..0.0148 rows=2.94 loops=18)\n-> Select #3 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (actual time=94.9..94.9 rows=1 loops=1)\n        -> Filter: ((a.Access_Type = 'Download') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=9976 rows=133) (actual time=94.9..94.9 rows=0 loops=1)\n            -> Table scan on a  (cost=9976 rows=99914) (actual time=0.0518..64.5 rows=100000 loops=1)\n-> Select #4 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (actual time=88..88 rows=1 loops=1)\n        -> Filter: ((a.Access_Type = 'Stream') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=9976 rows=133) (actual time=88..88 rows=0 loops=1)\n            -> Table scan on a  (cost=9976 rows=99914) (actual time=0.055..65.6 rows=100000 loops=1)\n",
+      "-> Nested loop left join  (cost=87.2 rows=20) (actual time=0.0732..0.86 rows=20 loops=1)\n    -> Nested loop left join  (cost=79.5 rows=20) (actual time=0.0686..0.771 rows=20 loops=1)\n        -> Nested loop left join  (cost=70.7 rows=20) (actual time=0.064..0.679 rows=20 loops=1)\n            -> Nested loop left join  (cost=63.7 rows=20) (actual time=0.0601..0.581 rows=20 loops=1)\n                -> Nested loop left join  (cost=56.7 rows=20) (actual time=0.056..0.492 rows=20 loops=1)\n                    -> Nested loop left join  (cost=42.9 rows=20) (actual time=0.0505..0.387 rows=20 loops=1)\n                        -> Nested loop left join  (cost=35.3 rows=20) (actual time=0.0461..0.29 rows=20 loops=1)\n                            -> Filter: (m.Catalog_ID in (5524,6962,13155,15381,24300,25166,36293,37469,38990,49199,4462,9850,10709,20941,21073,27707,28143,5273,7379,7899))  (cost=24 rows=20) (actual time=0.0306..0.149 rows=20 loops=1)\n                                -> Covering index range scan on m using PRIMARY over (Catalog_ID = 4462) OR (Catalog_ID = 5273) OR (18 more)  (cost=24 rows=20) (actual time=0.0292..0.135 rows=20 loops=1)\n                            -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.467 rows=1) (actual time=0.00656..0.00661 rows=0.9 loops=20)\n                        -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.288 rows=1) (actual time=0.00439..0.00439 rows=0.1 loops=20)\n                    -> Single-row index lookup on b using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.594 rows=1) (actual time=0.00492..0.00494 rows=0.55 loops=20)\n                -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00409..0.00409 rows=0.1 loops=20)\n            -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00452..0.00453 rows=0.25 loops=20)\n        -> Single-row index lookup on e using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.345 rows=1) (actual time=0.00428..0.00428 rows=0.05 loops=20)\n    -> Single-row index lookup on s using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.289 rows=1) (actual time=0.00408..0.00409 rows=0.05 loops=20)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.555 rows=1) (actual time=0.0288..0.0289 rows=1 loops=18)\n        -> Filter: (cp.`Status` = 'Available')  (cost=0.545 rows=0.1) (actual time=0.025..0.0272 rows=1.83 loops=18)\n            -> Index lookup on cp using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.545 rows=1) (actual time=0.0233..0.0255 rows=2.94 loops=18)\n-> Select #3 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (actual time=72.7..72.7 rows=1 loops=1)\n        -> Filter: ((a.Access_Type = 'Download') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=9976 rows=133) (actual time=72.7..72.7 rows=0 loops=1)\n            -> Table scan on a  (cost=9976 rows=99914) (actual time=0.0167..50.3 rows=100000 loops=1)\n-> Select #4 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (actual time=80.6..80.6 rows=1 loops=1)\n        -> Filter: ((a.Access_Type = 'Stream') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=9976 rows=133) (actual time=80.6..80.6 rows=0 loops=1)\n            -> Table scan on a  (cost=9976 rows=99914) (actual time=0.031..61.4 rows=100000 loops=1)\n",
+      "-> Nested loop left join  (cost=87.2 rows=20) (actual time=0.078..0.994 rows=20 loops=1)\n    -> Nested loop left join  (cost=79.5 rows=20) (actual time=0.0728..0.887 rows=20 loops=1)\n        -> Nested loop left join  (cost=70.7 rows=20) (actual time=0.0678..0.781 rows=20 loops=1)\n            -> Nested loop left join  (cost=63.7 rows=20) (actual time=0.0627..0.674 rows=20 loops=1)\n                -> Nested loop left join  (cost=56.7 rows=20) (actual time=0.0574..0.567 rows=20 loops=1)\n                    -> Nested loop left join  (cost=42.9 rows=20) (actual time=0.0513..0.438 rows=20 loops=1)\n                        -> Nested loop left join  (cost=35.3 rows=20) (actual time=0.0454..0.324 rows=20 loops=1)\n                            -> Filter: (m.Catalog_ID in (5524,6962,13155,15381,24300,25166,36293,37469,38990,49199,4462,9850,10709,20941,21073,27707,28143,5273,7379,7899))  (cost=24 rows=20) (actual time=0.0284..0.157 rows=20 loops=1)\n                                -> Covering index range scan on m using PRIMARY over (Catalog_ID = 4462) OR (Catalog_ID = 5273) OR (18 more)  (cost=24 rows=20) (actual time=0.0266..0.141 rows=20 loops=1)\n                            -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.467 rows=1) (actual time=0.00776..0.0078 rows=0.9 loops=20)\n                        -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.288 rows=1) (actual time=0.00524..0.00525 rows=0.1 loops=20)\n                    -> Single-row index lookup on b using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.594 rows=1) (actual time=0.00597..0.006 rows=0.55 loops=20)\n                -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.0049..0.00492 rows=0.1 loops=20)\n            -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.0049..0.00492 rows=0.25 loops=20)\n        -> Single-row index lookup on e using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.345 rows=1) (actual time=0.0049..0.00492 rows=0.05 loops=20)\n    -> Single-row index lookup on s using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.289 rows=1) (actual time=0.00489..0.0049 rows=0.05 loops=20)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.555 rows=1) (actual time=0.0133..0.0134 rows=1 loops=18)\n        -> Filter: (cp.`Status` = 'Available')  (cost=0.545 rows=0.1) (actual time=0.00922..0.0115 rows=1.83 loops=18)\n            -> Index lookup on cp using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.545 rows=1) (actual time=0.00761..0.00982 rows=2.94 loops=18)\n-> Select #3 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (actual time=97.2..97.2 rows=1 loops=1)\n        -> Filter: ((a.Access_Type = 'Download') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=9976 rows=133) (actual time=97.2..97.2 rows=0 loops=1)\n            -> Table scan on a  (cost=9976 rows=99914) (actual time=0.0266..66.9 rows=100000 loops=1)\n-> Select #4 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (actual time=94.6..94.6 rows=1 loops=1)\n        -> Filter: ((a.Access_Type = 'Stream') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=9976 rows=133) (actual time=94.6..94.6 rows=0 loops=1)\n            -> Table scan on a  (cost=9976 rows=99914) (actual time=0.0613..71.2 rows=100000 loops=1)\n",
+      "-> Nested loop left join  (cost=87.2 rows=20) (actual time=0.0572..0.932 rows=20 loops=1)\n    -> Nested loop left join  (cost=79.5 rows=20) (actual time=0.0533..0.833 rows=20 loops=1)\n        -> Nested loop left join  (cost=70.7 rows=20) (actual time=0.0497..0.721 rows=20 loops=1)\n            -> Nested loop left join  (cost=63.7 rows=20) (actual time=0.0461..0.621 rows=20 loops=1)\n                -> Nested loop left join  (cost=56.7 rows=20) (actual time=0.0427..0.517 rows=20 loops=1)\n                    -> Nested loop left join  (cost=42.9 rows=20) (actual time=0.0377..0.397 rows=20 loops=1)\n                        -> Nested loop left join  (cost=35.3 rows=20) (actual time=0.0336..0.291 rows=20 loops=1)\n                            -> Filter: (m.Catalog_ID in (5524,6962,13155,15381,24300,25166,36293,37469,38990,49199,4462,9850,10709,20941,21073,27707,28143,5273,7379,7899))  (cost=24 rows=20) (actual time=0.0209..0.136 rows=20 loops=1)\n                                -> Covering index range scan on m using PRIMARY over (Catalog_ID = 4462) OR (Catalog_ID = 5273) OR (18 more)  (cost=24 rows=20) (actual time=0.0195..0.122 rows=20 loops=1)\n                            -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.467 rows=1) (actual time=0.00725..0.00728 rows=0.9 loops=20)\n                        -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.288 rows=1) (actual time=0.00483..0.00483 rows=0.1 loops=20)\n                    -> Single-row index lookup on b using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.594 rows=1) (actual time=0.00561..0.00564 rows=0.55 loops=20)\n                -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00484..0.00485 rows=0.1 loops=20)\n            -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00454..0.00456 rows=0.25 loops=20)\n        -> Single-row index lookup on e using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.345 rows=1) (actual time=0.00519..0.00521 rows=0.05 loops=20)\n    -> Single-row index lookup on s using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.289 rows=1) (actual time=0.00458..0.00459 rows=0.05 loops=20)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.555 rows=1) (actual time=0.0134..0.0135 rows=1 loops=18)\n        -> Filter: (cp.`Status` = 'Available')  (cost=0.545 rows=0.1) (actual time=0.00951..0.0118 rows=1.83 loops=18)\n            -> Index lookup on cp using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.545 rows=1) (actual time=0.00702..0.00913 rows=2.94 loops=18)\n-> Select #3 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (actual time=99.6..99.6 rows=1 loops=1)\n        -> Filter: ((a.Access_Type = 'Download') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=9976 rows=133) (actual time=99.6..99.6 rows=0 loops=1)\n            -> Table scan on a  (cost=9976 rows=99914) (actual time=0.02..67.7 rows=100000 loops=1)\n-> Select #4 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (actual time=105..105 rows=1 loops=1)\n        -> Filter: ((a.Access_Type = 'Stream') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:29') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:29')))  (cost=9976 rows=133) (actual time=105..105 rows=0 loops=1)\n            -> Table scan on a  (cost=9976 rows=99914) (actual time=0.0537..74.3 rows=100000 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "3.1",
+    "operation": "Checkout transaction",
+    "label": "Patron lock",
+    "sql": "SELECT Card_Number, F_Name, L_Name, Membership_Type FROM PATRON\n        WHERE Card_Number = %s\n     FOR UPDATE",
+    "parameters": [
+      146
+    ],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..300e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..300e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..300e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..0 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "3.2",
+    "operation": "Checkout transaction",
+    "label": "Copy lock",
+    "sql": "SELECT Status FROM COPY WHERE Catalog_ID = %s AND Copy_Number = %s FOR UPDATE",
+    "parameters": [
+      20000,
+      3
+    ],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..0 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..0 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "3.3",
+    "operation": "Checkout transaction",
+    "label": "Membership lock",
+    "sql": "SELECT Max_Loans, Loan_Period_Days, Daily_Fine_Rate\n        FROM MEMBERSHIP_RULES WHERE Membership_Type = %s\n     FOR SHARE",
+    "parameters": [
+      "Standard"
+    ],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..300e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..300e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "3.4",
+    "operation": "Checkout transaction",
+    "label": "Other active loan",
+    "sql": "SELECT Loan_ID FROM LOAN\n        WHERE Catalog_ID = %s AND Copy_Number = %s AND Return_Date IS NULL AND Loan_ID <> %s\n        LIMIT 1",
+    "parameters": [
+      20000,
+      3,
+      0
+    ],
+    "runs": [
+      "-> Limit: 1 row(s)  (cost=1.25 rows=0.05) (actual time=0.0193..0.0193 rows=0 loops=1)\n    -> Filter: ((loan.Copy_Number = 3) and (loan.Return_Date is null))  (cost=1.25 rows=0.05) (actual time=0.019..0.019 rows=0 loops=1)\n        -> Index lookup on LOAN using idx_loan_catalog_card (Catalog_ID=20000), with index condition: (loan.Loan_ID <> 0)  (cost=1.25 rows=5) (actual time=0.0168..0.0182 rows=5 loops=1)\n",
+      "-> Limit: 1 row(s)  (cost=1.25 rows=0.05) (actual time=0.019..0.019 rows=0 loops=1)\n    -> Filter: ((loan.Copy_Number = 3) and (loan.Return_Date is null))  (cost=1.25 rows=0.05) (actual time=0.0186..0.0186 rows=0 loops=1)\n        -> Index lookup on LOAN using idx_loan_catalog_card (Catalog_ID=20000), with index condition: (loan.Loan_ID <> 0)  (cost=1.25 rows=5) (actual time=0.0164..0.0177 rows=5 loops=1)\n",
+      "-> Limit: 1 row(s)  (cost=1.25 rows=0.05) (actual time=0.0192..0.0192 rows=0 loops=1)\n    -> Filter: ((loan.Copy_Number = 3) and (loan.Return_Date is null))  (cost=1.25 rows=0.05) (actual time=0.0189..0.0189 rows=0 loops=1)\n        -> Index lookup on LOAN using idx_loan_catalog_card (Catalog_ID=20000), with index condition: (loan.Loan_ID <> 0)  (cost=1.25 rows=5) (actual time=0.0166..0.0177 rows=5 loops=1)\n",
+      "-> Limit: 1 row(s)  (cost=1.25 rows=0.05) (actual time=0.0171..0.0171 rows=0 loops=1)\n    -> Filter: ((loan.Copy_Number = 3) and (loan.Return_Date is null))  (cost=1.25 rows=0.05) (actual time=0.0168..0.0168 rows=0 loops=1)\n        -> Index lookup on LOAN using idx_loan_catalog_card (Catalog_ID=20000), with index condition: (loan.Loan_ID <> 0)  (cost=1.25 rows=5) (actual time=0.0148..0.0157 rows=5 loops=1)\n",
+      "-> Limit: 1 row(s)  (cost=1.25 rows=0.05) (actual time=0.019..0.019 rows=0 loops=1)\n    -> Filter: ((loan.Copy_Number = 3) and (loan.Return_Date is null))  (cost=1.25 rows=0.05) (actual time=0.0188..0.0188 rows=0 loops=1)\n        -> Index lookup on LOAN using idx_loan_catalog_card (Catalog_ID=20000), with index condition: (loan.Loan_ID <> 0)  (cost=1.25 rows=5) (actual time=0.0166..0.0177 rows=5 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "3.5",
+    "operation": "Checkout transaction",
+    "label": "Patron active count",
+    "sql": "SELECT COUNT(*) AS active_count FROM LOAN\n        WHERE Card_Number = %s AND Return_Date IS NULL",
+    "parameters": [
+      146
+    ],
+    "runs": [
+      "-> Aggregate: count(0)  (cost=1.81 rows=1) (actual time=0.0102..0.0103 rows=1 loops=1)\n    -> Filter: (loan.Return_Date is null)  (cost=1.41 rows=4) (actual time=0.0072..0.0092 rows=4 loops=1)\n        -> Covering index lookup on LOAN using idx_loan_card_return (Card_Number=146, Return_Date=NULL)  (cost=1.41 rows=4) (actual time=0.0069..0.0084 rows=4 loops=1)\n",
+      "-> Aggregate: count(0)  (cost=1.81 rows=1) (actual time=0.0108..0.0109 rows=1 loops=1)\n    -> Filter: (loan.Return_Date is null)  (cost=1.41 rows=4) (actual time=0.0076..0.0096 rows=4 loops=1)\n        -> Covering index lookup on LOAN using idx_loan_card_return (Card_Number=146, Return_Date=NULL)  (cost=1.41 rows=4) (actual time=0.0074..0.0091 rows=4 loops=1)\n",
+      "-> Aggregate: count(0)  (cost=1.81 rows=1) (actual time=0.0094..0.0094 rows=1 loops=1)\n    -> Filter: (loan.Return_Date is null)  (cost=1.41 rows=4) (actual time=0.0067..0.0084 rows=4 loops=1)\n        -> Covering index lookup on LOAN using idx_loan_card_return (Card_Number=146, Return_Date=NULL)  (cost=1.41 rows=4) (actual time=0.0062..0.0076 rows=4 loops=1)\n",
+      "-> Aggregate: count(0)  (cost=1.81 rows=1) (actual time=0.0097..0.0097 rows=1 loops=1)\n    -> Filter: (loan.Return_Date is null)  (cost=1.41 rows=4) (actual time=0.0067..0.0085 rows=4 loops=1)\n        -> Covering index lookup on LOAN using idx_loan_card_return (Card_Number=146, Return_Date=NULL)  (cost=1.41 rows=4) (actual time=0.0064..0.0079 rows=4 loops=1)\n",
+      "-> Aggregate: count(0)  (cost=1.81 rows=1) (actual time=0.0093..0.0093 rows=1 loops=1)\n    -> Filter: (loan.Return_Date is null)  (cost=1.41 rows=4) (actual time=0.0065..0.0084 rows=4 loops=1)\n        -> Covering index lookup on LOAN using idx_loan_card_return (Card_Number=146, Return_Date=NULL)  (cost=1.41 rows=4) (actual time=0.0062..0.0077 rows=4 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "3.6",
+    "operation": "Checkout transaction",
+    "label": "Database date",
+    "sql": "SELECT CURRENT_DATE AS today",
+    "parameters": [],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..300e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..300e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "3.7",
+    "operation": "Checkout transaction",
+    "label": "Insert loan",
+    "sql": "INSERT INTO LOAN\n                  (Checkout_Date, Due_Date, Return_Date, Fine_Amount, Employee_ID,\n                   Card_Number, Catalog_ID, Copy_Number)\n                VALUES (%s, %s, NULL, 0.00, %s, %s, %s, %s)",
+    "parameters": [
+      "2026-12-04",
+      "2026-12-18",
+      1,
+      146,
+      20000,
+      3
+    ],
+    "runs": [],
+    "unsupported": null,
+    "reason": "DML measured separately"
+  },
+  {
+    "id": "3.8",
+    "operation": "Checkout transaction",
+    "label": "Set copy checked out",
+    "sql": "UPDATE COPY SET Status = %s WHERE Catalog_ID = %s AND Copy_Number = %s",
+    "parameters": [
+      "Checked Out",
+      20000,
+      3
+    ],
+    "runs": [],
+    "unsupported": null,
+    "reason": "DML measured separately"
+  },
+  {
+    "id": "3.9",
+    "operation": "Checkout transaction",
+    "label": "Read title",
+    "sql": "SELECT Title FROM MATERIAL WHERE Catalog_ID = %s",
+    "parameters": [
+      20000
+    ],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=300e-6..400e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..300e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "4.1",
+    "operation": "Return transaction",
+    "label": "Read loan keys",
+    "sql": "SELECT Card_Number, Catalog_ID, Copy_Number, Return_Date\n                FROM LOAN WHERE Loan_ID = %s",
+    "parameters": [
+      86
+    ],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..0 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "4.2",
+    "operation": "Return transaction",
+    "label": "Patron lock",
+    "sql": "SELECT Card_Number, F_Name, L_Name, Membership_Type FROM PATRON\n        WHERE Card_Number = %s\n     FOR UPDATE",
+    "parameters": [
+      5020
+    ],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..0 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..300e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "4.3",
+    "operation": "Return transaction",
+    "label": "Copy lock",
+    "sql": "SELECT Status FROM COPY WHERE Catalog_ID = %s AND Copy_Number = %s FOR UPDATE",
+    "parameters": [
+      8,
+      2
+    ],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..300e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "4.4",
+    "operation": "Return transaction",
+    "label": "Loan lock",
+    "sql": "SELECT Card_Number, Catalog_ID, Copy_Number, Checkout_Date, Due_Date, Return_Date\n                FROM LOAN WHERE Loan_ID = %s FOR UPDATE",
+    "parameters": [
+      86
+    ],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "4.5",
+    "operation": "Return transaction",
+    "label": "Other active loan",
+    "sql": "SELECT Loan_ID FROM LOAN\n        WHERE Catalog_ID = %s AND Copy_Number = %s AND Return_Date IS NULL AND Loan_ID <> %s\n        LIMIT 1",
+    "parameters": [
+      8,
+      2,
+      86
+    ],
+    "runs": [
+      "-> Limit: 1 row(s)  (cost=1.41 rows=0.238) (actual time=0.0094..0.0094 rows=0 loops=1)\n    -> Filter: (loan.Return_Date is null)  (cost=1.41 rows=0.238) (actual time=0.0092..0.0092 rows=0 loops=1)\n        -> Index range scan on LOAN using fk_loan_copy over (Catalog_ID = 8 AND Copy_Number = 2 AND Loan_ID < 86) OR (Catalog_ID = 8 AND Copy_Number = 2 AND 86 < Loan_ID), with index condition: ((loan.Copy_Number = 2) and (loan.Catalog_ID = 8) and (loan.Loan_ID <> 86))  (cost=1.41 rows=2) (actual time=0.0089..0.0089 rows=0 loops=1)\n",
+      "-> Limit: 1 row(s)  (cost=1.41 rows=0.238) (actual time=0.0105..0.0105 rows=0 loops=1)\n    -> Filter: (loan.Return_Date is null)  (cost=1.41 rows=0.238) (actual time=0.01..0.01 rows=0 loops=1)\n        -> Index range scan on LOAN using fk_loan_copy over (Catalog_ID = 8 AND Copy_Number = 2 AND Loan_ID < 86) OR (Catalog_ID = 8 AND Copy_Number = 2 AND 86 < Loan_ID), with index condition: ((loan.Copy_Number = 2) and (loan.Catalog_ID = 8) and (loan.Loan_ID <> 86))  (cost=1.41 rows=2) (actual time=0.0097..0.0097 rows=0 loops=1)\n",
+      "-> Limit: 1 row(s)  (cost=1.41 rows=0.238) (actual time=0.009..0.009 rows=0 loops=1)\n    -> Filter: (loan.Return_Date is null)  (cost=1.41 rows=0.238) (actual time=0.0088..0.0088 rows=0 loops=1)\n        -> Index range scan on LOAN using fk_loan_copy over (Catalog_ID = 8 AND Copy_Number = 2 AND Loan_ID < 86) OR (Catalog_ID = 8 AND Copy_Number = 2 AND 86 < Loan_ID), with index condition: ((loan.Copy_Number = 2) and (loan.Catalog_ID = 8) and (loan.Loan_ID <> 86))  (cost=1.41 rows=2) (actual time=0.0084..0.0084 rows=0 loops=1)\n",
+      "-> Limit: 1 row(s)  (cost=1.41 rows=0.238) (actual time=0.01..0.01 rows=0 loops=1)\n    -> Filter: (loan.Return_Date is null)  (cost=1.41 rows=0.238) (actual time=0.0098..0.0098 rows=0 loops=1)\n        -> Index range scan on LOAN using fk_loan_copy over (Catalog_ID = 8 AND Copy_Number = 2 AND Loan_ID < 86) OR (Catalog_ID = 8 AND Copy_Number = 2 AND 86 < Loan_ID), with index condition: ((loan.Copy_Number = 2) and (loan.Catalog_ID = 8) and (loan.Loan_ID <> 86))  (cost=1.41 rows=2) (actual time=0.0095..0.0095 rows=0 loops=1)\n",
+      "-> Limit: 1 row(s)  (cost=1.41 rows=0.238) (actual time=0.01..0.01 rows=0 loops=1)\n    -> Filter: (loan.Return_Date is null)  (cost=1.41 rows=0.238) (actual time=0.0096..0.0096 rows=0 loops=1)\n        -> Index range scan on LOAN using fk_loan_copy over (Catalog_ID = 8 AND Copy_Number = 2 AND Loan_ID < 86) OR (Catalog_ID = 8 AND Copy_Number = 2 AND 86 < Loan_ID), with index condition: ((loan.Copy_Number = 2) and (loan.Catalog_ID = 8) and (loan.Loan_ID <> 86))  (cost=1.41 rows=2) (actual time=0.0094..0.0094 rows=0 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "4.6",
+    "operation": "Return transaction",
+    "label": "Membership lock",
+    "sql": "SELECT Max_Loans, Loan_Period_Days, Daily_Fine_Rate\n        FROM MEMBERSHIP_RULES WHERE Membership_Type = %s\n     FOR SHARE",
+    "parameters": [
+      "Standard"
+    ],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "4.7",
+    "operation": "Return transaction",
+    "label": "Database date",
+    "sql": "SELECT CURRENT_DATE AS today",
+    "parameters": [],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..200e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "4.8",
+    "operation": "Return transaction",
+    "label": "Update return and fine",
+    "sql": "UPDATE LOAN SET Return_Date = %s, Fine_Amount = %s WHERE Loan_ID = %s",
+    "parameters": [
+      "2026-12-04",
+      "5.75",
+      86
+    ],
+    "runs": [],
+    "unsupported": null,
+    "reason": "DML measured separately"
+  },
+  {
+    "id": "4.9",
+    "operation": "Return transaction",
+    "label": "Set copy available",
+    "sql": "UPDATE COPY SET Status = %s WHERE Catalog_ID = %s AND Copy_Number = %s",
+    "parameters": [
+      "Available",
+      8,
+      2
+    ],
+    "runs": [],
+    "unsupported": null,
+    "reason": "DML measured separately"
+  },
+  {
+    "id": "4.10",
+    "operation": "Return transaction",
+    "label": "Read title",
+    "sql": "SELECT Title FROM MATERIAL WHERE Catalog_ID = %s",
+    "parameters": [
+      8
+    ],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..0 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..0 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "5.1",
+    "operation": "Patron dashboard",
+    "label": "Patron and membership",
+    "sql": "SELECT p.F_Name, p.L_Name, r.Max_Loans, r.Daily_Fine_Rate\n            FROM PATRON p JOIN MEMBERSHIP_RULES r ON r.Membership_Type = p.Membership_Type\n            WHERE p.Card_Number = %s",
+    "parameters": [
+      146
+    ],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "5.2",
+    "operation": "Patron dashboard",
+    "label": "Database date",
+    "sql": "SELECT CURRENT_DATE AS today",
+    "parameters": [],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..300e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "5.3",
+    "operation": "Patron dashboard",
+    "label": "Loan summary",
+    "sql": "SELECT COUNT(CASE WHEN Return_Date IS NULL THEN 1 END) AS active_count,\n                COUNT(CASE WHEN Return_Date IS NULL AND Due_Date < %(today)s THEN 1 END) AS overdue_count,\n                COUNT(Return_Date) AS history_count,\n                COALESCE(SUM(CASE WHEN Return_Date IS NULL AND Due_Date < %(today)s\n                    THEN DATEDIFF(%(today)s, Due_Date) * %(rate)s END), 0.00) AS accrued_total,\n                COALESCE(SUM(CASE WHEN Return_Date IS NOT NULL\n                    THEN Fine_Amount END), 0.00) AS recorded_total\n            FROM LOAN WHERE Card_Number = %(card)s",
+    "parameters": {
+      "card": 146,
+      "today": "2026-12-04",
+      "rate": "0.25"
+    },
+    "runs": [
+      "-> Aggregate: sum((case when (loan.Return_Date is not null) then loan.Fine_Amount end)), sum((case when ((loan.Return_Date is null) and (loan.Due_Date < '2026-12-04')) then ((to_days('2026-12-04') - to_days(loan.Due_Date)) * 0.25) end)), count((case when (loan.Return_Date is null) then 1 end)), count((case when ((loan.Return_Date is null) and (loan.Due_Date < '2026-12-04')) then 1 end)), count(loan.Return_Date)  (cost=15.3 rows=1) (actual time=0.0843..0.0844 rows=1 loops=1)\n    -> Index lookup on LOAN using idx_loan_card_return (Card_Number=146)  (cost=11.9 rows=34) (actual time=0.0682..0.0715 rows=34 loops=1)\n",
+      "-> Aggregate: sum((case when (loan.Return_Date is not null) then loan.Fine_Amount end)), sum((case when ((loan.Return_Date is null) and (loan.Due_Date < '2026-12-04')) then ((to_days('2026-12-04') - to_days(loan.Due_Date)) * 0.25) end)), count((case when (loan.Return_Date is null) then 1 end)), count((case when ((loan.Return_Date is null) and (loan.Due_Date < '2026-12-04')) then 1 end)), count(loan.Return_Date)  (cost=15.3 rows=1) (actual time=0.14..0.14 rows=1 loops=1)\n    -> Index lookup on LOAN using idx_loan_card_return (Card_Number=146)  (cost=11.9 rows=34) (actual time=0.109..0.116 rows=34 loops=1)\n",
+      "-> Aggregate: sum((case when (loan.Return_Date is not null) then loan.Fine_Amount end)), sum((case when ((loan.Return_Date is null) and (loan.Due_Date < '2026-12-04')) then ((to_days('2026-12-04') - to_days(loan.Due_Date)) * 0.25) end)), count((case when (loan.Return_Date is null) then 1 end)), count((case when ((loan.Return_Date is null) and (loan.Due_Date < '2026-12-04')) then 1 end)), count(loan.Return_Date)  (cost=15.3 rows=1) (actual time=0.0752..0.0753 rows=1 loops=1)\n    -> Index lookup on LOAN using idx_loan_card_return (Card_Number=146)  (cost=11.9 rows=34) (actual time=0.0615..0.0646 rows=34 loops=1)\n",
+      "-> Aggregate: sum((case when (loan.Return_Date is not null) then loan.Fine_Amount end)), sum((case when ((loan.Return_Date is null) and (loan.Due_Date < '2026-12-04')) then ((to_days('2026-12-04') - to_days(loan.Due_Date)) * 0.25) end)), count((case when (loan.Return_Date is null) then 1 end)), count((case when ((loan.Return_Date is null) and (loan.Due_Date < '2026-12-04')) then 1 end)), count(loan.Return_Date)  (cost=15.3 rows=1) (actual time=0.0796..0.0796 rows=1 loops=1)\n    -> Index lookup on LOAN using idx_loan_card_return (Card_Number=146)  (cost=11.9 rows=34) (actual time=0.0652..0.0685 rows=34 loops=1)\n",
+      "-> Aggregate: sum((case when (loan.Return_Date is not null) then loan.Fine_Amount end)), sum((case when ((loan.Return_Date is null) and (loan.Due_Date < '2026-12-04')) then ((to_days('2026-12-04') - to_days(loan.Due_Date)) * 0.25) end)), count((case when (loan.Return_Date is null) then 1 end)), count((case when ((loan.Return_Date is null) and (loan.Due_Date < '2026-12-04')) then 1 end)), count(loan.Return_Date)  (cost=15.3 rows=1) (actual time=0.0836..0.0836 rows=1 loops=1)\n    -> Index lookup on LOAN using idx_loan_card_return (Card_Number=146)  (cost=11.9 rows=34) (actual time=0.0682..0.0716 rows=34 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "5.4",
+    "operation": "Patron dashboard",
+    "label": "Current loans",
+    "sql": "SELECT l.Loan_ID, l.Catalog_ID, l.Copy_Number, l.Checkout_Date, l.Due_Date,\n                m.Title, \n    CASE\n        WHEN b.Catalog_ID IS NOT NULL THEN 'Book'\n        WHEN cd.Catalog_ID IS NOT NULL THEN 'CD'\n        WHEN dvd.Catalog_ID IS NOT NULL THEN 'DVD'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'E-Book'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'Streaming'\n        WHEN p.Catalog_ID IS NOT NULL THEN 'Physical'\n        WHEN d.Catalog_ID IS NOT NULL THEN 'Digital'\n        ELSE 'Unclassified'\n    END\n AS material_type,\n                DATEDIFF(l.Due_Date, %(today)s) AS days_remaining,\n                CASE WHEN l.Due_Date < %(today)s THEN 'Overdue'\n                     WHEN l.Due_Date = %(today)s THEN 'Due Today'\n                     ELSE 'Active' END AS loan_status\n            FROM LOAN l JOIN MATERIAL m ON m.Catalog_ID = l.Catalog_ID\n            \nLEFT JOIN PHYSICAL_MATERIAL p ON p.Catalog_ID = m.Catalog_ID\nLEFT JOIN DIGITAL_MATERIAL d ON d.Catalog_ID = m.Catalog_ID\nLEFT JOIN BOOK b ON b.Catalog_ID = m.Catalog_ID\nLEFT JOIN CD cd ON cd.Catalog_ID = m.Catalog_ID\nLEFT JOIN DVD dvd ON dvd.Catalog_ID = m.Catalog_ID\nLEFT JOIN E_BOOK e ON e.Catalog_ID = m.Catalog_ID\nLEFT JOIN STREAMING s ON s.Catalog_ID = m.Catalog_ID\n\n            WHERE l.Card_Number = %(card)s AND l.Return_Date IS NULL\n            ORDER BY l.Due_Date ASC, l.Loan_ID ASC",
+    "parameters": {
+      "card": 146,
+      "today": "2026-12-04",
+      "rate": "0.25"
+    },
+    "runs": [
+      "-> Nested loop left join  (cost=18.4 rows=4) (actual time=0.126..0.226 rows=4 loops=1)\n    -> Nested loop left join  (cost=16.9 rows=4) (actual time=0.123..0.213 rows=4 loops=1)\n        -> Nested loop left join  (cost=15.1 rows=4) (actual time=0.121..0.185 rows=4 loops=1)\n            -> Nested loop left join  (cost=13.7 rows=4) (actual time=0.118..0.175 rows=4 loops=1)\n                -> Nested loop left join  (cost=12.3 rows=4) (actual time=0.116..0.164 rows=4 loops=1)\n                    -> Nested loop left join  (cost=9.58 rows=4) (actual time=0.114..0.152 rows=4 loops=1)\n                        -> Nested loop left join  (cost=8.05 rows=4) (actual time=0.111..0.14 rows=4 loops=1)\n                            -> Nested loop inner join  (cost=5.8 rows=4) (actual time=0.109..0.126 rows=4 loops=1)\n                                -> Sort: l.Due_Date, l.Loan_ID  (cost=1.4 rows=4) (actual time=0.104..0.106 rows=4 loops=1)\n                                    -> Index lookup on l using idx_loan_card_return (Card_Number=146, Return_Date=NULL), with index condition: (l.Return_Date is null)  (cost=1.4 rows=4) (actual time=0.0184..0.0196 rows=4 loops=1)\n                                -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=1.02 rows=1) (actual time=0.00468..0.00475 rows=1 loops=4)\n                            -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.487 rows=1) (actual time=0.00302..0.00305 rows=1 loops=4)\n                        -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.308 rows=1) (actual time=0.00267..0.00267 rows=0 loops=4)\n                    -> Single-row covering index lookup on b using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.614 rows=1) (actual time=0.00272..0.0028 rows=0.75 loops=4)\n                -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.275 rows=1) (actual time=0.00245..0.00245 rows=0.25 loops=4)\n            -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.275 rows=1) (actual time=0.00235..0.00235 rows=0 loops=4)\n        -> Single-row covering index lookup on e using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.365 rows=1) (actual time=0.0066..0.0066 rows=0 loops=4)\n    -> Single-row covering index lookup on s using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.309 rows=1) (actual time=0.00297..0.00297 rows=0 loops=4)\n",
+      "-> Nested loop left join  (cost=18.4 rows=4) (actual time=0.0484..0.0878 rows=4 loops=1)\n    -> Nested loop left join  (cost=16.9 rows=4) (actual time=0.0465..0.0816 rows=4 loops=1)\n        -> Nested loop left join  (cost=15.1 rows=4) (actual time=0.0446..0.0754 rows=4 loops=1)\n            -> Nested loop left join  (cost=13.7 rows=4) (actual time=0.0428..0.0691 rows=4 loops=1)\n                -> Nested loop left join  (cost=12.3 rows=4) (actual time=0.0406..0.0619 rows=4 loops=1)\n                    -> Nested loop left join  (cost=9.58 rows=4) (actual time=0.0385..0.0547 rows=4 loops=1)\n                        -> Nested loop left join  (cost=8.05 rows=4) (actual time=0.0364..0.0479 rows=4 loops=1)\n                            -> Nested loop inner join  (cost=5.8 rows=4) (actual time=0.0335..0.0397 rows=4 loops=1)\n                                -> Sort: l.Due_Date, l.Loan_ID  (cost=1.4 rows=4) (actual time=0.0295..0.0297 rows=4 loops=1)\n                                    -> Index lookup on l using idx_loan_card_return (Card_Number=146, Return_Date=NULL), with index condition: (l.Return_Date is null)  (cost=1.4 rows=4) (actual time=0.0215..0.0231 rows=4 loops=1)\n                                -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=1.02 rows=1) (actual time=0.00225..0.00227 rows=1 loops=4)\n                            -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.487 rows=1) (actual time=0.00188..0.0019 rows=1 loops=4)\n                        -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.308 rows=1) (actual time=0.00155..0.00155 rows=0 loops=4)\n                    -> Single-row covering index lookup on b using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.614 rows=1) (actual time=0.00168..0.00168 rows=0.75 loops=4)\n                -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.275 rows=1) (actual time=0.0016..0.00162 rows=0.25 loops=4)\n            -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.275 rows=1) (actual time=0.00142..0.00142 rows=0 loops=4)\n        -> Single-row covering index lookup on e using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.365 rows=1) (actual time=0.00133..0.00133 rows=0 loops=4)\n    -> Single-row covering index lookup on s using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.309 rows=1) (actual time=0.00145..0.00145 rows=0 loops=4)\n",
+      "-> Nested loop left join  (cost=18.4 rows=4) (actual time=0.0448..0.0829 rows=4 loops=1)\n    -> Nested loop left join  (cost=16.9 rows=4) (actual time=0.0428..0.0767 rows=4 loops=1)\n        -> Nested loop left join  (cost=15.1 rows=4) (actual time=0.041..0.0708 rows=4 loops=1)\n            -> Nested loop left join  (cost=13.7 rows=4) (actual time=0.0392..0.0644 rows=4 loops=1)\n                -> Nested loop left join  (cost=12.3 rows=4) (actual time=0.037..0.0577 rows=4 loops=1)\n                    -> Nested loop left join  (cost=9.58 rows=4) (actual time=0.0349..0.0506 rows=4 loops=1)\n                        -> Nested loop left join  (cost=8.05 rows=4) (actual time=0.0328..0.0439 rows=4 loops=1)\n                            -> Nested loop inner join  (cost=5.8 rows=4) (actual time=0.0301..0.0363 rows=4 loops=1)\n                                -> Sort: l.Due_Date, l.Loan_ID  (cost=1.4 rows=4) (actual time=0.0262..0.0264 rows=4 loops=1)\n                                    -> Index lookup on l using idx_loan_card_return (Card_Number=146, Return_Date=NULL), with index condition: (l.Return_Date is null)  (cost=1.4 rows=4) (actual time=0.0183..0.0199 rows=4 loops=1)\n                                -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=1.02 rows=1) (actual time=0.00213..0.0022 rows=1 loops=4)\n                            -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.487 rows=1) (actual time=0.0018..0.0018 rows=1 loops=4)\n                        -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.308 rows=1) (actual time=0.00147..0.00147 rows=0 loops=4)\n                    -> Single-row covering index lookup on b using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.614 rows=1) (actual time=0.0016..0.0016 rows=0.75 loops=4)\n                -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.275 rows=1) (actual time=0.00155..0.00158 rows=0.25 loops=4)\n            -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.275 rows=1) (actual time=0.00145..0.00145 rows=0 loops=4)\n        -> Single-row covering index lookup on e using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.365 rows=1) (actual time=0.00133..0.00133 rows=0 loops=4)\n    -> Single-row covering index lookup on s using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.309 rows=1) (actual time=0.0014..0.0014 rows=0 loops=4)\n",
+      "-> Nested loop left join  (cost=18.4 rows=4) (actual time=0.0413..0.0763 rows=4 loops=1)\n    -> Nested loop left join  (cost=16.9 rows=4) (actual time=0.0395..0.0705 rows=4 loops=1)\n        -> Nested loop left join  (cost=15.1 rows=4) (actual time=0.0377..0.0646 rows=4 loops=1)\n            -> Nested loop left join  (cost=13.7 rows=4) (actual time=0.036..0.0588 rows=4 loops=1)\n                -> Nested loop left join  (cost=12.3 rows=4) (actual time=0.0342..0.0525 rows=4 loops=1)\n                    -> Nested loop left join  (cost=9.58 rows=4) (actual time=0.0315..0.0448 rows=4 loops=1)\n                        -> Nested loop left join  (cost=8.05 rows=4) (actual time=0.0297..0.0387 rows=4 loops=1)\n                            -> Nested loop inner join  (cost=5.8 rows=4) (actual time=0.0272..0.0312 rows=4 loops=1)\n                                -> Sort: l.Due_Date, l.Loan_ID  (cost=1.4 rows=4) (actual time=0.0236..0.0239 rows=4 loops=1)\n                                    -> Index lookup on l using idx_loan_card_return (Card_Number=146, Return_Date=NULL), with index condition: (l.Return_Date is null)  (cost=1.4 rows=4) (actual time=0.0161..0.0175 rows=4 loops=1)\n                                -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=1.02 rows=1) (actual time=0.0016..0.00162 rows=1 loops=4)\n                            -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.487 rows=1) (actual time=0.00175..0.00177 rows=1 loops=4)\n                        -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.308 rows=1) (actual time=0.00142..0.00142 rows=0 loops=4)\n                    -> Single-row covering index lookup on b using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.614 rows=1) (actual time=0.00168..0.00168 rows=0.75 loops=4)\n                -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.275 rows=1) (actual time=0.00142..0.00145 rows=0.25 loops=4)\n            -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.275 rows=1) (actual time=0.00135..0.00135 rows=0 loops=4)\n        -> Single-row covering index lookup on e using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.365 rows=1) (actual time=0.00128..0.00128 rows=0 loops=4)\n    -> Single-row covering index lookup on s using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.309 rows=1) (actual time=0.00135..0.00135 rows=0 loops=4)\n",
+      "-> Nested loop left join  (cost=18.4 rows=4) (actual time=0.0412..0.0756 rows=4 loops=1)\n    -> Nested loop left join  (cost=16.9 rows=4) (actual time=0.0395..0.0698 rows=4 loops=1)\n        -> Nested loop left join  (cost=15.1 rows=4) (actual time=0.0375..0.0638 rows=4 loops=1)\n            -> Nested loop left join  (cost=13.7 rows=4) (actual time=0.0356..0.0578 rows=4 loops=1)\n                -> Nested loop left join  (cost=12.3 rows=4) (actual time=0.0337..0.0516 rows=4 loops=1)\n                    -> Nested loop left join  (cost=9.58 rows=4) (actual time=0.0319..0.0448 rows=4 loops=1)\n                        -> Nested loop left join  (cost=8.05 rows=4) (actual time=0.0299..0.0386 rows=4 loops=1)\n                            -> Nested loop inner join  (cost=5.8 rows=4) (actual time=0.0274..0.031 rows=4 loops=1)\n                                -> Sort: l.Due_Date, l.Loan_ID  (cost=1.4 rows=4) (actual time=0.0236..0.024 rows=4 loops=1)\n                                    -> Index lookup on l using idx_loan_card_return (Card_Number=146, Return_Date=NULL), with index condition: (l.Return_Date is null)  (cost=1.4 rows=4) (actual time=0.0162..0.0176 rows=4 loops=1)\n                                -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=1.02 rows=1) (actual time=0.00147..0.00147 rows=1 loops=4)\n                            -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.487 rows=1) (actual time=0.00172..0.00175 rows=1 loops=4)\n                        -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.308 rows=1) (actual time=0.00142..0.00142 rows=0 loops=4)\n                    -> Single-row covering index lookup on b using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.614 rows=1) (actual time=0.0015..0.0015 rows=0.75 loops=4)\n                -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.275 rows=1) (actual time=0.00145..0.00145 rows=0.25 loops=4)\n            -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.275 rows=1) (actual time=0.00133..0.00133 rows=0 loops=4)\n        -> Single-row covering index lookup on e using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.365 rows=1) (actual time=0.00133..0.00133 rows=0 loops=4)\n    -> Single-row covering index lookup on s using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.309 rows=1) (actual time=0.00133..0.00133 rows=0 loops=4)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "5.5",
+    "operation": "Patron dashboard",
+    "label": "History page",
+    "sql": "SELECT l.Loan_ID, l.Catalog_ID, l.Copy_Number, l.Checkout_Date, l.Due_Date,\n                l.Return_Date, l.Fine_Amount, m.Title, \n    CASE\n        WHEN b.Catalog_ID IS NOT NULL THEN 'Book'\n        WHEN cd.Catalog_ID IS NOT NULL THEN 'CD'\n        WHEN dvd.Catalog_ID IS NOT NULL THEN 'DVD'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'E-Book'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'Streaming'\n        WHEN p.Catalog_ID IS NOT NULL THEN 'Physical'\n        WHEN d.Catalog_ID IS NOT NULL THEN 'Digital'\n        ELSE 'Unclassified'\n    END\n AS material_type,\n                CASE WHEN l.Return_Date > l.Due_Date THEN 'Returned Late'\n                     ELSE 'Returned On Time' END AS loan_status\n            FROM LOAN l JOIN MATERIAL m ON m.Catalog_ID = l.Catalog_ID\n            \nLEFT JOIN PHYSICAL_MATERIAL p ON p.Catalog_ID = m.Catalog_ID\nLEFT JOIN DIGITAL_MATERIAL d ON d.Catalog_ID = m.Catalog_ID\nLEFT JOIN BOOK b ON b.Catalog_ID = m.Catalog_ID\nLEFT JOIN CD cd ON cd.Catalog_ID = m.Catalog_ID\nLEFT JOIN DVD dvd ON dvd.Catalog_ID = m.Catalog_ID\nLEFT JOIN E_BOOK e ON e.Catalog_ID = m.Catalog_ID\nLEFT JOIN STREAMING s ON s.Catalog_ID = m.Catalog_ID\n\n            WHERE l.Card_Number = %s AND l.Return_Date IS NOT NULL\n            ORDER BY l.Checkout_Date DESC, l.Loan_ID DESC\n            LIMIT %s OFFSET %s",
+    "parameters": [
+      146,
+      20,
+      0
+    ],
+    "runs": [
+      "-> Limit: 20 row(s)  (cost=142 rows=20) (actual time=0.0792..0.402 rows=20 loops=1)\n    -> Nested loop left join  (cost=142 rows=30) (actual time=0.0789..0.4 rows=20 loops=1)\n        -> Nested loop left join  (cost=130 rows=30) (actual time=0.077..0.37 rows=20 loops=1)\n            -> Nested loop left join  (cost=117 rows=30) (actual time=0.0745..0.336 rows=20 loops=1)\n                -> Nested loop left join  (cost=106 rows=30) (actual time=0.0725..0.306 rows=20 loops=1)\n                    -> Nested loop left join  (cost=95.8 rows=30) (actual time=0.0704..0.275 rows=20 loops=1)\n                        -> Nested loop left join  (cost=75.1 rows=30) (actual time=0.0676..0.238 rows=20 loops=1)\n                            -> Nested loop left join  (cost=63.6 rows=30) (actual time=0.0655..0.205 rows=20 loops=1)\n                                -> Nested loop inner join  (cost=46.8 rows=30) (actual time=0.0624..0.0844 rows=20 loops=1)\n                                    -> Sort: l.Checkout_Date DESC, l.Loan_ID DESC  (cost=13.8 rows=30) (actual time=0.0581..0.0595 rows=20 loops=1)\n                                        -> Index range scan on l using idx_loan_card_return over (Card_Number = 146 AND NULL < Return_Date), with index condition: ((l.Card_Number = 146) and (l.Return_Date is not null))  (cost=13.8 rows=30) (actual time=0.0113..0.0474 rows=30 loops=1)\n                                    -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=1 rows=1) (actual time=0.00107..0.0011 rows=1 loops=20)\n                                -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.466 rows=1) (actual time=0.00591..0.00592 rows=1 loops=20)\n                            -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.286 rows=1) (actual time=0.00154..0.00154 rows=0 loops=20)\n                        -> Single-row covering index lookup on b using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.593 rows=1) (actual time=0.00171..0.00173 rows=0.65 loops=20)\n                    -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.253 rows=1) (actual time=0.00146..0.00146 rows=0.2 loops=20)\n                -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.253 rows=1) (actual time=0.00137..0.00138 rows=0.15 loops=20)\n            -> Single-row covering index lookup on e using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.343 rows=1) (actual time=0.00156..0.00156 rows=0 loops=20)\n        -> Single-row covering index lookup on s using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.287 rows=1) (actual time=0.00143..0.00143 rows=0 loops=20)\n",
+      "-> Limit: 20 row(s)  (cost=142 rows=20) (actual time=0.0752..0.301 rows=20 loops=1)\n    -> Nested loop left join  (cost=142 rows=30) (actual time=0.0749..0.299 rows=20 loops=1)\n        -> Nested loop left join  (cost=130 rows=30) (actual time=0.0729..0.27 rows=20 loops=1)\n            -> Nested loop left join  (cost=117 rows=30) (actual time=0.0707..0.238 rows=20 loops=1)\n                -> Nested loop left join  (cost=106 rows=30) (actual time=0.0688..0.211 rows=20 loops=1)\n                    -> Nested loop left join  (cost=95.8 rows=30) (actual time=0.0669..0.181 rows=20 loops=1)\n                        -> Nested loop left join  (cost=75.1 rows=30) (actual time=0.0648..0.147 rows=20 loops=1)\n                            -> Nested loop left join  (cost=63.6 rows=30) (actual time=0.0626..0.116 rows=20 loops=1)\n                                -> Nested loop inner join  (cost=46.8 rows=30) (actual time=0.0598..0.0812 rows=20 loops=1)\n                                    -> Sort: l.Checkout_Date DESC, l.Loan_ID DESC  (cost=13.8 rows=30) (actual time=0.0557..0.0574 rows=20 loops=1)\n                                        -> Index range scan on l using idx_loan_card_return over (Card_Number = 146 AND NULL < Return_Date), with index condition: ((l.Card_Number = 146) and (l.Return_Date is not null))  (cost=13.8 rows=30) (actual time=0.0115..0.0443 rows=30 loops=1)\n                                    -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=1 rows=1) (actual time=0.00104..0.00106 rows=1 loops=20)\n                                -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.466 rows=1) (actual time=0.00169..0.00171 rows=1 loops=20)\n                            -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.286 rows=1) (actual time=0.0014..0.0014 rows=0 loops=20)\n                        -> Single-row covering index lookup on b using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.593 rows=1) (actual time=0.00154..0.00156 rows=0.65 loops=20)\n                    -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.253 rows=1) (actual time=0.00137..0.00137 rows=0.2 loops=20)\n                -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.253 rows=1) (actual time=0.00129..0.00129 rows=0.15 loops=20)\n            -> Single-row covering index lookup on e using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.343 rows=1) (actual time=0.00145..0.00145 rows=0 loops=20)\n        -> Single-row covering index lookup on s using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.287 rows=1) (actual time=0.00131..0.00131 rows=0 loops=20)\n",
+      "-> Limit: 20 row(s)  (cost=142 rows=20) (actual time=0.191..0.403 rows=20 loops=1)\n    -> Nested loop left join  (cost=142 rows=30) (actual time=0.191..0.401 rows=20 loops=1)\n        -> Nested loop left join  (cost=130 rows=30) (actual time=0.189..0.374 rows=20 loops=1)\n            -> Nested loop left join  (cost=117 rows=30) (actual time=0.187..0.345 rows=20 loops=1)\n                -> Nested loop left join  (cost=106 rows=30) (actual time=0.185..0.317 rows=20 loops=1)\n                    -> Nested loop left join  (cost=95.8 rows=30) (actual time=0.183..0.288 rows=20 loops=1)\n                        -> Nested loop left join  (cost=75.1 rows=30) (actual time=0.18..0.257 rows=20 loops=1)\n                            -> Nested loop left join  (cost=63.6 rows=30) (actual time=0.178..0.228 rows=20 loops=1)\n                                -> Nested loop inner join  (cost=46.8 rows=30) (actual time=0.174..0.193 rows=20 loops=1)\n                                    -> Sort: l.Checkout_Date DESC, l.Loan_ID DESC  (cost=13.8 rows=30) (actual time=0.169..0.171 rows=20 loops=1)\n                                        -> Index range scan on l using idx_loan_card_return over (Card_Number = 146 AND NULL < Return_Date), with index condition: ((l.Card_Number = 146) and (l.Return_Date is not null))  (cost=13.8 rows=30) (actual time=0.0116..0.157 rows=30 loops=1)\n                                    -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=1 rows=1) (actual time=975e-6..990e-6 rows=1 loops=20)\n                                -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.466 rows=1) (actual time=0.00159..0.0016 rows=1 loops=20)\n                            -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.286 rows=1) (actual time=0.00132..0.00132 rows=0 loops=20)\n                        -> Single-row covering index lookup on b using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.593 rows=1) (actual time=0.00141..0.00143 rows=0.65 loops=20)\n                    -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.253 rows=1) (actual time=0.00133..0.00134 rows=0.2 loops=20)\n                -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.253 rows=1) (actual time=0.00123..0.00123 rows=0.15 loops=20)\n            -> Single-row covering index lookup on e using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.343 rows=1) (actual time=0.00136..0.00136 rows=0 loops=20)\n        -> Single-row covering index lookup on s using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.287 rows=1) (actual time=0.00126..0.00126 rows=0 loops=20)\n",
+      "-> Limit: 20 row(s)  (cost=142 rows=20) (actual time=0.0728..0.406 rows=20 loops=1)\n    -> Nested loop left join  (cost=142 rows=30) (actual time=0.0724..0.404 rows=20 loops=1)\n        -> Nested loop left join  (cost=130 rows=30) (actual time=0.0707..0.377 rows=20 loops=1)\n            -> Nested loop left join  (cost=117 rows=30) (actual time=0.0688..0.347 rows=20 loops=1)\n                -> Nested loop left join  (cost=106 rows=30) (actual time=0.0669..0.32 rows=20 loops=1)\n                    -> Nested loop left join  (cost=95.8 rows=30) (actual time=0.0652..0.291 rows=20 loops=1)\n                        -> Nested loop left join  (cost=75.1 rows=30) (actual time=0.0629..0.26 rows=20 loops=1)\n                            -> Nested loop left join  (cost=63.6 rows=30) (actual time=0.061..0.231 rows=20 loops=1)\n                                -> Nested loop inner join  (cost=46.8 rows=30) (actual time=0.0582..0.0767 rows=20 loops=1)\n                                    -> Sort: l.Checkout_Date DESC, l.Loan_ID DESC  (cost=13.8 rows=30) (actual time=0.0544..0.0561 rows=20 loops=1)\n                                        -> Index range scan on l using idx_loan_card_return over (Card_Number = 146 AND NULL < Return_Date), with index condition: ((l.Card_Number = 146) and (l.Return_Date is not null))  (cost=13.8 rows=30) (actual time=0.012..0.0438 rows=30 loops=1)\n                                    -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=1 rows=1) (actual time=900e-6..915e-6 rows=1 loops=20)\n                                -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.466 rows=1) (actual time=0.00758..0.0076 rows=1 loops=20)\n                            -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.286 rows=1) (actual time=0.00133..0.00133 rows=0 loops=20)\n                        -> Single-row covering index lookup on b using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.593 rows=1) (actual time=0.00139..0.00143 rows=0.65 loops=20)\n                    -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.253 rows=1) (actual time=0.00131..0.00131 rows=0.2 loops=20)\n                -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.253 rows=1) (actual time=0.00125..0.00125 rows=0.15 loops=20)\n            -> Single-row covering index lookup on e using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.343 rows=1) (actual time=0.00138..0.00138 rows=0 loops=20)\n        -> Single-row covering index lookup on s using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.287 rows=1) (actual time=0.00124..0.00124 rows=0 loops=20)\n",
+      "-> Limit: 20 row(s)  (cost=142 rows=20) (actual time=0.0747..0.286 rows=20 loops=1)\n    -> Nested loop left join  (cost=142 rows=30) (actual time=0.0744..0.285 rows=20 loops=1)\n        -> Nested loop left join  (cost=130 rows=30) (actual time=0.0725..0.258 rows=20 loops=1)\n            -> Nested loop left join  (cost=117 rows=30) (actual time=0.0705..0.228 rows=20 loops=1)\n                -> Nested loop left join  (cost=106 rows=30) (actual time=0.0687..0.201 rows=20 loops=1)\n                    -> Nested loop left join  (cost=95.8 rows=30) (actual time=0.0667..0.172 rows=20 loops=1)\n                        -> Nested loop left join  (cost=75.1 rows=30) (actual time=0.0642..0.141 rows=20 loops=1)\n                            -> Nested loop left join  (cost=63.6 rows=30) (actual time=0.062..0.111 rows=20 loops=1)\n                                -> Nested loop inner join  (cost=46.8 rows=30) (actual time=0.0591..0.0785 rows=20 loops=1)\n                                    -> Sort: l.Checkout_Date DESC, l.Loan_ID DESC  (cost=13.8 rows=30) (actual time=0.0548..0.0564 rows=20 loops=1)\n                                        -> Index range scan on l using idx_loan_card_return over (Card_Number = 146 AND NULL < Return_Date), with index condition: ((l.Card_Number = 146) and (l.Return_Date is not null))  (cost=13.8 rows=30) (actual time=0.0118..0.0438 rows=30 loops=1)\n                                    -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=1 rows=1) (actual time=975e-6..985e-6 rows=1 loops=20)\n                                -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.466 rows=1) (actual time=0.0015..0.00152 rows=1 loops=20)\n                            -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.286 rows=1) (actual time=0.00136..0.00136 rows=0 loops=20)\n                        -> Single-row covering index lookup on b using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.593 rows=1) (actual time=0.00146..0.00146 rows=0.65 loops=20)\n                    -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.253 rows=1) (actual time=0.00131..0.00131 rows=0.2 loops=20)\n                -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.253 rows=1) (actual time=0.00125..0.00125 rows=0.15 loops=20)\n            -> Single-row covering index lookup on e using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.343 rows=1) (actual time=0.00136..0.00136 rows=0 loops=20)\n        -> Single-row covering index lookup on s using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.287 rows=1) (actual time=0.00124..0.00124 rows=0 loops=20)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "6.1",
+    "operation": "Staff overdue report",
+    "label": "Database date",
+    "sql": "SELECT CURRENT_DATE AS today",
+    "parameters": [],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "6.2",
+    "operation": "Staff overdue report",
+    "label": "Overdue count",
+    "sql": "SELECT COUNT(*) AS total FROM LOAN\nWHERE Return_Date IS NULL AND Due_Date < %(today)s",
+    "parameters": {
+      "today": "2026-12-04"
+    },
+    "runs": [
+      "-> Aggregate: count(0)  (cost=17718 rows=1) (actual time=24.7..24.7 rows=1 loops=1)\n    -> Filter: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-04'))  (cost=11848 rows=58698) (actual time=0.0101..22.2 rows=29273 loops=1)\n        -> Covering index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-04')  (cost=11848 rows=58698) (actual time=0.0092..15.8 rows=29273 loops=1)\n",
+      "-> Aggregate: count(0)  (cost=17718 rows=1) (actual time=31.9..31.9 rows=1 loops=1)\n    -> Filter: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-04'))  (cost=11848 rows=58698) (actual time=0.0116..28.3 rows=29273 loops=1)\n        -> Covering index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-04')  (cost=11848 rows=58698) (actual time=0.0103..18.5 rows=29273 loops=1)\n",
+      "-> Aggregate: count(0)  (cost=17718 rows=1) (actual time=27.7..27.7 rows=1 loops=1)\n    -> Filter: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-04'))  (cost=11848 rows=58698) (actual time=0.0093..24.9 rows=29273 loops=1)\n        -> Covering index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-04')  (cost=11848 rows=58698) (actual time=0.0084..16.1 rows=29273 loops=1)\n",
+      "-> Aggregate: count(0)  (cost=17718 rows=1) (actual time=22.4..22.4 rows=1 loops=1)\n    -> Filter: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-04'))  (cost=11848 rows=58698) (actual time=0.0108..19.6 rows=29273 loops=1)\n        -> Covering index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-04')  (cost=11848 rows=58698) (actual time=0.0097..13.7 rows=29273 loops=1)\n",
+      "-> Aggregate: count(0)  (cost=17718 rows=1) (actual time=21..21 rows=1 loops=1)\n    -> Filter: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-04'))  (cost=11848 rows=58698) (actual time=0.0079..18.9 rows=29273 loops=1)\n        -> Covering index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-04')  (cost=11848 rows=58698) (actual time=0.0072..13.3 rows=29273 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "6.3",
+    "operation": "Staff overdue report",
+    "label": "Overdue page",
+    "sql": "SELECT l.Loan_ID, l.Catalog_ID, l.Copy_Number, l.Checkout_Date, l.Due_Date,\n       m.Title, p.Card_Number, p.F_Name, p.L_Name, p.Email, p.Street, p.Zip,\n       z.City, z.State, p.Membership_Type,\n       DATEDIFF(%(today)s, l.Due_Date) AS overdue_days,\n       DATEDIFF(%(today)s, l.Due_Date) * r.Daily_Fine_Rate AS accrued_fine\nFROM LOAN l\nJOIN MATERIAL m ON m.Catalog_ID = l.Catalog_ID\nJOIN PATRON p ON p.Card_Number = l.Card_Number\nJOIN ZIP_INFO z ON z.Zip = p.Zip\nJOIN MEMBERSHIP_RULES r ON r.Membership_Type = p.Membership_Type\nWHERE l.Return_Date IS NULL AND l.Due_Date < %(today)s\nORDER BY l.Due_Date ASC, l.Loan_ID ASC\nLIMIT %(limit)s OFFSET %(offset)s",
+    "parameters": {
+      "today": "2026-12-04",
+      "limit": 20,
+      "offset": 0
+    },
+    "runs": [
+      "-> Limit: 20 row(s)  (actual time=962..962 rows=20 loops=1)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk  (actual time=962..962 rows=20 loops=1)\n        -> Stream results  (cost=7.98 rows=1.74) (actual time=0.118..914 rows=29273 loops=1)\n            -> Nested loop inner join  (cost=7.98 rows=1.74) (actual time=0.11..712 rows=29273 loops=1)\n                -> Nested loop inner join  (cost=6.07 rows=1.74) (actual time=0.107..579 rows=29273 loops=1)\n                    -> Nested loop inner join  (cost=4.25 rows=5) (actual time=0.083..176 rows=20000 loops=1)\n                        -> Nested loop inner join  (cost=2.5 rows=5) (actual time=0.0754..81.6 rows=20000 loops=1)\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.0243..0.0381 rows=5 loops=1)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type=r.Membership_Type)  (cost=0.27 rows=1) (actual time=0.0407..15.8 rows=4000 loops=5)\n                        -> Single-row index lookup on z using PRIMARY (Zip=p.Zip)  (cost=0.27 rows=1) (actual time=0.00422..0.00428 rows=1 loops=20000)\n                    -> Filter: (l.Due_Date < DATE'2026-12-04')  (cost=0.268 rows=0.347) (actual time=0.0147..0.0195 rows=1.46 loops=20000)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number=p.Card_Number, Return_Date=NULL), with index condition: (l.Return_Date is null)  (cost=0.268 rows=1.04) (actual time=0.0139..0.0182 rows=1.5 loops=20000)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=1.06 rows=1) (actual time=0.00403..0.00409 rows=1 loops=29273)\n",
+      "-> Limit: 20 row(s)  (actual time=932..932 rows=20 loops=1)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk  (actual time=932..932 rows=20 loops=1)\n        -> Stream results  (cost=7.98 rows=1.74) (actual time=0.108..884 rows=29273 loops=1)\n            -> Nested loop inner join  (cost=7.98 rows=1.74) (actual time=0.0945..691 rows=29273 loops=1)\n                -> Nested loop inner join  (cost=6.07 rows=1.74) (actual time=0.09..565 rows=29273 loops=1)\n                    -> Nested loop inner join  (cost=4.25 rows=5) (actual time=0.0704..170 rows=20000 loops=1)\n                        -> Nested loop inner join  (cost=2.5 rows=5) (actual time=0.0639..80.9 rows=20000 loops=1)\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.021..0.0355 rows=5 loops=1)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type=r.Membership_Type)  (cost=0.27 rows=1) (actual time=0.0422..15.7 rows=4000 loops=5)\n                        -> Single-row index lookup on z using PRIMARY (Zip=p.Zip)  (cost=0.27 rows=1) (actual time=0.00395..0.00401 rows=1 loops=20000)\n                    -> Filter: (l.Due_Date < DATE'2026-12-04')  (cost=0.268 rows=0.347) (actual time=0.0144..0.0192 rows=1.46 loops=20000)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number=p.Card_Number, Return_Date=NULL), with index condition: (l.Return_Date is null)  (cost=0.268 rows=1.04) (actual time=0.0136..0.0179 rows=1.5 loops=20000)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=1.06 rows=1) (actual time=0.0038..0.00386 rows=1 loops=29273)\n",
+      "-> Limit: 20 row(s)  (actual time=985..985 rows=20 loops=1)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk  (actual time=985..985 rows=20 loops=1)\n        -> Stream results  (cost=7.98 rows=1.74) (actual time=0.0659..935 rows=29273 loops=1)\n            -> Nested loop inner join  (cost=7.98 rows=1.74) (actual time=0.0588..728 rows=29273 loops=1)\n                -> Nested loop inner join  (cost=6.07 rows=1.74) (actual time=0.0554..591 rows=29273 loops=1)\n                    -> Nested loop inner join  (cost=4.25 rows=5) (actual time=0.0433..182 rows=20000 loops=1)\n                        -> Nested loop inner join  (cost=2.5 rows=5) (actual time=0.0393..84.9 rows=20000 loops=1)\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.0129..0.0294 rows=5 loops=1)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type=r.Membership_Type)  (cost=0.27 rows=1) (actual time=0.038..16.4 rows=4000 loops=5)\n                        -> Single-row index lookup on z using PRIMARY (Zip=p.Zip)  (cost=0.27 rows=1) (actual time=0.00432..0.00438 rows=1 loops=20000)\n                    -> Filter: (l.Due_Date < DATE'2026-12-04')  (cost=0.268 rows=0.347) (actual time=0.0149..0.0199 rows=1.46 loops=20000)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number=p.Card_Number, Return_Date=NULL), with index condition: (l.Return_Date is null)  (cost=0.268 rows=1.04) (actual time=0.0141..0.0185 rows=1.5 loops=20000)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=1.06 rows=1) (actual time=0.00414..0.00421 rows=1 loops=29273)\n",
+      "-> Limit: 20 row(s)  (actual time=970..970 rows=20 loops=1)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk  (actual time=970..970 rows=20 loops=1)\n        -> Stream results  (cost=7.98 rows=1.74) (actual time=0.133..920 rows=29273 loops=1)\n            -> Nested loop inner join  (cost=7.98 rows=1.74) (actual time=0.121..723 rows=29273 loops=1)\n                -> Nested loop inner join  (cost=6.07 rows=1.74) (actual time=0.116..587 rows=29273 loops=1)\n                    -> Nested loop inner join  (cost=4.25 rows=5) (actual time=0.0972..178 rows=20000 loops=1)\n                        -> Nested loop inner join  (cost=2.5 rows=5) (actual time=0.0914..83.9 rows=20000 loops=1)\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.0379..0.054 rows=5 loops=1)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type=r.Membership_Type)  (cost=0.27 rows=1) (actual time=0.0449..16.2 rows=4000 loops=5)\n                        -> Single-row index lookup on z using PRIMARY (Zip=p.Zip)  (cost=0.27 rows=1) (actual time=0.00419..0.00425 rows=1 loops=20000)\n                    -> Filter: (l.Due_Date < DATE'2026-12-04')  (cost=0.268 rows=0.347) (actual time=0.0149..0.0198 rows=1.46 loops=20000)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number=p.Card_Number, Return_Date=NULL), with index condition: (l.Return_Date is null)  (cost=0.268 rows=1.04) (actual time=0.0141..0.0185 rows=1.5 loops=20000)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=1.06 rows=1) (actual time=0.00412..0.00419 rows=1 loops=29273)\n",
+      "-> Limit: 20 row(s)  (actual time=1002..1002 rows=20 loops=1)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk  (actual time=1002..1002 rows=20 loops=1)\n        -> Stream results  (cost=7.98 rows=1.74) (actual time=0.0668..948 rows=29273 loops=1)\n            -> Nested loop inner join  (cost=7.98 rows=1.74) (actual time=0.0595..732 rows=29273 loops=1)\n                -> Nested loop inner join  (cost=6.07 rows=1.74) (actual time=0.0561..593 rows=29273 loops=1)\n                    -> Nested loop inner join  (cost=4.25 rows=5) (actual time=0.0444..182 rows=20000 loops=1)\n                        -> Nested loop inner join  (cost=2.5 rows=5) (actual time=0.0407..84.6 rows=20000 loops=1)\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.014..0.0282 rows=5 loops=1)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type=r.Membership_Type)  (cost=0.27 rows=1) (actual time=0.0403..16.4 rows=4000 loops=5)\n                        -> Single-row index lookup on z using PRIMARY (Zip=p.Zip)  (cost=0.27 rows=1) (actual time=0.00432..0.00437 rows=1 loops=20000)\n                    -> Filter: (l.Due_Date < DATE'2026-12-04')  (cost=0.268 rows=0.347) (actual time=0.015..0.02 rows=1.46 loops=20000)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number=p.Card_Number, Return_Date=NULL), with index condition: (l.Return_Date is null)  (cost=0.268 rows=1.04) (actual time=0.0142..0.0187 rows=1.5 loops=20000)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=1.06 rows=1) (actual time=0.00421..0.00428 rows=1 loops=29273)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "6.4",
+    "operation": "Staff overdue report",
+    "label": "Patron phones",
+    "sql": "SELECT Card_Number, Phone FROM PATRON_PHONE\n                WHERE Card_Number IN (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ORDER BY Card_Number, Phone",
+    "parameters": [
+      5020,
+      9189,
+      3209,
+      18791,
+      9015,
+      2949,
+      1907,
+      11697,
+      17313,
+      3154,
+      10090,
+      11992,
+      15472,
+      4874,
+      14190,
+      10010,
+      18445,
+      19772,
+      13836,
+      14242
+    ],
+    "runs": [
+      "-> Filter: (patron_phone.Card_Number in (5020,9189,3209,18791,9015,2949,1907,11697,17313,3154,10090,11992,15472,4874,14190,10010,18445,19772,13836,14242))  (cost=20.8 rows=26) (actual time=0.0076..0.042 rows=26 loops=1)\n    -> Covering index range scan on PATRON_PHONE using PRIMARY over (Card_Number = 1907) OR (Card_Number = 2949) OR (18 more)  (cost=20.8 rows=26) (actual time=0.007..0.0388 rows=26 loops=1)\n",
+      "-> Filter: (patron_phone.Card_Number in (5020,9189,3209,18791,9015,2949,1907,11697,17313,3154,10090,11992,15472,4874,14190,10010,18445,19772,13836,14242))  (cost=20.8 rows=26) (actual time=0.0103..0.046 rows=26 loops=1)\n    -> Covering index range scan on PATRON_PHONE using PRIMARY over (Card_Number = 1907) OR (Card_Number = 2949) OR (18 more)  (cost=20.8 rows=26) (actual time=0.0095..0.0428 rows=26 loops=1)\n",
+      "-> Filter: (patron_phone.Card_Number in (5020,9189,3209,18791,9015,2949,1907,11697,17313,3154,10090,11992,15472,4874,14190,10010,18445,19772,13836,14242))  (cost=20.8 rows=26) (actual time=0.0062..0.0413 rows=26 loops=1)\n    -> Covering index range scan on PATRON_PHONE using PRIMARY over (Card_Number = 1907) OR (Card_Number = 2949) OR (18 more)  (cost=20.8 rows=26) (actual time=0.0055..0.0381 rows=26 loops=1)\n",
+      "-> Filter: (patron_phone.Card_Number in (5020,9189,3209,18791,9015,2949,1907,11697,17313,3154,10090,11992,15472,4874,14190,10010,18445,19772,13836,14242))  (cost=20.8 rows=26) (actual time=0.0068..0.0423 rows=26 loops=1)\n    -> Covering index range scan on PATRON_PHONE using PRIMARY over (Card_Number = 1907) OR (Card_Number = 2949) OR (18 more)  (cost=20.8 rows=26) (actual time=0.0063..0.0391 rows=26 loops=1)\n",
+      "-> Filter: (patron_phone.Card_Number in (5020,9189,3209,18791,9015,2949,1907,11697,17313,3154,10090,11992,15472,4874,14190,10010,18445,19772,13836,14242))  (cost=20.8 rows=26) (actual time=0.0063..0.0415 rows=26 loops=1)\n    -> Covering index range scan on PATRON_PHONE using PRIMARY over (Card_Number = 1907) OR (Card_Number = 2949) OR (18 more)  (cost=20.8 rows=26) (actual time=0.0058..0.0384 rows=26 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "7.1",
+    "operation": "Monthly top 10",
+    "label": "Top 10 ranking and material joins",
+    "sql": "SELECT m.Catalog_ID, m.Title, \n    CASE\n        WHEN b.Catalog_ID IS NOT NULL THEN 'Book'\n        WHEN cd.Catalog_ID IS NOT NULL THEN 'CD'\n        WHEN dvd.Catalog_ID IS NOT NULL THEN 'DVD'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'E-Book'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'Streaming'\n        WHEN p.Catalog_ID IS NOT NULL THEN 'Physical'\n        WHEN d.Catalog_ID IS NOT NULL THEN 'Digital'\n        ELSE 'Unclassified'\n    END\n AS material_type, ranked.loan_count\nFROM (\n    SELECT Catalog_ID, COUNT(*) AS loan_count\n    FROM LOAN\n    WHERE Checkout_Date >= %s AND Checkout_Date < %s\n    GROUP BY Catalog_ID\n    ORDER BY loan_count DESC, Catalog_ID ASC\n    LIMIT 10\n) AS ranked\nJOIN MATERIAL m ON m.Catalog_ID = ranked.Catalog_ID\n\nLEFT JOIN PHYSICAL_MATERIAL p ON p.Catalog_ID = m.Catalog_ID\nLEFT JOIN DIGITAL_MATERIAL d ON d.Catalog_ID = m.Catalog_ID\nLEFT JOIN BOOK b ON b.Catalog_ID = m.Catalog_ID\nLEFT JOIN CD cd ON cd.Catalog_ID = m.Catalog_ID\nLEFT JOIN DVD dvd ON dvd.Catalog_ID = m.Catalog_ID\nLEFT JOIN E_BOOK e ON e.Catalog_ID = m.Catalog_ID\nLEFT JOIN STREAMING s ON s.Catalog_ID = m.Catalog_ID\n\nORDER BY ranked.loan_count DESC, m.Catalog_ID ASC",
+    "parameters": [
+      "2025-10-01",
+      "2025-11-01"
+    ],
+    "runs": [
+      "-> Sort: ranked.loan_count DESC, m.Catalog_ID  (actual time=5.1..5.1 rows=10 loops=1)\n    -> Stream results  (cost=37.1 rows=0) (actual time=4.99..5.09 rows=10 loops=1)\n        -> Nested loop left join  (cost=37.1 rows=0) (actual time=4.99..5.08 rows=10 loops=1)\n            -> Nested loop left join  (cost=34.2 rows=0) (actual time=4.99..5.07 rows=10 loops=1)\n                -> Nested loop left join  (cost=30.8 rows=0) (actual time=4.98..5.05 rows=10 loops=1)\n                    -> Nested loop left join  (cost=28.3 rows=0) (actual time=4.98..5.04 rows=10 loops=1)\n                        -> Nested loop left join  (cost=25.8 rows=0) (actual time=4.98..5.02 rows=10 loops=1)\n                            -> Nested loop left join  (cost=19.9 rows=0) (actual time=4.97..5 rows=10 loops=1)\n                                -> Nested loop left join  (cost=17.1 rows=0) (actual time=4.96..4.98 rows=10 loops=1)\n                                    -> Nested loop inner join  (cost=12.5 rows=0) (actual time=4.96..4.97 rows=10 loops=1)\n                                        -> Table scan on ranked  (cost=2.5..2.5 rows=0) (actual time=4.95..4.95 rows=10 loops=1)\n                                            -> Materialize  (cost=0..0 rows=0) (actual time=4.95..4.95 rows=10 loops=1)\n                                                -> Limit: 10 row(s)  (actual time=4.94..4.94 rows=10 loops=1)\n                                                    -> Sort: loan_count DESC, loan.Catalog_ID, limit input to 10 row(s) per chunk  (actual time=4.94..4.94 rows=10 loops=1)\n                                                        -> Table scan on <temporary>  (actual time=4.19..4.54 rows=6005 loops=1)\n                                                            -> Aggregate using temporary table  (actual time=4.19..4.19 rows=6005 loops=1)\n                                                                -> Filter: ((loan.Checkout_Date >= DATE'2025-10-01') and (loan.Checkout_Date < DATE'2025-11-01'))  (cost=2911 rows=14418) (actual time=0.012..2.37 rows=8013 loops=1)\n                                                                    -> Covering index range scan on LOAN using idx_loan_checkout_catalog over ('2025-10-01' <= Checkout_Date < '2025-11-01')  (cost=2911 rows=14418) (actual time=0.0111..1.66 rows=8013 loops=1)\n                                        -> Single-row index lookup on m using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=1.01 rows=1) (actual time=0.0021..0.00211 rows=1 loops=10)\n                                    -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.472 rows=1) (actual time=870e-6..920e-6 rows=1 loops=10)\n                                -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.293 rows=1) (actual time=0.00175..0.00175 rows=0 loops=10)\n                            -> Single-row covering index lookup on b using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.599 rows=1) (actual time=0.00172..0.00173 rows=0.7 loops=10)\n                        -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.26 rows=1) (actual time=0.00133..0.00133 rows=0.2 loops=10)\n                    -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.26 rows=1) (actual time=0.00178..0.00178 rows=0.1 loops=10)\n                -> Single-row covering index lookup on e using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.35 rows=1) (actual time=0.00136..0.00136 rows=0 loops=10)\n            -> Single-row covering index lookup on s using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.294 rows=1) (actual time=0.00131..0.00131 rows=0 loops=10)\n",
+      "-> Sort: ranked.loan_count DESC, m.Catalog_ID  (actual time=17.6..17.6 rows=10 loops=1)\n    -> Stream results  (cost=37.1 rows=0) (actual time=17.2..17.6 rows=10 loops=1)\n        -> Nested loop left join  (cost=37.1 rows=0) (actual time=17.1..17.5 rows=10 loops=1)\n            -> Nested loop left join  (cost=34.2 rows=0) (actual time=17.1..17.5 rows=10 loops=1)\n                -> Nested loop left join  (cost=30.8 rows=0) (actual time=17.1..17.4 rows=10 loops=1)\n                    -> Nested loop left join  (cost=28.3 rows=0) (actual time=17.1..17.4 rows=10 loops=1)\n                        -> Nested loop left join  (cost=25.8 rows=0) (actual time=17.1..17.3 rows=10 loops=1)\n                            -> Nested loop left join  (cost=19.9 rows=0) (actual time=17.1..17.2 rows=10 loops=1)\n                                -> Nested loop left join  (cost=17.1 rows=0) (actual time=17.1..17.2 rows=10 loops=1)\n                                    -> Nested loop inner join  (cost=12.5 rows=0) (actual time=17.1..17.1 rows=10 loops=1)\n                                        -> Table scan on ranked  (cost=2.5..2.5 rows=0) (actual time=17..17 rows=10 loops=1)\n                                            -> Materialize  (cost=0..0 rows=0) (actual time=17..17 rows=10 loops=1)\n                                                -> Limit: 10 row(s)  (actual time=17..17 rows=10 loops=1)\n                                                    -> Sort: loan_count DESC, loan.Catalog_ID, limit input to 10 row(s) per chunk  (actual time=17..17 rows=10 loops=1)\n                                                        -> Table scan on <temporary>  (actual time=14.3..15.5 rows=6005 loops=1)\n                                                            -> Aggregate using temporary table  (actual time=14.3..14.3 rows=6005 loops=1)\n                                                                -> Filter: ((loan.Checkout_Date >= DATE'2025-10-01') and (loan.Checkout_Date < DATE'2025-11-01'))  (cost=2911 rows=14418) (actual time=0.0086..8.22 rows=8013 loops=1)\n                                                                    -> Covering index range scan on LOAN using idx_loan_checkout_catalog over ('2025-10-01' <= Checkout_Date < '2025-11-01')  (cost=2911 rows=14418) (actual time=0.0078..5.16 rows=8013 loops=1)\n                                        -> Single-row index lookup on m using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=1.01 rows=1) (actual time=0.0068..0.00687 rows=1 loops=10)\n                                    -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.472 rows=1) (actual time=0.00353..0.00361 rows=1 loops=10)\n                                -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.293 rows=1) (actual time=0.00633..0.00633 rows=0 loops=10)\n                            -> Single-row covering index lookup on b using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.599 rows=1) (actual time=0.00621..0.00625 rows=0.7 loops=10)\n                        -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.26 rows=1) (actual time=0.0051..0.00511 rows=0.2 loops=10)\n                    -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.26 rows=1) (actual time=0.00495..0.00496 rows=0.1 loops=10)\n                -> Single-row covering index lookup on e using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.35 rows=1) (actual time=0.00515..0.00515 rows=0 loops=10)\n            -> Single-row covering index lookup on s using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.294 rows=1) (actual time=0.00487..0.00487 rows=0 loops=10)\n",
+      "-> Sort: ranked.loan_count DESC, m.Catalog_ID  (actual time=22.4..22.4 rows=10 loops=1)\n    -> Stream results  (cost=37.1 rows=0) (actual time=22..22.4 rows=10 loops=1)\n        -> Nested loop left join  (cost=37.1 rows=0) (actual time=22..22.3 rows=10 loops=1)\n            -> Nested loop left join  (cost=34.2 rows=0) (actual time=22..22.3 rows=10 loops=1)\n                -> Nested loop left join  (cost=30.8 rows=0) (actual time=21.9..22.2 rows=10 loops=1)\n                    -> Nested loop left join  (cost=28.3 rows=0) (actual time=21.9..22.2 rows=10 loops=1)\n                        -> Nested loop left join  (cost=25.8 rows=0) (actual time=21.9..22.1 rows=10 loops=1)\n                            -> Nested loop left join  (cost=19.9 rows=0) (actual time=21.9..22 rows=10 loops=1)\n                                -> Nested loop left join  (cost=17.1 rows=0) (actual time=21.9..22 rows=10 loops=1)\n                                    -> Nested loop inner join  (cost=12.5 rows=0) (actual time=21.9..21.9 rows=10 loops=1)\n                                        -> Table scan on ranked  (cost=2.5..2.5 rows=0) (actual time=21.8..21.8 rows=10 loops=1)\n                                            -> Materialize  (cost=0..0 rows=0) (actual time=21.8..21.8 rows=10 loops=1)\n                                                -> Limit: 10 row(s)  (actual time=21.8..21.8 rows=10 loops=1)\n                                                    -> Sort: loan_count DESC, loan.Catalog_ID, limit input to 10 row(s) per chunk  (actual time=21.8..21.8 rows=10 loops=1)\n                                                        -> Table scan on <temporary>  (actual time=18.7..20.1 rows=6005 loops=1)\n                                                            -> Aggregate using temporary table  (actual time=18.7..18.7 rows=6005 loops=1)\n                                                                -> Filter: ((loan.Checkout_Date >= DATE'2025-10-01') and (loan.Checkout_Date < DATE'2025-11-01'))  (cost=2911 rows=14418) (actual time=0.0165..10.5 rows=8013 loops=1)\n                                                                    -> Covering index range scan on LOAN using idx_loan_checkout_catalog over ('2025-10-01' <= Checkout_Date < '2025-11-01')  (cost=2911 rows=14418) (actual time=0.0147..6.38 rows=8013 loops=1)\n                                        -> Single-row index lookup on m using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=1.01 rows=1) (actual time=0.0076..0.00764 rows=1 loops=10)\n                                    -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.472 rows=1) (actual time=0.00336..0.00342 rows=1 loops=10)\n                                -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.293 rows=1) (actual time=0.00637..0.00637 rows=0 loops=10)\n                            -> Single-row covering index lookup on b using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.599 rows=1) (actual time=0.00722..0.00727 rows=0.7 loops=10)\n                        -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.26 rows=1) (actual time=0.00486..0.00487 rows=0.2 loops=10)\n                    -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.26 rows=1) (actual time=0.00471..0.00472 rows=0.1 loops=10)\n                -> Single-row covering index lookup on e using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.35 rows=1) (actual time=0.00494..0.00494 rows=0 loops=10)\n            -> Single-row covering index lookup on s using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.294 rows=1) (actual time=0.00465..0.00465 rows=0 loops=10)\n",
+      "-> Sort: ranked.loan_count DESC, m.Catalog_ID  (actual time=18.2..18.2 rows=10 loops=1)\n    -> Stream results  (cost=37.1 rows=0) (actual time=17.5..17.9 rows=10 loops=1)\n        -> Nested loop left join  (cost=37.1 rows=0) (actual time=17.5..17.9 rows=10 loops=1)\n            -> Nested loop left join  (cost=34.2 rows=0) (actual time=17.5..17.9 rows=10 loops=1)\n                -> Nested loop left join  (cost=30.8 rows=0) (actual time=17.5..17.8 rows=10 loops=1)\n                    -> Nested loop left join  (cost=28.3 rows=0) (actual time=17.5..17.8 rows=10 loops=1)\n                        -> Nested loop left join  (cost=25.8 rows=0) (actual time=17.5..17.6 rows=10 loops=1)\n                            -> Nested loop left join  (cost=19.9 rows=0) (actual time=17.5..17.6 rows=10 loops=1)\n                                -> Nested loop left join  (cost=17.1 rows=0) (actual time=17.5..17.5 rows=10 loops=1)\n                                    -> Nested loop inner join  (cost=12.5 rows=0) (actual time=17.5..17.5 rows=10 loops=1)\n                                        -> Table scan on ranked  (cost=2.5..2.5 rows=0) (actual time=17.4..17.4 rows=10 loops=1)\n                                            -> Materialize  (cost=0..0 rows=0) (actual time=17.4..17.4 rows=10 loops=1)\n                                                -> Limit: 10 row(s)  (actual time=17.4..17.4 rows=10 loops=1)\n                                                    -> Sort: loan_count DESC, loan.Catalog_ID, limit input to 10 row(s) per chunk  (actual time=17.4..17.4 rows=10 loops=1)\n                                                        -> Table scan on <temporary>  (actual time=15.1..16.2 rows=6005 loops=1)\n                                                            -> Aggregate using temporary table  (actual time=15.1..15.1 rows=6005 loops=1)\n                                                                -> Filter: ((loan.Checkout_Date >= DATE'2025-10-01') and (loan.Checkout_Date < DATE'2025-11-01'))  (cost=2911 rows=14418) (actual time=0.0198..8.68 rows=8013 loops=1)\n                                                                    -> Covering index range scan on LOAN using idx_loan_checkout_catalog over ('2025-10-01' <= Checkout_Date < '2025-11-01')  (cost=2911 rows=14418) (actual time=0.0181..5.7 rows=8013 loops=1)\n                                        -> Single-row index lookup on m using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=1.01 rows=1) (actual time=0.00439..0.00443 rows=1 loops=10)\n                                    -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.472 rows=1) (actual time=0.00237..0.00242 rows=1 loops=10)\n                                -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.293 rows=1) (actual time=0.00465..0.00465 rows=0 loops=10)\n                            -> Single-row covering index lookup on b using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.599 rows=1) (actual time=0.00466..0.00468 rows=0.7 loops=10)\n                        -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.26 rows=1) (actual time=0.0148..0.0148 rows=0.2 loops=10)\n                    -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.26 rows=1) (actual time=0.00381..0.00384 rows=0.1 loops=10)\n                -> Single-row covering index lookup on e using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.35 rows=1) (actual time=0.00372..0.00372 rows=0 loops=10)\n            -> Single-row covering index lookup on s using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.294 rows=1) (actual time=0.00349..0.00349 rows=0 loops=10)\n",
+      "-> Sort: ranked.loan_count DESC, m.Catalog_ID  (actual time=11.7..11.7 rows=10 loops=1)\n    -> Stream results  (cost=37.1 rows=0) (actual time=11.4..11.7 rows=10 loops=1)\n        -> Nested loop left join  (cost=37.1 rows=0) (actual time=11.4..11.7 rows=10 loops=1)\n            -> Nested loop left join  (cost=34.2 rows=0) (actual time=11.4..11.6 rows=10 loops=1)\n                -> Nested loop left join  (cost=30.8 rows=0) (actual time=11.4..11.6 rows=10 loops=1)\n                    -> Nested loop left join  (cost=28.3 rows=0) (actual time=11.4..11.6 rows=10 loops=1)\n                        -> Nested loop left join  (cost=25.8 rows=0) (actual time=11.4..11.5 rows=10 loops=1)\n                            -> Nested loop left join  (cost=19.9 rows=0) (actual time=11.4..11.5 rows=10 loops=1)\n                                -> Nested loop left join  (cost=17.1 rows=0) (actual time=11.4..11.4 rows=10 loops=1)\n                                    -> Nested loop inner join  (cost=12.5 rows=0) (actual time=11.4..11.4 rows=10 loops=1)\n                                        -> Table scan on ranked  (cost=2.5..2.5 rows=0) (actual time=11.3..11.3 rows=10 loops=1)\n                                            -> Materialize  (cost=0..0 rows=0) (actual time=11.3..11.3 rows=10 loops=1)\n                                                -> Limit: 10 row(s)  (actual time=11.3..11.3 rows=10 loops=1)\n                                                    -> Sort: loan_count DESC, loan.Catalog_ID, limit input to 10 row(s) per chunk  (actual time=11.3..11.3 rows=10 loops=1)\n                                                        -> Table scan on <temporary>  (actual time=9.22..10.2 rows=6005 loops=1)\n                                                            -> Aggregate using temporary table  (actual time=9.22..9.22 rows=6005 loops=1)\n                                                                -> Filter: ((loan.Checkout_Date >= DATE'2025-10-01') and (loan.Checkout_Date < DATE'2025-11-01'))  (cost=2911 rows=14418) (actual time=0.0094..5.28 rows=8013 loops=1)\n                                                                    -> Covering index range scan on LOAN using idx_loan_checkout_catalog over ('2025-10-01' <= Checkout_Date < '2025-11-01')  (cost=2911 rows=14418) (actual time=0.0084..3.79 rows=8013 loops=1)\n                                        -> Single-row index lookup on m using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=1.01 rows=1) (actual time=0.00454..0.00459 rows=1 loops=10)\n                                    -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.472 rows=1) (actual time=0.00217..0.00223 rows=1 loops=10)\n                                -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.293 rows=1) (actual time=0.00439..0.00439 rows=0 loops=10)\n                            -> Single-row covering index lookup on b using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.599 rows=1) (actual time=0.00449..0.00452 rows=0.7 loops=10)\n                        -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.26 rows=1) (actual time=0.00367..0.00368 rows=0.2 loops=10)\n                    -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.26 rows=1) (actual time=0.00366..0.00367 rows=0.1 loops=10)\n                -> Single-row covering index lookup on e using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.35 rows=1) (actual time=0.00368..0.00368 rows=0 loops=10)\n            -> Single-row covering index lookup on s using PRIMARY (Catalog_ID=ranked.Catalog_ID)  (cost=0.294 rows=1) (actual time=0.00349..0.00349 rows=0 loops=10)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "8.1",
+    "operation": "Genre by membership",
+    "label": "Genre choices",
+    "sql": "SELECT DISTINCT Genre FROM MATERIAL ORDER BY Genre",
+    "parameters": [],
+    "runs": [
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0108..0.0431 rows=12 loops=1)\n",
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0132..0.0457 rows=12 loops=1)\n",
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0198..0.0748 rows=12 loops=1)\n",
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0094..0.0401 rows=12 loops=1)\n",
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0172..0.0535 rows=12 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "8.2",
+    "operation": "Genre by membership",
+    "label": "Genre aggregates and membership totals",
+    "sql": "SELECT r.Membership_Type, COALESCE(t.loan_count, 0) AS loan_count,\n       SUM(COALESCE(t.loan_count, 0)) OVER () AS total\nFROM MEMBERSHIP_RULES r\nLEFT JOIN (\n    SELECT p.Membership_Type, COUNT(*) AS loan_count\n    FROM MATERIAL m\n    JOIN LOAN l ON l.Catalog_ID = m.Catalog_ID\n    JOIN PATRON p ON p.Card_Number = l.Card_Number\n    WHERE m.Genre = %s\n    GROUP BY p.Membership_Type\n) AS t ON t.Membership_Type = r.Membership_Type\nORDER BY loan_count DESC, r.Membership_Type ASC",
+    "parameters": [
+      "Science"
+    ],
+    "runs": [
+      "-> Sort: loan_count DESC, r.Membership_Type  (actual time=354..354 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=354..354 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=354..354 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (actual time=354..354 rows=5 loops=1)\n                -> Nested loop left join  (cost=696 rows=0) (actual time=354..354 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0284..0.0332 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type=r.Membership_Type)  (cost=0.27..150 rows=556) (actual time=70.9..70.9 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=354..354 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=354..354 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=354..354 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=30102 rows=55629) (actual time=0.103..251 rows=41763 loops=1)\n                                        -> Nested loop inner join  (cost=10631 rows=55629) (actual time=0.0887..81.7 rows=41763 loops=1)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre='Science')  (cost=798 rows=4190) (actual time=0.068..4.63 rows=4190 loops=1)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID=m.Catalog_ID)  (cost=1.02 rows=13.3) (actual time=0.00896..0.0168 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number=l.Card_Number)  (cost=0.25 rows=1) (actual time=0.00356..0.00362 rows=1 loops=41763)\n",
+      "-> Sort: loan_count DESC, r.Membership_Type  (actual time=354..354 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=354..354 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=354..354 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (actual time=354..354 rows=5 loops=1)\n                -> Nested loop left join  (cost=696 rows=0) (actual time=354..354 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0172..0.0257 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type=r.Membership_Type)  (cost=0.27..150 rows=556) (actual time=70.8..70.8 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=354..354 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=354..354 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=354..354 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=30102 rows=55629) (actual time=0.0637..252 rows=41763 loops=1)\n                                        -> Nested loop inner join  (cost=10631 rows=55629) (actual time=0.0573..82.3 rows=41763 loops=1)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre='Science')  (cost=798 rows=4190) (actual time=0.0442..4.49 rows=4190 loops=1)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID=m.Catalog_ID)  (cost=1.02 rows=13.3) (actual time=0.00914..0.017 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number=l.Card_Number)  (cost=0.25 rows=1) (actual time=0.00354..0.0036 rows=1 loops=41763)\n",
+      "-> Sort: loan_count DESC, r.Membership_Type  (actual time=330..330 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=330..330 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=330..330 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (actual time=330..330 rows=5 loops=1)\n                -> Nested loop left join  (cost=696 rows=0) (actual time=330..330 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0128..0.0223 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type=r.Membership_Type)  (cost=0.27..150 rows=556) (actual time=65.9..65.9 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=329..329 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=329..329 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=329..329 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=30102 rows=55629) (actual time=0.0362..237 rows=41763 loops=1)\n                                        -> Nested loop inner join  (cost=10631 rows=55629) (actual time=0.0297..77.2 rows=41763 loops=1)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre='Science')  (cost=798 rows=4190) (actual time=0.0211..4.31 rows=4190 loops=1)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID=m.Catalog_ID)  (cost=1.02 rows=13.3) (actual time=0.0086..0.0159 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number=l.Card_Number)  (cost=0.25 rows=1) (actual time=0.00335..0.00341 rows=1 loops=41763)\n",
+      "-> Sort: loan_count DESC, r.Membership_Type  (actual time=339..339 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=339..339 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=339..339 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (actual time=339..339 rows=5 loops=1)\n                -> Nested loop left join  (cost=696 rows=0) (actual time=339..339 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0129..0.022 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type=r.Membership_Type)  (cost=0.27..150 rows=556) (actual time=67.8..67.8 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=339..339 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=339..339 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=339..339 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=30102 rows=55629) (actual time=0.0448..243 rows=41763 loops=1)\n                                        -> Nested loop inner join  (cost=10631 rows=55629) (actual time=0.038..81.5 rows=41763 loops=1)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre='Science')  (cost=798 rows=4190) (actual time=0.028..4.69 rows=4190 loops=1)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID=m.Catalog_ID)  (cost=1.02 rows=13.3) (actual time=0.00892..0.0167 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number=l.Card_Number)  (cost=0.25 rows=1) (actual time=0.00337..0.00343 rows=1 loops=41763)\n",
+      "-> Sort: loan_count DESC, r.Membership_Type  (actual time=330..330 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=330..330 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=330..330 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (actual time=330..330 rows=5 loops=1)\n                -> Nested loop left join  (cost=696 rows=0) (actual time=330..330 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0157..0.0231 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type=r.Membership_Type)  (cost=0.27..150 rows=556) (actual time=66..66 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=330..330 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=330..330 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=330..330 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=30102 rows=55629) (actual time=0.0543..239 rows=41763 loops=1)\n                                        -> Nested loop inner join  (cost=10631 rows=55629) (actual time=0.0465..77.3 rows=41763 loops=1)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre='Science')  (cost=798 rows=4190) (actual time=0.0348..4.19 rows=4190 loops=1)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID=m.Catalog_ID)  (cost=1.02 rows=13.3) (actual time=0.00868..0.016 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number=l.Card_Number)  (cost=0.25 rows=1) (actual time=0.0034..0.00346 rows=1 loops=41763)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "9.1",
+    "operation": "Title-only catalog",
+    "label": "Genre choices",
+    "sql": "SELECT DISTINCT Genre FROM MATERIAL ORDER BY Genre",
+    "parameters": [],
+    "runs": [
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0113..0.0425 rows=12 loops=1)\n",
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0092..0.0414 rows=12 loops=1)\n",
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0081..0.039 rows=12 loops=1)\n",
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.011..0.0444 rows=12 loops=1)\n",
+      "-> Covering index skip scan for deduplication on MATERIAL using idx_material_genre_lang_year  (cost=17.3 rows=12) (actual time=0.0096..0.0424 rows=12 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "9.2",
+    "operation": "Title-only catalog",
+    "label": "Language choices",
+    "sql": "SELECT DISTINCT Language FROM MATERIAL ORDER BY Language",
+    "parameters": [],
+    "runs": [
+      "-> Sort: material.`Language`  (actual time=35.5..35.5 rows=6 loops=1)\n    -> Table scan on <temporary>  (cost=10330..10956 rows=49883) (actual time=35.4..35.4 rows=6 loops=1)\n        -> Temporary table with deduplication  (cost=10330..10330 rows=49883) (actual time=35.4..35.4 rows=6 loops=1)\n            -> Covering index scan on MATERIAL using idx_material_genre_lang_year  (cost=5341 rows=49883) (actual time=0.0316..17.3 rows=50000 loops=1)\n",
+      "-> Sort: material.`Language`  (actual time=39.3..39.3 rows=6 loops=1)\n    -> Table scan on <temporary>  (cost=10330..10956 rows=49883) (actual time=39.3..39.3 rows=6 loops=1)\n        -> Temporary table with deduplication  (cost=10330..10330 rows=49883) (actual time=39.2..39.2 rows=6 loops=1)\n            -> Covering index scan on MATERIAL using idx_material_genre_lang_year  (cost=5341 rows=49883) (actual time=0.0341..19.9 rows=50000 loops=1)\n",
+      "-> Sort: material.`Language`  (actual time=40.6..40.6 rows=6 loops=1)\n    -> Table scan on <temporary>  (cost=10330..10956 rows=49883) (actual time=40.6..40.6 rows=6 loops=1)\n        -> Temporary table with deduplication  (cost=10330..10330 rows=49883) (actual time=40.6..40.6 rows=6 loops=1)\n            -> Covering index scan on MATERIAL using idx_material_genre_lang_year  (cost=5341 rows=49883) (actual time=0.0329..20.7 rows=50000 loops=1)\n",
+      "-> Sort: material.`Language`  (actual time=34.2..34.2 rows=6 loops=1)\n    -> Table scan on <temporary>  (cost=10330..10956 rows=49883) (actual time=34.2..34.2 rows=6 loops=1)\n        -> Temporary table with deduplication  (cost=10330..10330 rows=49883) (actual time=34.2..34.2 rows=6 loops=1)\n            -> Covering index scan on MATERIAL using idx_material_genre_lang_year  (cost=5341 rows=49883) (actual time=0.0319..17.9 rows=50000 loops=1)\n",
+      "-> Sort: material.`Language`  (actual time=35.3..35.3 rows=6 loops=1)\n    -> Table scan on <temporary>  (cost=10330..10956 rows=49883) (actual time=35.3..35.3 rows=6 loops=1)\n        -> Temporary table with deduplication  (cost=10330..10330 rows=49883) (actual time=35.3..35.3 rows=6 loops=1)\n            -> Covering index scan on MATERIAL using idx_material_genre_lang_year  (cost=5341 rows=49883) (actual time=0.0299..18.1 rows=50000 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "9.3",
+    "operation": "Title-only catalog",
+    "label": "Timestamp",
+    "sql": "SELECT CURRENT_TIMESTAMP AS as_of",
+    "parameters": [],
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..300e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..300e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "9.4",
+    "operation": "Title-only catalog",
+    "label": "Match count",
+    "sql": "SELECT COUNT(*) FROM MATERIAL m WHERE MATCH(m.Title) AGAINST (%(title)s IN NATURAL LANGUAGE MODE)",
+    "parameters": {
+      "as_of": "2026-12-04 02:02:51",
+      "title": "Climate"
+    },
+    "runs": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..0 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..100e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=300e-6..300e-6 rows=1 loops=1)\n",
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "9.5",
+    "operation": "Title-only catalog",
+    "label": "Result page",
+    "sql": "SELECT m.Catalog_ID, m.Title, m.Genre, m.Language, m.Pub_Year FROM MATERIAL m WHERE MATCH(m.Title) AGAINST (%(title)s IN NATURAL LANGUAGE MODE) ORDER BY m.Title ASC, m.Catalog_ID ASC LIMIT %(limit)s OFFSET %(offset)s",
+    "parameters": {
+      "as_of": "2026-12-04 02:02:51",
+      "title": "Climate",
+      "limit": 20,
+      "offset": 0
+    },
+    "runs": [
+      "-> Limit: 20 row(s)  (cost=1.1 rows=1) (actual time=4.2..4.25 rows=20 loops=1)\n    -> Sort row IDs: m.Title, m.Catalog_ID, limit input to 20 row(s) per chunk  (cost=1.1 rows=1) (actual time=4.2..4.25 rows=20 loops=1)\n        -> Filter: (match m.Title against ('Climate'))  (cost=1.1 rows=1) (actual time=0.0907..3.52 rows=809 loops=1)\n            -> Full-text index search on m using idx_material_title_fulltext (Title='Climate')  (cost=1.1 rows=1) (actual time=0.0895..3.36 rows=809 loops=1)\n",
+      "-> Limit: 20 row(s)  (cost=1.1 rows=1) (actual time=1.81..1.85 rows=20 loops=1)\n    -> Sort row IDs: m.Title, m.Catalog_ID, limit input to 20 row(s) per chunk  (cost=1.1 rows=1) (actual time=1.81..1.85 rows=20 loops=1)\n        -> Filter: (match m.Title against ('Climate'))  (cost=1.1 rows=1) (actual time=0.103..1.54 rows=809 loops=1)\n            -> Full-text index search on m using idx_material_title_fulltext (Title='Climate')  (cost=1.1 rows=1) (actual time=0.102..1.49 rows=809 loops=1)\n",
+      "-> Limit: 20 row(s)  (cost=1.1 rows=1) (actual time=4.79..4.83 rows=20 loops=1)\n    -> Sort row IDs: m.Title, m.Catalog_ID, limit input to 20 row(s) per chunk  (cost=1.1 rows=1) (actual time=4.79..4.83 rows=20 loops=1)\n        -> Filter: (match m.Title against ('Climate'))  (cost=1.1 rows=1) (actual time=0.0809..3.81 rows=809 loops=1)\n            -> Full-text index search on m using idx_material_title_fulltext (Title='Climate')  (cost=1.1 rows=1) (actual time=0.08..3.6 rows=809 loops=1)\n",
+      "-> Limit: 20 row(s)  (cost=1.1 rows=1) (actual time=4.42..4.46 rows=20 loops=1)\n    -> Sort row IDs: m.Title, m.Catalog_ID, limit input to 20 row(s) per chunk  (cost=1.1 rows=1) (actual time=4.42..4.46 rows=20 loops=1)\n        -> Filter: (match m.Title against ('Climate'))  (cost=1.1 rows=1) (actual time=0.125..3.64 rows=809 loops=1)\n            -> Full-text index search on m using idx_material_title_fulltext (Title='Climate')  (cost=1.1 rows=1) (actual time=0.121..3.47 rows=809 loops=1)\n",
+      "-> Limit: 20 row(s)  (cost=1.1 rows=1) (actual time=5.95..6 rows=20 loops=1)\n    -> Sort row IDs: m.Title, m.Catalog_ID, limit input to 20 row(s) per chunk  (cost=1.1 rows=1) (actual time=5.95..5.99 rows=20 loops=1)\n        -> Filter: (match m.Title against ('Climate'))  (cost=1.1 rows=1) (actual time=0.301..4.72 rows=809 loops=1)\n            -> Full-text index search on m using idx_material_title_fulltext (Title='Climate')  (cost=1.1 rows=1) (actual time=0.299..4.45 rows=809 loops=1)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "9.6",
+    "operation": "Title-only catalog",
+    "label": "Creator details",
+    "sql": "SELECT cb.Catalog_ID, c.Name\n        FROM CREATED_BY cb JOIN CREATOR c ON c.Creator_ID = cb.Creator_ID\n        WHERE cb.Catalog_ID IN (%(id0)s, %(id1)s, %(id2)s, %(id3)s, %(id4)s, %(id5)s, %(id6)s, %(id7)s, %(id8)s, %(id9)s, %(id10)s, %(id11)s, %(id12)s, %(id13)s, %(id14)s, %(id15)s, %(id16)s, %(id17)s, %(id18)s, %(id19)s)\n        ORDER BY c.Name, c.Creator_ID",
+    "parameters": {
+      "id0": 35726,
+      "id1": 12516,
+      "id2": 30195,
+      "id3": 911,
+      "id4": 10565,
+      "id5": 43429,
+      "id6": 11108,
+      "id7": 2540,
+      "id8": 5577,
+      "id9": 32367,
+      "id10": 12194,
+      "id11": 35947,
+      "id12": 21305,
+      "id13": 27379,
+      "id14": 10243,
+      "id15": 22934,
+      "id16": 5798,
+      "id17": 38662,
+      "id18": 24020,
+      "id19": 44736
+    },
+    "runs": [
+      "-> Sort: c.`Name`, c.Creator_ID  (actual time=0.283..0.283 rows=25 loops=1)\n    -> Stream results  (cost=42.3 rows=25) (actual time=0.0293..0.209 rows=25 loops=1)\n        -> Nested loop inner join  (cost=42.3 rows=25) (actual time=0.0264..0.191 rows=25 loops=1)\n            -> Filter: (cb.Catalog_ID in (35726,12516,30195,911,10565,43429,11108,2540,5577,32367,12194,35947,21305,27379,10243,22934,5798,38662,24020,44736))  (cost=21.3 rows=25) (actual time=0.0173..0.124 rows=25 loops=1)\n                -> Covering index range scan on cb using PRIMARY over (Catalog_ID = 911) OR (Catalog_ID = 2540) OR (18 more)  (cost=21.3 rows=25) (actual time=0.0159..0.115 rows=25 loops=1)\n            -> Single-row index lookup on c using PRIMARY (Creator_ID=cb.Creator_ID)  (cost=0.742 rows=1) (actual time=0.00238..0.00243 rows=1 loops=25)\n",
+      "-> Sort: c.`Name`, c.Creator_ID  (actual time=0.126..0.127 rows=25 loops=1)\n    -> Stream results  (cost=42.3 rows=25) (actual time=0.0343..0.106 rows=25 loops=1)\n        -> Nested loop inner join  (cost=42.3 rows=25) (actual time=0.0193..0.0862 rows=25 loops=1)\n            -> Filter: (cb.Catalog_ID in (35726,12516,30195,911,10565,43429,11108,2540,5577,32367,12194,35947,21305,27379,10243,22934,5798,38662,24020,44736))  (cost=21.3 rows=25) (actual time=0.0121..0.0541 rows=25 loops=1)\n                -> Covering index range scan on cb using PRIMARY over (Catalog_ID = 911) OR (Catalog_ID = 2540) OR (18 more)  (cost=21.3 rows=25) (actual time=0.0109..0.0496 rows=25 loops=1)\n            -> Single-row index lookup on c using PRIMARY (Creator_ID=cb.Creator_ID)  (cost=0.742 rows=1) (actual time=0.00111..0.00112 rows=1 loops=25)\n",
+      "-> Sort: c.`Name`, c.Creator_ID  (actual time=0.18..0.182 rows=25 loops=1)\n    -> Stream results  (cost=42.3 rows=25) (actual time=0.0184..0.154 rows=25 loops=1)\n        -> Nested loop inner join  (cost=42.3 rows=25) (actual time=0.0165..0.14 rows=25 loops=1)\n            -> Filter: (cb.Catalog_ID in (35726,12516,30195,911,10565,43429,11108,2540,5577,32367,12194,35947,21305,27379,10243,22934,5798,38662,24020,44736))  (cost=21.3 rows=25) (actual time=0.011..0.0909 rows=25 loops=1)\n                -> Covering index range scan on cb using PRIMARY over (Catalog_ID = 911) OR (Catalog_ID = 2540) OR (18 more)  (cost=21.3 rows=25) (actual time=0.0104..0.0842 rows=25 loops=1)\n            -> Single-row index lookup on c using PRIMARY (Creator_ID=cb.Creator_ID)  (cost=0.742 rows=1) (actual time=0.00167..0.00171 rows=1 loops=25)\n",
+      "-> Sort: c.`Name`, c.Creator_ID  (actual time=0.0871..0.088 rows=25 loops=1)\n    -> Stream results  (cost=42.3 rows=25) (actual time=0.0136..0.074 rows=25 loops=1)\n        -> Nested loop inner join  (cost=42.3 rows=25) (actual time=0.0122..0.0685 rows=25 loops=1)\n            -> Filter: (cb.Catalog_ID in (35726,12516,30195,911,10565,43429,11108,2540,5577,32367,12194,35947,21305,27379,10243,22934,5798,38662,24020,44736))  (cost=21.3 rows=25) (actual time=0.0077..0.045 rows=25 loops=1)\n                -> Covering index range scan on cb using PRIMARY over (Catalog_ID = 911) OR (Catalog_ID = 2540) OR (18 more)  (cost=21.3 rows=25) (actual time=0.0072..0.0422 rows=25 loops=1)\n            -> Single-row index lookup on c using PRIMARY (Creator_ID=cb.Creator_ID)  (cost=0.742 rows=1) (actual time=748e-6..768e-6 rows=1 loops=25)\n",
+      "-> Sort: c.`Name`, c.Creator_ID  (actual time=0.0987..0.0993 rows=25 loops=1)\n    -> Stream results  (cost=42.3 rows=25) (actual time=0.0168..0.0822 rows=25 loops=1)\n        -> Nested loop inner join  (cost=42.3 rows=25) (actual time=0.0144..0.0752 rows=25 loops=1)\n            -> Filter: (cb.Catalog_ID in (35726,12516,30195,911,10565,43429,11108,2540,5577,32367,12194,35947,21305,27379,10243,22934,5798,38662,24020,44736))  (cost=21.3 rows=25) (actual time=0.0091..0.0475 rows=25 loops=1)\n                -> Covering index range scan on cb using PRIMARY over (Catalog_ID = 911) OR (Catalog_ID = 2540) OR (18 more)  (cost=21.3 rows=25) (actual time=0.0081..0.0439 rows=25 loops=1)\n            -> Single-row index lookup on c using PRIMARY (Creator_ID=cb.Creator_ID)  (cost=0.742 rows=1) (actual time=932e-6..964e-6 rows=1 loops=25)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  },
+  {
+    "id": "9.7",
+    "operation": "Title-only catalog",
+    "label": "Subtype and availability",
+    "sql": "SELECT m.Catalog_ID, b.ISBN,\n            \n    CASE\n        WHEN b.Catalog_ID IS NOT NULL THEN 'Book'\n        WHEN cd.Catalog_ID IS NOT NULL THEN 'CD'\n        WHEN dvd.Catalog_ID IS NOT NULL THEN 'DVD'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'E-Book'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'Streaming'\n        WHEN p.Catalog_ID IS NOT NULL THEN 'Physical'\n        WHEN d.Catalog_ID IS NOT NULL THEN 'Digital'\n        ELSE 'Unclassified'\n    END\n AS material_type,\n            \n    CASE\n        WHEN p.Catalog_ID IS NOT NULL THEN (\n    SELECT COUNT(*) FROM COPY cp\n    WHERE cp.Catalog_ID = m.Catalog_ID AND cp.Status = 'Available'\n)\n        WHEN e.Catalog_ID IS NOT NULL THEN GREATEST(0, e.Num_Licenses - (\n    SELECT COUNT(*) FROM ACCESSES a\n    WHERE a.Catalog_ID = m.Catalog_ID AND a.Access_Type = 'Download'\n      AND \n    a.Access_Start <= %(as_of)s\n    AND (a.Access_End IS NULL OR a.Access_End > %(as_of)s)\n))\n        WHEN s.Catalog_ID IS NOT NULL THEN\n            CASE WHEN s.License_Expiry >= DATE(%(as_of)s)\n                 THEN GREATEST(0, s.Max_Streams - (\n    SELECT COUNT(*) FROM ACCESSES a\n    WHERE a.Catalog_ID = m.Catalog_ID AND a.Access_Type = 'Stream'\n      AND \n    a.Access_Start <= %(as_of)s\n    AND (a.Access_End IS NULL OR a.Access_End > %(as_of)s)\n))\n                 ELSE 0 END\n    END\n AS free_units,\n            \n    CASE\n        WHEN p.Catalog_ID IS NOT NULL THEN 'available copies'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'free licenses'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'free streaming slots'\n    END\n AS availability_label\n        FROM MATERIAL m\n        \nLEFT JOIN PHYSICAL_MATERIAL p ON p.Catalog_ID = m.Catalog_ID\nLEFT JOIN DIGITAL_MATERIAL d ON d.Catalog_ID = m.Catalog_ID\nLEFT JOIN BOOK b ON b.Catalog_ID = m.Catalog_ID\nLEFT JOIN CD cd ON cd.Catalog_ID = m.Catalog_ID\nLEFT JOIN DVD dvd ON dvd.Catalog_ID = m.Catalog_ID\nLEFT JOIN E_BOOK e ON e.Catalog_ID = m.Catalog_ID\nLEFT JOIN STREAMING s ON s.Catalog_ID = m.Catalog_ID\n\n        WHERE m.Catalog_ID IN (%(id0)s, %(id1)s, %(id2)s, %(id3)s, %(id4)s, %(id5)s, %(id6)s, %(id7)s, %(id8)s, %(id9)s, %(id10)s, %(id11)s, %(id12)s, %(id13)s, %(id14)s, %(id15)s, %(id16)s, %(id17)s, %(id18)s, %(id19)s)",
+    "parameters": {
+      "id0": 35726,
+      "id1": 12516,
+      "id2": 30195,
+      "id3": 911,
+      "id4": 10565,
+      "id5": 43429,
+      "id6": 11108,
+      "id7": 2540,
+      "id8": 5577,
+      "id9": 32367,
+      "id10": 12194,
+      "id11": 35947,
+      "id12": 21305,
+      "id13": 27379,
+      "id14": 10243,
+      "id15": 22934,
+      "id16": 5798,
+      "id17": 38662,
+      "id18": 24020,
+      "id19": 44736,
+      "as_of": "2026-12-04 02:02:51"
+    },
+    "runs": [
+      "-> Nested loop left join  (cost=87.2 rows=20) (actual time=0.15..1.18 rows=20 loops=1)\n    -> Nested loop left join  (cost=79.5 rows=20) (actual time=0.146..1.08 rows=20 loops=1)\n        -> Nested loop left join  (cost=70.7 rows=20) (actual time=0.143..0.968 rows=20 loops=1)\n            -> Nested loop left join  (cost=63.7 rows=20) (actual time=0.139..0.865 rows=20 loops=1)\n                -> Nested loop left join  (cost=56.7 rows=20) (actual time=0.135..0.757 rows=20 loops=1)\n                    -> Nested loop left join  (cost=42.9 rows=20) (actual time=0.129..0.624 rows=20 loops=1)\n                        -> Nested loop left join  (cost=35.3 rows=20) (actual time=0.124..0.491 rows=20 loops=1)\n                            -> Filter: (m.Catalog_ID in (35726,12516,30195,911,10565,43429,11108,2540,5577,32367,12194,35947,21305,27379,10243,22934,5798,38662,24020,44736))  (cost=24 rows=20) (actual time=0.111..0.292 rows=20 loops=1)\n                                -> Covering index range scan on m using PRIMARY over (Catalog_ID = 911) OR (Catalog_ID = 2540) OR (18 more)  (cost=24 rows=20) (actual time=0.109..0.273 rows=20 loops=1)\n                            -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.467 rows=1) (actual time=0.00933..0.00938 rows=0.75 loops=20)\n                        -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.288 rows=1) (actual time=0.00613..0.00616 rows=0.25 loops=20)\n                    -> Single-row index lookup on b using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.594 rows=1) (actual time=0.0062..0.00621 rows=0.6 loops=20)\n                -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00498..0.00498 rows=0.1 loops=20)\n            -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00469..0.0047 rows=0.05 loops=20)\n        -> Single-row index lookup on e using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.345 rows=1) (actual time=0.00492..0.00498 rows=0.25 loops=20)\n    -> Single-row index lookup on s using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.289 rows=1) (actual time=0.00465..0.00465 rows=0 loops=20)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.936 rows=1) (actual time=0.0172..0.0172 rows=1 loops=15)\n        -> Filter: (cp.`Status` = 'Available')  (cost=0.926 rows=0.1) (actual time=0.013..0.0151 rows=1.53 loops=15)\n            -> Index lookup on cp using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.926 rows=1) (actual time=0.00935..0.0116 rows=2.87 loops=15)\n-> Select #3 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (actual time=87..87 rows=1 loops=5)\n        -> Filter: ((a.Access_Type = 'Download') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:51') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:51')))  (cost=9976 rows=133) (actual time=87..87 rows=0 loops=5)\n            -> Table scan on a  (cost=9976 rows=99914) (actual time=0.0404..59.5 rows=100000 loops=5)\n-> Select #4 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (never executed)\n        -> Filter: ((a.Access_Type = 'Stream') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:51') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:51')))  (cost=9976 rows=133) (never executed)\n            -> Table scan on a  (cost=9976 rows=99914) (never executed)\n",
+      "-> Nested loop left join  (cost=87.2 rows=20) (actual time=0.134..1.59 rows=20 loops=1)\n    -> Nested loop left join  (cost=79.5 rows=20) (actual time=0.125..1.35 rows=20 loops=1)\n        -> Nested loop left join  (cost=70.7 rows=20) (actual time=0.117..1.2 rows=20 loops=1)\n            -> Nested loop left join  (cost=63.7 rows=20) (actual time=0.108..0.957 rows=20 loops=1)\n                -> Nested loop left join  (cost=56.7 rows=20) (actual time=0.1..0.831 rows=20 loops=1)\n                    -> Nested loop left join  (cost=42.9 rows=20) (actual time=0.0894..0.679 rows=20 loops=1)\n                        -> Nested loop left join  (cost=35.3 rows=20) (actual time=0.0797..0.536 rows=20 loops=1)\n                            -> Filter: (m.Catalog_ID in (35726,12516,30195,911,10565,43429,11108,2540,5577,32367,12194,35947,21305,27379,10243,22934,5798,38662,24020,44736))  (cost=24 rows=20) (actual time=0.0517..0.309 rows=20 loops=1)\n                                -> Covering index range scan on m using PRIMARY over (Catalog_ID = 911) OR (Catalog_ID = 2540) OR (18 more)  (cost=24 rows=20) (actual time=0.0486..0.245 rows=20 loops=1)\n                            -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.467 rows=1) (actual time=0.0106..0.0107 rows=0.75 loops=20)\n                        -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.288 rows=1) (actual time=0.00658..0.00659 rows=0.25 loops=20)\n                    -> Single-row index lookup on b using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.594 rows=1) (actual time=0.00706..0.0071 rows=0.6 loops=20)\n                -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.0058..0.00581 rows=0.1 loops=20)\n            -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.0118..0.0118 rows=0.05 loops=20)\n        -> Single-row index lookup on e using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.345 rows=1) (actual time=0.00679..0.00684 rows=0.25 loops=20)\n    -> Single-row index lookup on s using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.289 rows=1) (actual time=0.0112..0.0112 rows=0 loops=20)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.936 rows=1) (actual time=0.0213..0.0214 rows=1 loops=15)\n        -> Filter: (cp.`Status` = 'Available')  (cost=0.926 rows=0.1) (actual time=0.0158..0.0187 rows=1.53 loops=15)\n            -> Index lookup on cp using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.926 rows=1) (actual time=0.0131..0.016 rows=2.87 loops=15)\n-> Select #3 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (actual time=87.5..87.5 rows=1 loops=5)\n        -> Filter: ((a.Access_Type = 'Download') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:51') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:51')))  (cost=9976 rows=133) (actual time=87.5..87.5 rows=0 loops=5)\n            -> Table scan on a  (cost=9976 rows=99914) (actual time=0.0459..59.6 rows=100000 loops=5)\n-> Select #4 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (never executed)\n        -> Filter: ((a.Access_Type = 'Stream') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:51') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:51')))  (cost=9976 rows=133) (never executed)\n            -> Table scan on a  (cost=9976 rows=99914) (never executed)\n",
+      "-> Nested loop left join  (cost=87.2 rows=20) (actual time=0.0697..1.9 rows=20 loops=1)\n    -> Nested loop left join  (cost=79.5 rows=20) (actual time=0.0653..1.54 rows=20 loops=1)\n        -> Nested loop left join  (cost=70.7 rows=20) (actual time=0.0615..1.42 rows=20 loops=1)\n            -> Nested loop left join  (cost=63.7 rows=20) (actual time=0.0577..0.843 rows=20 loops=1)\n                -> Nested loop left join  (cost=56.7 rows=20) (actual time=0.0537..0.724 rows=20 loops=1)\n                    -> Nested loop left join  (cost=42.9 rows=20) (actual time=0.0478..0.578 rows=20 loops=1)\n                        -> Nested loop left join  (cost=35.3 rows=20) (actual time=0.0431..0.444 rows=20 loops=1)\n                            -> Filter: (m.Catalog_ID in (35726,12516,30195,911,10565,43429,11108,2540,5577,32367,12194,35947,21305,27379,10243,22934,5798,38662,24020,44736))  (cost=24 rows=20) (actual time=0.0265..0.223 rows=20 loops=1)\n                                -> Covering index range scan on m using PRIMARY over (Catalog_ID = 911) OR (Catalog_ID = 2540) OR (18 more)  (cost=24 rows=20) (actual time=0.025..0.201 rows=20 loops=1)\n                            -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.467 rows=1) (actual time=0.0104..0.0104 rows=0.75 loops=20)\n                        -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.288 rows=1) (actual time=0.00615..0.00616 rows=0.25 loops=20)\n                    -> Single-row index lookup on b using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.594 rows=1) (actual time=0.00681..0.00683 rows=0.6 loops=20)\n                -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00548..0.00548 rows=0.1 loops=20)\n            -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.0282..0.0282 rows=0.05 loops=20)\n        -> Single-row index lookup on e using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.345 rows=1) (actual time=0.0056..0.00566 rows=0.25 loops=20)\n    -> Single-row index lookup on s using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.289 rows=1) (actual time=0.0175..0.0175 rows=0 loops=20)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.936 rows=1) (actual time=0.109..0.109 rows=1 loops=15)\n        -> Filter: (cp.`Status` = 'Available')  (cost=0.926 rows=0.1) (actual time=0.103..0.106 rows=1.53 loops=15)\n            -> Index lookup on cp using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.926 rows=1) (actual time=0.101..0.104 rows=2.87 loops=15)\n-> Select #3 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (actual time=102..102 rows=1 loops=5)\n        -> Filter: ((a.Access_Type = 'Download') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:51') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:51')))  (cost=9976 rows=133) (actual time=102..102 rows=0 loops=5)\n            -> Table scan on a  (cost=9976 rows=99914) (actual time=0.0455..69 rows=100000 loops=5)\n-> Select #4 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (never executed)\n        -> Filter: ((a.Access_Type = 'Stream') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:51') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:51')))  (cost=9976 rows=133) (never executed)\n            -> Table scan on a  (cost=9976 rows=99914) (never executed)\n",
+      "-> Nested loop left join  (cost=87.2 rows=20) (actual time=0.0556..1.09 rows=20 loops=1)\n    -> Nested loop left join  (cost=79.5 rows=20) (actual time=0.0519..0.992 rows=20 loops=1)\n        -> Nested loop left join  (cost=70.7 rows=20) (actual time=0.0487..0.856 rows=20 loops=1)\n            -> Nested loop left join  (cost=63.7 rows=20) (actual time=0.0455..0.728 rows=20 loops=1)\n                -> Nested loop left join  (cost=56.7 rows=20) (actual time=0.0422..0.623 rows=20 loops=1)\n                    -> Nested loop left join  (cost=42.9 rows=20) (actual time=0.0379..0.493 rows=20 loops=1)\n                        -> Nested loop left join  (cost=35.3 rows=20) (actual time=0.0339..0.378 rows=20 loops=1)\n                            -> Filter: (m.Catalog_ID in (35726,12516,30195,911,10565,43429,11108,2540,5577,32367,12194,35947,21305,27379,10243,22934,5798,38662,24020,44736))  (cost=24 rows=20) (actual time=0.0217..0.195 rows=20 loops=1)\n                                -> Covering index range scan on m using PRIMARY over (Catalog_ID = 911) OR (Catalog_ID = 2540) OR (18 more)  (cost=24 rows=20) (actual time=0.0204..0.176 rows=20 loops=1)\n                            -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.467 rows=1) (actual time=0.00856..0.00858 rows=0.75 loops=20)\n                        -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.288 rows=1) (actual time=0.00528..0.00529 rows=0.25 loops=20)\n                    -> Single-row index lookup on b using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.594 rows=1) (actual time=0.00609..0.00611 rows=0.6 loops=20)\n                -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00485..0.00485 rows=0.1 loops=20)\n            -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00601..0.00601 rows=0.05 loops=20)\n        -> Single-row index lookup on e using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.345 rows=1) (actual time=0.00631..0.00638 rows=0.25 loops=20)\n    -> Single-row index lookup on s using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.289 rows=1) (actual time=0.00473..0.00473 rows=0 loops=20)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.936 rows=1) (actual time=0.0158..0.0158 rows=1 loops=15)\n        -> Filter: (cp.`Status` = 'Available')  (cost=0.926 rows=0.1) (actual time=0.0118..0.0138 rows=1.53 loops=15)\n            -> Index lookup on cp using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.926 rows=1) (actual time=0.00997..0.012 rows=2.87 loops=15)\n-> Select #3 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (actual time=90.5..90.5 rows=1 loops=5)\n        -> Filter: ((a.Access_Type = 'Download') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:51') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:51')))  (cost=9976 rows=133) (actual time=90.5..90.5 rows=0 loops=5)\n            -> Table scan on a  (cost=9976 rows=99914) (actual time=0.0441..61.9 rows=100000 loops=5)\n-> Select #4 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (never executed)\n        -> Filter: ((a.Access_Type = 'Stream') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:51') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:51')))  (cost=9976 rows=133) (never executed)\n            -> Table scan on a  (cost=9976 rows=99914) (never executed)\n",
+      "-> Nested loop left join  (cost=87.2 rows=20) (actual time=0.0704..1.2 rows=20 loops=1)\n    -> Nested loop left join  (cost=79.5 rows=20) (actual time=0.066..1.09 rows=20 loops=1)\n        -> Nested loop left join  (cost=70.7 rows=20) (actual time=0.0622..0.97 rows=20 loops=1)\n            -> Nested loop left join  (cost=63.7 rows=20) (actual time=0.0581..0.855 rows=20 loops=1)\n                -> Nested loop left join  (cost=56.7 rows=20) (actual time=0.0536..0.741 rows=20 loops=1)\n                    -> Nested loop left join  (cost=42.9 rows=20) (actual time=0.0475..0.601 rows=20 loops=1)\n                        -> Nested loop left join  (cost=35.3 rows=20) (actual time=0.0429..0.466 rows=20 loops=1)\n                            -> Filter: (m.Catalog_ID in (35726,12516,30195,911,10565,43429,11108,2540,5577,32367,12194,35947,21305,27379,10243,22934,5798,38662,24020,44736))  (cost=24 rows=20) (actual time=0.0279..0.222 rows=20 loops=1)\n                                -> Covering index range scan on m using PRIMARY over (Catalog_ID = 911) OR (Catalog_ID = 2540) OR (18 more)  (cost=24 rows=20) (actual time=0.0256..0.202 rows=20 loops=1)\n                            -> Single-row covering index lookup on p using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.467 rows=1) (actual time=0.0116..0.0116 rows=0.75 loops=20)\n                        -> Single-row covering index lookup on d using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.288 rows=1) (actual time=0.00623..0.00623 rows=0.25 loops=20)\n                    -> Single-row index lookup on b using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.594 rows=1) (actual time=0.00663..0.00665 rows=0.6 loops=20)\n                -> Single-row covering index lookup on cd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00525..0.00525 rows=0.1 loops=20)\n            -> Single-row covering index lookup on dvd using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00536..0.00536 rows=0.05 loops=20)\n        -> Single-row index lookup on e using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.345 rows=1) (actual time=0.00558..0.00565 rows=0.25 loops=20)\n    -> Single-row index lookup on s using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.289 rows=1) (actual time=0.00502..0.00502 rows=0 loops=20)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=0.936 rows=1) (actual time=0.0151..0.0152 rows=1 loops=15)\n        -> Filter: (cp.`Status` = 'Available')  (cost=0.926 rows=0.1) (actual time=0.0106..0.0129 rows=1.53 loops=15)\n            -> Index lookup on cp using PRIMARY (Catalog_ID=m.Catalog_ID)  (cost=0.926 rows=1) (actual time=0.00872..0.011 rows=2.87 loops=15)\n-> Select #3 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (actual time=97.8..97.8 rows=1 loops=5)\n        -> Filter: ((a.Access_Type = 'Download') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:51') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:51')))  (cost=9976 rows=133) (actual time=97.8..97.8 rows=0 loops=5)\n            -> Table scan on a  (cost=9976 rows=99914) (actual time=0.0675..67.4 rows=100000 loops=5)\n-> Select #4 (subquery in projection; dependent)\n    -> Aggregate: count(0)  (cost=9989 rows=1) (never executed)\n        -> Filter: ((a.Access_Type = 'Stream') and (a.Catalog_ID = m.Catalog_ID) and (a.Access_Start <= TIMESTAMP'2026-12-04 02:02:51') and ((a.Access_End is null) or (a.Access_End > TIMESTAMP'2026-12-04 02:02:51')))  (cost=9976 rows=133) (never executed)\n            -> Table scan on a  (cost=9976 rows=99914) (never executed)\n"
+    ],
+    "unsupported": null,
+    "reason": null
+  }
+]

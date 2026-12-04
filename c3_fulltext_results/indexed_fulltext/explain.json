@@ -1,0 +1,2380 @@
+[
+  {
+    "id": "1.1",
+    "operation": "Exact ISBN catalog",
+    "label": "Genre choices",
+    "sql": "SELECT DISTINCT Genre FROM MATERIAL ORDER BY Genre",
+    "parameters": [],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "MATERIAL",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "idx_material_genre_lang_year",
+        "key": "idx_material_genre_lang_year",
+        "key_len": "402",
+        "ref": null,
+        "rows": 12,
+        "filtered": 100.0,
+        "Extra": "Using index for group-by"
+      }
+    ]
+  },
+  {
+    "id": "1.2",
+    "operation": "Exact ISBN catalog",
+    "label": "Language choices",
+    "sql": "SELECT DISTINCT Language FROM MATERIAL ORDER BY Language",
+    "parameters": [],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "MATERIAL",
+        "partitions": null,
+        "type": "index",
+        "possible_keys": "idx_material_genre_lang_year",
+        "key": "idx_material_genre_lang_year",
+        "key_len": "806",
+        "ref": null,
+        "rows": 49883,
+        "filtered": 100.0,
+        "Extra": "Using index; Using temporary; Using filesort"
+      }
+    ]
+  },
+  {
+    "id": "1.3",
+    "operation": "Exact ISBN catalog",
+    "label": "Timestamp",
+    "sql": "SELECT CURRENT_TIMESTAMP AS as_of",
+    "parameters": [],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": null,
+        "partitions": null,
+        "type": null,
+        "possible_keys": null,
+        "key": null,
+        "key_len": null,
+        "ref": null,
+        "rows": null,
+        "filtered": null,
+        "Extra": "No tables used"
+      }
+    ]
+  },
+  {
+    "id": "1.4",
+    "operation": "Exact ISBN catalog",
+    "label": "Match count",
+    "sql": "SELECT COUNT(*) FROM MATERIAL m WHERE \n            EXISTS (SELECT 1 FROM BOOK isbn WHERE isbn.Catalog_ID = m.Catalog_ID AND isbn.ISBN = %(isbn)s)",
+    "parameters": {
+      "as_of": "2026-12-04 02:02:29",
+      "isbn": "9780000020000"
+    },
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "isbn",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY,ISBN",
+        "key": "ISBN",
+        "key_len": "82",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "m",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      }
+    ]
+  },
+  {
+    "id": "1.5",
+    "operation": "Exact ISBN catalog",
+    "label": "Result page",
+    "sql": "SELECT m.Catalog_ID, m.Title, m.Genre, m.Language, m.Pub_Year FROM MATERIAL m WHERE \n            EXISTS (SELECT 1 FROM BOOK isbn WHERE isbn.Catalog_ID = m.Catalog_ID AND isbn.ISBN = %(isbn)s)\n         ORDER BY m.Title ASC, m.Catalog_ID ASC LIMIT %(limit)s OFFSET %(offset)s",
+    "parameters": {
+      "as_of": "2026-12-04 02:02:29",
+      "isbn": "9780000020000",
+      "limit": 20,
+      "offset": 0
+    },
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "isbn",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY,ISBN",
+        "key": "ISBN",
+        "key_len": "82",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "m",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "1.6",
+    "operation": "Exact ISBN catalog",
+    "label": "Creator details",
+    "sql": "SELECT cb.Catalog_ID, c.Name\n        FROM CREATED_BY cb JOIN CREATOR c ON c.Creator_ID = cb.Creator_ID\n        WHERE cb.Catalog_ID IN (%(id0)s)\n        ORDER BY c.Name, c.Creator_ID",
+    "parameters": {
+      "id0": 20000
+    },
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "cb",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "PRIMARY,fk_created_creator",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 2,
+        "filtered": 100.0,
+        "Extra": "Using index; Using temporary; Using filesort"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "c",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.cb.Creator_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "1.7",
+    "operation": "Exact ISBN catalog",
+    "label": "Subtype and availability",
+    "sql": "SELECT m.Catalog_ID, b.ISBN,\n            \n    CASE\n        WHEN b.Catalog_ID IS NOT NULL THEN 'Book'\n        WHEN cd.Catalog_ID IS NOT NULL THEN 'CD'\n        WHEN dvd.Catalog_ID IS NOT NULL THEN 'DVD'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'E-Book'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'Streaming'\n        WHEN p.Catalog_ID IS NOT NULL THEN 'Physical'\n        WHEN d.Catalog_ID IS NOT NULL THEN 'Digital'\n        ELSE 'Unclassified'\n    END\n AS material_type,\n            \n    CASE\n        WHEN p.Catalog_ID IS NOT NULL THEN (\n    SELECT COUNT(*) FROM COPY cp\n    WHERE cp.Catalog_ID = m.Catalog_ID AND cp.Status = 'Available'\n)\n        WHEN e.Catalog_ID IS NOT NULL THEN GREATEST(0, e.Num_Licenses - (\n    SELECT COUNT(*) FROM ACCESSES a\n    WHERE a.Catalog_ID = m.Catalog_ID AND a.Access_Type = 'Download'\n      AND \n    a.Access_Start <= %(as_of)s\n    AND (a.Access_End IS NULL OR a.Access_End > %(as_of)s)\n))\n        WHEN s.Catalog_ID IS NOT NULL THEN\n            CASE WHEN s.License_Expiry >= DATE(%(as_of)s)\n                 THEN GREATEST(0, s.Max_Streams - (\n    SELECT COUNT(*) FROM ACCESSES a\n    WHERE a.Catalog_ID = m.Catalog_ID AND a.Access_Type = 'Stream'\n      AND \n    a.Access_Start <= %(as_of)s\n    AND (a.Access_End IS NULL OR a.Access_End > %(as_of)s)\n))\n                 ELSE 0 END\n    END\n AS free_units,\n            \n    CASE\n        WHEN p.Catalog_ID IS NOT NULL THEN 'available copies'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'free licenses'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'free streaming slots'\n    END\n AS availability_label\n        FROM MATERIAL m\n        \nLEFT JOIN PHYSICAL_MATERIAL p ON p.Catalog_ID = m.Catalog_ID\nLEFT JOIN DIGITAL_MATERIAL d ON d.Catalog_ID = m.Catalog_ID\nLEFT JOIN BOOK b ON b.Catalog_ID = m.Catalog_ID\nLEFT JOIN CD cd ON cd.Catalog_ID = m.Catalog_ID\nLEFT JOIN DVD dvd ON dvd.Catalog_ID = m.Catalog_ID\nLEFT JOIN E_BOOK e ON e.Catalog_ID = m.Catalog_ID\nLEFT JOIN STREAMING s ON s.Catalog_ID = m.Catalog_ID\n\n        WHERE m.Catalog_ID IN (%(id0)s)",
+    "parameters": {
+      "id0": 20000,
+      "as_of": "2026-12-04 02:02:29"
+    },
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "m",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "p",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "d",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 0,
+        "filtered": 0.0,
+        "Extra": "unique row not found"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "b",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "cd",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 0,
+        "filtered": 0.0,
+        "Extra": "unique row not found"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "dvd",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 0,
+        "filtered": 0.0,
+        "Extra": "unique row not found"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "e",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 0,
+        "filtered": 0.0,
+        "Extra": "unique row not found"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "s",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 0,
+        "filtered": 0.0,
+        "Extra": "unique row not found"
+      },
+      {
+        "id": 4,
+        "select_type": "DEPENDENT SUBQUERY",
+        "table": "a",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "fk_access_digital",
+        "key": "fk_access_digital",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 5.0,
+        "Extra": "Using where"
+      },
+      {
+        "id": 3,
+        "select_type": "DEPENDENT SUBQUERY",
+        "table": "a",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "fk_access_digital",
+        "key": "fk_access_digital",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 5.0,
+        "Extra": "Using where"
+      },
+      {
+        "id": 2,
+        "select_type": "DEPENDENT SUBQUERY",
+        "table": "cp",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 3,
+        "filtered": 10.0,
+        "Extra": "Using where"
+      }
+    ]
+  },
+  {
+    "id": "2.1",
+    "operation": "Keyword catalog",
+    "label": "Genre choices",
+    "sql": "SELECT DISTINCT Genre FROM MATERIAL ORDER BY Genre",
+    "parameters": [],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "MATERIAL",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "idx_material_genre_lang_year",
+        "key": "idx_material_genre_lang_year",
+        "key_len": "402",
+        "ref": null,
+        "rows": 12,
+        "filtered": 100.0,
+        "Extra": "Using index for group-by"
+      }
+    ]
+  },
+  {
+    "id": "2.2",
+    "operation": "Keyword catalog",
+    "label": "Language choices",
+    "sql": "SELECT DISTINCT Language FROM MATERIAL ORDER BY Language",
+    "parameters": [],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "MATERIAL",
+        "partitions": null,
+        "type": "index",
+        "possible_keys": "idx_material_genre_lang_year",
+        "key": "idx_material_genre_lang_year",
+        "key_len": "806",
+        "ref": null,
+        "rows": 49883,
+        "filtered": 100.0,
+        "Extra": "Using index; Using temporary; Using filesort"
+      }
+    ]
+  },
+  {
+    "id": "2.3",
+    "operation": "Keyword catalog",
+    "label": "Timestamp",
+    "sql": "SELECT CURRENT_TIMESTAMP AS as_of",
+    "parameters": [],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": null,
+        "partitions": null,
+        "type": null,
+        "possible_keys": null,
+        "key": null,
+        "key_len": null,
+        "ref": null,
+        "rows": null,
+        "filtered": null,
+        "Extra": "No tables used"
+      }
+    ]
+  },
+  {
+    "id": "2.4",
+    "operation": "Keyword catalog",
+    "label": "Match count",
+    "sql": "SELECT COUNT(*) FROM MATERIAL m WHERE MATCH(m.Title) AGAINST (%(title)s IN NATURAL LANGUAGE MODE) AND m.Genre = %(genre)s AND m.Language = %(language)s",
+    "parameters": {
+      "as_of": "2026-12-04 02:02:29",
+      "title": "Climate",
+      "genre": "Science",
+      "language": "English"
+    },
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "m",
+        "partitions": null,
+        "type": "fulltext",
+        "possible_keys": "idx_material_genre_lang_year,idx_material_title_fulltext",
+        "key": "idx_material_title_fulltext",
+        "key_len": "0",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 5.97,
+        "Extra": "Using where; Ft_hints: no_ranking"
+      }
+    ]
+  },
+  {
+    "id": "2.5",
+    "operation": "Keyword catalog",
+    "label": "Result page",
+    "sql": "SELECT m.Catalog_ID, m.Title, m.Genre, m.Language, m.Pub_Year FROM MATERIAL m WHERE MATCH(m.Title) AGAINST (%(title)s IN NATURAL LANGUAGE MODE) AND m.Genre = %(genre)s AND m.Language = %(language)s ORDER BY m.Pub_Year DESC, m.Catalog_ID ASC LIMIT %(limit)s OFFSET %(offset)s",
+    "parameters": {
+      "as_of": "2026-12-04 02:02:29",
+      "title": "Climate",
+      "genre": "Science",
+      "language": "English",
+      "limit": 20,
+      "offset": 0
+    },
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "m",
+        "partitions": null,
+        "type": "fulltext",
+        "possible_keys": "idx_material_genre_lang_year,idx_material_title_fulltext",
+        "key": "idx_material_title_fulltext",
+        "key_len": "0",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 5.97,
+        "Extra": "Using where; Ft_hints: no_ranking; Using filesort"
+      }
+    ]
+  },
+  {
+    "id": "2.6",
+    "operation": "Keyword catalog",
+    "label": "Creator details",
+    "sql": "SELECT cb.Catalog_ID, c.Name\n        FROM CREATED_BY cb JOIN CREATOR c ON c.Creator_ID = cb.Creator_ID\n        WHERE cb.Catalog_ID IN (%(id0)s, %(id1)s, %(id2)s, %(id3)s, %(id4)s, %(id5)s, %(id6)s, %(id7)s, %(id8)s, %(id9)s, %(id10)s, %(id11)s, %(id12)s, %(id13)s, %(id14)s, %(id15)s, %(id16)s, %(id17)s, %(id18)s, %(id19)s)\n        ORDER BY c.Name, c.Creator_ID",
+    "parameters": {
+      "id0": 5524,
+      "id1": 6962,
+      "id2": 13155,
+      "id3": 15381,
+      "id4": 24300,
+      "id5": 25166,
+      "id6": 36293,
+      "id7": 37469,
+      "id8": 38990,
+      "id9": 49199,
+      "id10": 4462,
+      "id11": 9850,
+      "id12": 10709,
+      "id13": 20941,
+      "id14": 21073,
+      "id15": 27707,
+      "id16": 28143,
+      "id17": 5273,
+      "id18": 7379,
+      "id19": 7899
+    },
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "cb",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "PRIMARY,fk_created_creator",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": null,
+        "rows": 28,
+        "filtered": 100.0,
+        "Extra": "Using where; Using index; Using temporary; Using filesort"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "c",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.cb.Creator_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "2.7",
+    "operation": "Keyword catalog",
+    "label": "Subtype and availability",
+    "sql": "SELECT m.Catalog_ID, b.ISBN,\n            \n    CASE\n        WHEN b.Catalog_ID IS NOT NULL THEN 'Book'\n        WHEN cd.Catalog_ID IS NOT NULL THEN 'CD'\n        WHEN dvd.Catalog_ID IS NOT NULL THEN 'DVD'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'E-Book'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'Streaming'\n        WHEN p.Catalog_ID IS NOT NULL THEN 'Physical'\n        WHEN d.Catalog_ID IS NOT NULL THEN 'Digital'\n        ELSE 'Unclassified'\n    END\n AS material_type,\n            \n    CASE\n        WHEN p.Catalog_ID IS NOT NULL THEN (\n    SELECT COUNT(*) FROM COPY cp\n    WHERE cp.Catalog_ID = m.Catalog_ID AND cp.Status = 'Available'\n)\n        WHEN e.Catalog_ID IS NOT NULL THEN GREATEST(0, e.Num_Licenses - (\n    SELECT COUNT(*) FROM ACCESSES a\n    WHERE a.Catalog_ID = m.Catalog_ID AND a.Access_Type = 'Download'\n      AND \n    a.Access_Start <= %(as_of)s\n    AND (a.Access_End IS NULL OR a.Access_End > %(as_of)s)\n))\n        WHEN s.Catalog_ID IS NOT NULL THEN\n            CASE WHEN s.License_Expiry >= DATE(%(as_of)s)\n                 THEN GREATEST(0, s.Max_Streams - (\n    SELECT COUNT(*) FROM ACCESSES a\n    WHERE a.Catalog_ID = m.Catalog_ID AND a.Access_Type = 'Stream'\n      AND \n    a.Access_Start <= %(as_of)s\n    AND (a.Access_End IS NULL OR a.Access_End > %(as_of)s)\n))\n                 ELSE 0 END\n    END\n AS free_units,\n            \n    CASE\n        WHEN p.Catalog_ID IS NOT NULL THEN 'available copies'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'free licenses'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'free streaming slots'\n    END\n AS availability_label\n        FROM MATERIAL m\n        \nLEFT JOIN PHYSICAL_MATERIAL p ON p.Catalog_ID = m.Catalog_ID\nLEFT JOIN DIGITAL_MATERIAL d ON d.Catalog_ID = m.Catalog_ID\nLEFT JOIN BOOK b ON b.Catalog_ID = m.Catalog_ID\nLEFT JOIN CD cd ON cd.Catalog_ID = m.Catalog_ID\nLEFT JOIN DVD dvd ON dvd.Catalog_ID = m.Catalog_ID\nLEFT JOIN E_BOOK e ON e.Catalog_ID = m.Catalog_ID\nLEFT JOIN STREAMING s ON s.Catalog_ID = m.Catalog_ID\n\n        WHERE m.Catalog_ID IN (%(id0)s, %(id1)s, %(id2)s, %(id3)s, %(id4)s, %(id5)s, %(id6)s, %(id7)s, %(id8)s, %(id9)s, %(id10)s, %(id11)s, %(id12)s, %(id13)s, %(id14)s, %(id15)s, %(id16)s, %(id17)s, %(id18)s, %(id19)s)",
+    "parameters": {
+      "id0": 5524,
+      "id1": 6962,
+      "id2": 13155,
+      "id3": 15381,
+      "id4": 24300,
+      "id5": 25166,
+      "id6": 36293,
+      "id7": 37469,
+      "id8": 38990,
+      "id9": 49199,
+      "id10": 4462,
+      "id11": 9850,
+      "id12": 10709,
+      "id13": 20941,
+      "id14": 21073,
+      "id15": 27707,
+      "id16": 28143,
+      "id17": 5273,
+      "id18": 7379,
+      "id19": 7899,
+      "as_of": "2026-12-04 02:02:29"
+    },
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "m",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": null,
+        "rows": 20,
+        "filtered": 100.0,
+        "Extra": "Using where; Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "p",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.m.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "d",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.m.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "b",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.m.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "cd",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.m.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "dvd",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.m.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "e",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.m.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "s",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.m.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      },
+      {
+        "id": 4,
+        "select_type": "DEPENDENT SUBQUERY",
+        "table": "a",
+        "partitions": null,
+        "type": "ALL",
+        "possible_keys": "fk_access_digital",
+        "key": null,
+        "key_len": null,
+        "ref": null,
+        "rows": 99914,
+        "filtered": 0.13,
+        "Extra": "Using where"
+      },
+      {
+        "id": 3,
+        "select_type": "DEPENDENT SUBQUERY",
+        "table": "a",
+        "partitions": null,
+        "type": "ALL",
+        "possible_keys": "fk_access_digital",
+        "key": null,
+        "key_len": null,
+        "ref": null,
+        "rows": 99914,
+        "filtered": 0.13,
+        "Extra": "Using where"
+      },
+      {
+        "id": 2,
+        "select_type": "DEPENDENT SUBQUERY",
+        "table": "cp",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.m.Catalog_ID",
+        "rows": 1,
+        "filtered": 10.0,
+        "Extra": "Using where"
+      }
+    ]
+  },
+  {
+    "id": "3.1",
+    "operation": "Checkout transaction",
+    "label": "Patron lock",
+    "sql": "SELECT Card_Number, F_Name, L_Name, Membership_Type FROM PATRON\n        WHERE Card_Number = %s\n     FOR UPDATE",
+    "parameters": [
+      146
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "PATRON",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "3.2",
+    "operation": "Checkout transaction",
+    "label": "Copy lock",
+    "sql": "SELECT Status FROM COPY WHERE Catalog_ID = %s AND Copy_Number = %s FOR UPDATE",
+    "parameters": [
+      20000,
+      3
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "COPY",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "8",
+        "ref": "const,const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "3.3",
+    "operation": "Checkout transaction",
+    "label": "Membership lock",
+    "sql": "SELECT Max_Loans, Loan_Period_Days, Daily_Fine_Rate\n        FROM MEMBERSHIP_RULES WHERE Membership_Type = %s\n     FOR SHARE",
+    "parameters": [
+      "Standard"
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "MEMBERSHIP_RULES",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "82",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "3.4",
+    "operation": "Checkout transaction",
+    "label": "Other active loan",
+    "sql": "SELECT Loan_ID FROM LOAN\n        WHERE Catalog_ID = %s AND Copy_Number = %s AND Return_Date IS NULL AND Loan_ID <> %s\n        LIMIT 1",
+    "parameters": [
+      20000,
+      3,
+      0
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "LOAN",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "PRIMARY,fk_loan_copy,idx_loan_return_due,idx_loan_catalog_card",
+        "key": "idx_loan_catalog_card",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 5,
+        "filtered": 1.0,
+        "Extra": "Using index condition; Using where"
+      }
+    ]
+  },
+  {
+    "id": "3.5",
+    "operation": "Checkout transaction",
+    "label": "Patron active count",
+    "sql": "SELECT COUNT(*) AS active_count FROM LOAN\n        WHERE Card_Number = %s AND Return_Date IS NULL",
+    "parameters": [
+      146
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "LOAN",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "idx_loan_return_due,idx_loan_card_return",
+        "key": "idx_loan_card_return",
+        "key_len": "8",
+        "ref": "const,const",
+        "rows": 4,
+        "filtered": 100.0,
+        "Extra": "Using where; Using index"
+      }
+    ]
+  },
+  {
+    "id": "3.6",
+    "operation": "Checkout transaction",
+    "label": "Database date",
+    "sql": "SELECT CURRENT_DATE AS today",
+    "parameters": [],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": null,
+        "partitions": null,
+        "type": null,
+        "possible_keys": null,
+        "key": null,
+        "key_len": null,
+        "ref": null,
+        "rows": null,
+        "filtered": null,
+        "Extra": "No tables used"
+      }
+    ]
+  },
+  {
+    "id": "3.7",
+    "operation": "Checkout transaction",
+    "label": "Insert loan",
+    "sql": "INSERT INTO LOAN\n                  (Checkout_Date, Due_Date, Return_Date, Fine_Amount, Employee_ID,\n                   Card_Number, Catalog_ID, Copy_Number)\n                VALUES (%s, %s, NULL, 0.00, %s, %s, %s, %s)",
+    "parameters": [
+      "2026-12-04",
+      "2026-12-18",
+      1,
+      146,
+      20000,
+      3
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "INSERT",
+        "table": "LOAN",
+        "partitions": null,
+        "type": "ALL",
+        "possible_keys": null,
+        "key": null,
+        "key_len": null,
+        "ref": null,
+        "rows": null,
+        "filtered": null,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "3.8",
+    "operation": "Checkout transaction",
+    "label": "Set copy checked out",
+    "sql": "UPDATE COPY SET Status = %s WHERE Catalog_ID = %s AND Copy_Number = %s",
+    "parameters": [
+      "Checked Out",
+      20000,
+      3
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "UPDATE",
+        "table": "COPY",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "8",
+        "ref": "const,const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using where"
+      }
+    ]
+  },
+  {
+    "id": "3.9",
+    "operation": "Checkout transaction",
+    "label": "Read title",
+    "sql": "SELECT Title FROM MATERIAL WHERE Catalog_ID = %s",
+    "parameters": [
+      20000
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "MATERIAL",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "4.1",
+    "operation": "Return transaction",
+    "label": "Read loan keys",
+    "sql": "SELECT Card_Number, Catalog_ID, Copy_Number, Return_Date\n                FROM LOAN WHERE Loan_ID = %s",
+    "parameters": [
+      86
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "LOAN",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "8",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "4.2",
+    "operation": "Return transaction",
+    "label": "Patron lock",
+    "sql": "SELECT Card_Number, F_Name, L_Name, Membership_Type FROM PATRON\n        WHERE Card_Number = %s\n     FOR UPDATE",
+    "parameters": [
+      5020
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "PATRON",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "4.3",
+    "operation": "Return transaction",
+    "label": "Copy lock",
+    "sql": "SELECT Status FROM COPY WHERE Catalog_ID = %s AND Copy_Number = %s FOR UPDATE",
+    "parameters": [
+      8,
+      2
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "COPY",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "8",
+        "ref": "const,const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "4.4",
+    "operation": "Return transaction",
+    "label": "Loan lock",
+    "sql": "SELECT Card_Number, Catalog_ID, Copy_Number, Checkout_Date, Due_Date, Return_Date\n                FROM LOAN WHERE Loan_ID = %s FOR UPDATE",
+    "parameters": [
+      86
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "LOAN",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "8",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "4.5",
+    "operation": "Return transaction",
+    "label": "Other active loan",
+    "sql": "SELECT Loan_ID FROM LOAN\n        WHERE Catalog_ID = %s AND Copy_Number = %s AND Return_Date IS NULL AND Loan_ID <> %s\n        LIMIT 1",
+    "parameters": [
+      8,
+      2,
+      86
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "LOAN",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "PRIMARY,fk_loan_copy,idx_loan_return_due,idx_loan_catalog_card",
+        "key": "fk_loan_copy",
+        "key_len": "16",
+        "ref": null,
+        "rows": 2,
+        "filtered": 11.91,
+        "Extra": "Using index condition; Using where"
+      }
+    ]
+  },
+  {
+    "id": "4.6",
+    "operation": "Return transaction",
+    "label": "Membership lock",
+    "sql": "SELECT Max_Loans, Loan_Period_Days, Daily_Fine_Rate\n        FROM MEMBERSHIP_RULES WHERE Membership_Type = %s\n     FOR SHARE",
+    "parameters": [
+      "Standard"
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "MEMBERSHIP_RULES",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "82",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "4.7",
+    "operation": "Return transaction",
+    "label": "Database date",
+    "sql": "SELECT CURRENT_DATE AS today",
+    "parameters": [],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": null,
+        "partitions": null,
+        "type": null,
+        "possible_keys": null,
+        "key": null,
+        "key_len": null,
+        "ref": null,
+        "rows": null,
+        "filtered": null,
+        "Extra": "No tables used"
+      }
+    ]
+  },
+  {
+    "id": "4.8",
+    "operation": "Return transaction",
+    "label": "Update return and fine",
+    "sql": "UPDATE LOAN SET Return_Date = %s, Fine_Amount = %s WHERE Loan_ID = %s",
+    "parameters": [
+      "2026-12-04",
+      "5.75",
+      86
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "UPDATE",
+        "table": "LOAN",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "8",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using where"
+      }
+    ]
+  },
+  {
+    "id": "4.9",
+    "operation": "Return transaction",
+    "label": "Set copy available",
+    "sql": "UPDATE COPY SET Status = %s WHERE Catalog_ID = %s AND Copy_Number = %s",
+    "parameters": [
+      "Available",
+      8,
+      2
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "UPDATE",
+        "table": "COPY",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "8",
+        "ref": "const,const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using where"
+      }
+    ]
+  },
+  {
+    "id": "4.10",
+    "operation": "Return transaction",
+    "label": "Read title",
+    "sql": "SELECT Title FROM MATERIAL WHERE Catalog_ID = %s",
+    "parameters": [
+      8
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "MATERIAL",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "5.1",
+    "operation": "Patron dashboard",
+    "label": "Patron and membership",
+    "sql": "SELECT p.F_Name, p.L_Name, r.Max_Loans, r.Daily_Fine_Rate\n            FROM PATRON p JOIN MEMBERSHIP_RULES r ON r.Membership_Type = p.Membership_Type\n            WHERE p.Card_Number = %s",
+    "parameters": [
+      146
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "p",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY,fk_patron_membership",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "r",
+        "partitions": null,
+        "type": "const",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "82",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "5.2",
+    "operation": "Patron dashboard",
+    "label": "Database date",
+    "sql": "SELECT CURRENT_DATE AS today",
+    "parameters": [],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": null,
+        "partitions": null,
+        "type": null,
+        "possible_keys": null,
+        "key": null,
+        "key_len": null,
+        "ref": null,
+        "rows": null,
+        "filtered": null,
+        "Extra": "No tables used"
+      }
+    ]
+  },
+  {
+    "id": "5.3",
+    "operation": "Patron dashboard",
+    "label": "Loan summary",
+    "sql": "SELECT COUNT(CASE WHEN Return_Date IS NULL THEN 1 END) AS active_count,\n                COUNT(CASE WHEN Return_Date IS NULL AND Due_Date < %(today)s THEN 1 END) AS overdue_count,\n                COUNT(Return_Date) AS history_count,\n                COALESCE(SUM(CASE WHEN Return_Date IS NULL AND Due_Date < %(today)s\n                    THEN DATEDIFF(%(today)s, Due_Date) * %(rate)s END), 0.00) AS accrued_total,\n                COALESCE(SUM(CASE WHEN Return_Date IS NOT NULL\n                    THEN Fine_Amount END), 0.00) AS recorded_total\n            FROM LOAN WHERE Card_Number = %(card)s",
+    "parameters": {
+      "card": 146,
+      "today": "2026-12-04",
+      "rate": "0.25"
+    },
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "LOAN",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "idx_loan_card_return",
+        "key": "idx_loan_card_return",
+        "key_len": "4",
+        "ref": "const",
+        "rows": 34,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "5.4",
+    "operation": "Patron dashboard",
+    "label": "Current loans",
+    "sql": "SELECT l.Loan_ID, l.Catalog_ID, l.Copy_Number, l.Checkout_Date, l.Due_Date,\n                m.Title, \n    CASE\n        WHEN b.Catalog_ID IS NOT NULL THEN 'Book'\n        WHEN cd.Catalog_ID IS NOT NULL THEN 'CD'\n        WHEN dvd.Catalog_ID IS NOT NULL THEN 'DVD'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'E-Book'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'Streaming'\n        WHEN p.Catalog_ID IS NOT NULL THEN 'Physical'\n        WHEN d.Catalog_ID IS NOT NULL THEN 'Digital'\n        ELSE 'Unclassified'\n    END\n AS material_type,\n                DATEDIFF(l.Due_Date, %(today)s) AS days_remaining,\n                CASE WHEN l.Due_Date < %(today)s THEN 'Overdue'\n                     WHEN l.Due_Date = %(today)s THEN 'Due Today'\n                     ELSE 'Active' END AS loan_status\n            FROM LOAN l JOIN MATERIAL m ON m.Catalog_ID = l.Catalog_ID\n            \nLEFT JOIN PHYSICAL_MATERIAL p ON p.Catalog_ID = m.Catalog_ID\nLEFT JOIN DIGITAL_MATERIAL d ON d.Catalog_ID = m.Catalog_ID\nLEFT JOIN BOOK b ON b.Catalog_ID = m.Catalog_ID\nLEFT JOIN CD cd ON cd.Catalog_ID = m.Catalog_ID\nLEFT JOIN DVD dvd ON dvd.Catalog_ID = m.Catalog_ID\nLEFT JOIN E_BOOK e ON e.Catalog_ID = m.Catalog_ID\nLEFT JOIN STREAMING s ON s.Catalog_ID = m.Catalog_ID\n\n            WHERE l.Card_Number = %(card)s AND l.Return_Date IS NULL\n            ORDER BY l.Due_Date ASC, l.Loan_ID ASC",
+    "parameters": {
+      "card": 146,
+      "today": "2026-12-04",
+      "rate": "0.25"
+    },
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "l",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "fk_loan_copy,idx_loan_return_due,idx_loan_card_return,idx_loan_catalog_card",
+        "key": "idx_loan_card_return",
+        "key_len": "8",
+        "ref": "const,const",
+        "rows": 4,
+        "filtered": 100.0,
+        "Extra": "Using index condition; Using filesort"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "m",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "p",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "d",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "b",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "cd",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "dvd",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "e",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "s",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      }
+    ]
+  },
+  {
+    "id": "5.5",
+    "operation": "Patron dashboard",
+    "label": "History page",
+    "sql": "SELECT l.Loan_ID, l.Catalog_ID, l.Copy_Number, l.Checkout_Date, l.Due_Date,\n                l.Return_Date, l.Fine_Amount, m.Title, \n    CASE\n        WHEN b.Catalog_ID IS NOT NULL THEN 'Book'\n        WHEN cd.Catalog_ID IS NOT NULL THEN 'CD'\n        WHEN dvd.Catalog_ID IS NOT NULL THEN 'DVD'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'E-Book'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'Streaming'\n        WHEN p.Catalog_ID IS NOT NULL THEN 'Physical'\n        WHEN d.Catalog_ID IS NOT NULL THEN 'Digital'\n        ELSE 'Unclassified'\n    END\n AS material_type,\n                CASE WHEN l.Return_Date > l.Due_Date THEN 'Returned Late'\n                     ELSE 'Returned On Time' END AS loan_status\n            FROM LOAN l JOIN MATERIAL m ON m.Catalog_ID = l.Catalog_ID\n            \nLEFT JOIN PHYSICAL_MATERIAL p ON p.Catalog_ID = m.Catalog_ID\nLEFT JOIN DIGITAL_MATERIAL d ON d.Catalog_ID = m.Catalog_ID\nLEFT JOIN BOOK b ON b.Catalog_ID = m.Catalog_ID\nLEFT JOIN CD cd ON cd.Catalog_ID = m.Catalog_ID\nLEFT JOIN DVD dvd ON dvd.Catalog_ID = m.Catalog_ID\nLEFT JOIN E_BOOK e ON e.Catalog_ID = m.Catalog_ID\nLEFT JOIN STREAMING s ON s.Catalog_ID = m.Catalog_ID\n\n            WHERE l.Card_Number = %s AND l.Return_Date IS NOT NULL\n            ORDER BY l.Checkout_Date DESC, l.Loan_ID DESC\n            LIMIT %s OFFSET %s",
+    "parameters": [
+      146,
+      20,
+      0
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "l",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "fk_loan_copy,idx_loan_return_due,idx_loan_card_return,idx_loan_catalog_card",
+        "key": "idx_loan_card_return",
+        "key_len": "8",
+        "ref": null,
+        "rows": 30,
+        "filtered": 100.0,
+        "Extra": "Using index condition; Using filesort"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "m",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "p",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "d",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "b",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "cd",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "dvd",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "e",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "s",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      }
+    ]
+  },
+  {
+    "id": "6.1",
+    "operation": "Staff overdue report",
+    "label": "Database date",
+    "sql": "SELECT CURRENT_DATE AS today",
+    "parameters": [],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": null,
+        "partitions": null,
+        "type": null,
+        "possible_keys": null,
+        "key": null,
+        "key_len": null,
+        "ref": null,
+        "rows": null,
+        "filtered": null,
+        "Extra": "No tables used"
+      }
+    ]
+  },
+  {
+    "id": "6.2",
+    "operation": "Staff overdue report",
+    "label": "Overdue count",
+    "sql": "SELECT COUNT(*) AS total FROM LOAN\nWHERE Return_Date IS NULL AND Due_Date < %(today)s",
+    "parameters": {
+      "today": "2026-12-04"
+    },
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "LOAN",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "idx_loan_return_due",
+        "key": "idx_loan_return_due",
+        "key_len": "7",
+        "ref": null,
+        "rows": 58698,
+        "filtered": 100.0,
+        "Extra": "Using where; Using index"
+      }
+    ]
+  },
+  {
+    "id": "6.3",
+    "operation": "Staff overdue report",
+    "label": "Overdue page",
+    "sql": "SELECT l.Loan_ID, l.Catalog_ID, l.Copy_Number, l.Checkout_Date, l.Due_Date,\n       m.Title, p.Card_Number, p.F_Name, p.L_Name, p.Email, p.Street, p.Zip,\n       z.City, z.State, p.Membership_Type,\n       DATEDIFF(%(today)s, l.Due_Date) AS overdue_days,\n       DATEDIFF(%(today)s, l.Due_Date) * r.Daily_Fine_Rate AS accrued_fine\nFROM LOAN l\nJOIN MATERIAL m ON m.Catalog_ID = l.Catalog_ID\nJOIN PATRON p ON p.Card_Number = l.Card_Number\nJOIN ZIP_INFO z ON z.Zip = p.Zip\nJOIN MEMBERSHIP_RULES r ON r.Membership_Type = p.Membership_Type\nWHERE l.Return_Date IS NULL AND l.Due_Date < %(today)s\nORDER BY l.Due_Date ASC, l.Loan_ID ASC\nLIMIT %(limit)s OFFSET %(offset)s",
+    "parameters": {
+      "today": "2026-12-04",
+      "limit": 20,
+      "offset": 0
+    },
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "r",
+        "partitions": null,
+        "type": "ALL",
+        "possible_keys": "PRIMARY",
+        "key": null,
+        "key_len": null,
+        "ref": null,
+        "rows": 5,
+        "filtered": 100.0,
+        "Extra": "Using temporary; Using filesort"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "p",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "PRIMARY,fk_patron_zip,fk_patron_membership",
+        "key": "fk_patron_membership",
+        "key_len": "82",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.r.Membership_Type",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "z",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "42",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.p.Zip",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "l",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "fk_loan_copy,idx_loan_return_due,idx_loan_card_return,idx_loan_catalog_card",
+        "key": "idx_loan_card_return",
+        "key_len": "8",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.p.Card_Number,const",
+        "rows": 1,
+        "filtered": 33.33,
+        "Extra": "Using index condition; Using where"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "m",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "6.4",
+    "operation": "Staff overdue report",
+    "label": "Patron phones",
+    "sql": "SELECT Card_Number, Phone FROM PATRON_PHONE\n                WHERE Card_Number IN (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ORDER BY Card_Number, Phone",
+    "parameters": [
+      5020,
+      9189,
+      3209,
+      18791,
+      9015,
+      2949,
+      1907,
+      11697,
+      17313,
+      3154,
+      10090,
+      11992,
+      15472,
+      4874,
+      14190,
+      10010,
+      18445,
+      19772,
+      13836,
+      14242
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "PATRON_PHONE",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": null,
+        "rows": 26,
+        "filtered": 100.0,
+        "Extra": "Using where; Using index"
+      }
+    ]
+  },
+  {
+    "id": "7.1",
+    "operation": "Monthly top 10",
+    "label": "Top 10 ranking and material joins",
+    "sql": "SELECT m.Catalog_ID, m.Title, \n    CASE\n        WHEN b.Catalog_ID IS NOT NULL THEN 'Book'\n        WHEN cd.Catalog_ID IS NOT NULL THEN 'CD'\n        WHEN dvd.Catalog_ID IS NOT NULL THEN 'DVD'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'E-Book'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'Streaming'\n        WHEN p.Catalog_ID IS NOT NULL THEN 'Physical'\n        WHEN d.Catalog_ID IS NOT NULL THEN 'Digital'\n        ELSE 'Unclassified'\n    END\n AS material_type, ranked.loan_count\nFROM (\n    SELECT Catalog_ID, COUNT(*) AS loan_count\n    FROM LOAN\n    WHERE Checkout_Date >= %s AND Checkout_Date < %s\n    GROUP BY Catalog_ID\n    ORDER BY loan_count DESC, Catalog_ID ASC\n    LIMIT 10\n) AS ranked\nJOIN MATERIAL m ON m.Catalog_ID = ranked.Catalog_ID\n\nLEFT JOIN PHYSICAL_MATERIAL p ON p.Catalog_ID = m.Catalog_ID\nLEFT JOIN DIGITAL_MATERIAL d ON d.Catalog_ID = m.Catalog_ID\nLEFT JOIN BOOK b ON b.Catalog_ID = m.Catalog_ID\nLEFT JOIN CD cd ON cd.Catalog_ID = m.Catalog_ID\nLEFT JOIN DVD dvd ON dvd.Catalog_ID = m.Catalog_ID\nLEFT JOIN E_BOOK e ON e.Catalog_ID = m.Catalog_ID\nLEFT JOIN STREAMING s ON s.Catalog_ID = m.Catalog_ID\n\nORDER BY ranked.loan_count DESC, m.Catalog_ID ASC",
+    "parameters": [
+      "2025-10-01",
+      "2025-11-01"
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "<derived2>",
+        "partitions": null,
+        "type": "ALL",
+        "possible_keys": null,
+        "key": null,
+        "key_len": null,
+        "ref": null,
+        "rows": 10,
+        "filtered": 100.0,
+        "Extra": "Using temporary; Using filesort"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "m",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "ranked.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "p",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "ranked.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "d",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "ranked.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "b",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "ranked.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "cd",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "ranked.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "dvd",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "ranked.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "e",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "ranked.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "s",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "ranked.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 2,
+        "select_type": "DERIVED",
+        "table": "LOAN",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "fk_loan_copy,idx_loan_checkout_catalog,idx_loan_catalog_card",
+        "key": "idx_loan_checkout_catalog",
+        "key_len": "3",
+        "ref": null,
+        "rows": 14418,
+        "filtered": 100.0,
+        "Extra": "Using where; Using index; Using temporary; Using filesort"
+      }
+    ]
+  },
+  {
+    "id": "8.1",
+    "operation": "Genre by membership",
+    "label": "Genre choices",
+    "sql": "SELECT DISTINCT Genre FROM MATERIAL ORDER BY Genre",
+    "parameters": [],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "MATERIAL",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "idx_material_genre_lang_year",
+        "key": "idx_material_genre_lang_year",
+        "key_len": "402",
+        "ref": null,
+        "rows": 12,
+        "filtered": 100.0,
+        "Extra": "Using index for group-by"
+      }
+    ]
+  },
+  {
+    "id": "8.2",
+    "operation": "Genre by membership",
+    "label": "Genre aggregates and membership totals",
+    "sql": "SELECT r.Membership_Type, COALESCE(t.loan_count, 0) AS loan_count,\n       SUM(COALESCE(t.loan_count, 0)) OVER () AS total\nFROM MEMBERSHIP_RULES r\nLEFT JOIN (\n    SELECT p.Membership_Type, COUNT(*) AS loan_count\n    FROM MATERIAL m\n    JOIN LOAN l ON l.Catalog_ID = m.Catalog_ID\n    JOIN PATRON p ON p.Card_Number = l.Card_Number\n    WHERE m.Genre = %s\n    GROUP BY p.Membership_Type\n) AS t ON t.Membership_Type = r.Membership_Type\nORDER BY loan_count DESC, r.Membership_Type ASC",
+    "parameters": [
+      "Science"
+    ],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "r",
+        "partitions": null,
+        "type": "index",
+        "possible_keys": null,
+        "key": "PRIMARY",
+        "key_len": "82",
+        "ref": null,
+        "rows": 5,
+        "filtered": 100.0,
+        "Extra": "Using index; Using filesort"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "<derived2>",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "<auto_key0>",
+        "key": "<auto_key0>",
+        "key_len": "82",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.r.Membership_Type",
+        "rows": 556,
+        "filtered": 100.0,
+        "Extra": null
+      },
+      {
+        "id": 2,
+        "select_type": "DERIVED",
+        "table": "m",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "PRIMARY,idx_material_genre_lang_year",
+        "key": "idx_material_genre_lang_year",
+        "key_len": "402",
+        "ref": "const",
+        "rows": 4190,
+        "filtered": 100.0,
+        "Extra": "Using index; Using temporary"
+      },
+      {
+        "id": 2,
+        "select_type": "DERIVED",
+        "table": "l",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "fk_loan_copy,idx_loan_card_return,idx_loan_catalog_card",
+        "key": "idx_loan_catalog_card",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.m.Catalog_ID",
+        "rows": 13,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 2,
+        "select_type": "DERIVED",
+        "table": "p",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY,fk_patron_membership",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.l.Card_Number",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "9.1",
+    "operation": "Title-only catalog",
+    "label": "Genre choices",
+    "sql": "SELECT DISTINCT Genre FROM MATERIAL ORDER BY Genre",
+    "parameters": [],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "MATERIAL",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "idx_material_genre_lang_year",
+        "key": "idx_material_genre_lang_year",
+        "key_len": "402",
+        "ref": null,
+        "rows": 12,
+        "filtered": 100.0,
+        "Extra": "Using index for group-by"
+      }
+    ]
+  },
+  {
+    "id": "9.2",
+    "operation": "Title-only catalog",
+    "label": "Language choices",
+    "sql": "SELECT DISTINCT Language FROM MATERIAL ORDER BY Language",
+    "parameters": [],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "MATERIAL",
+        "partitions": null,
+        "type": "index",
+        "possible_keys": "idx_material_genre_lang_year",
+        "key": "idx_material_genre_lang_year",
+        "key_len": "806",
+        "ref": null,
+        "rows": 49883,
+        "filtered": 100.0,
+        "Extra": "Using index; Using temporary; Using filesort"
+      }
+    ]
+  },
+  {
+    "id": "9.3",
+    "operation": "Title-only catalog",
+    "label": "Timestamp",
+    "sql": "SELECT CURRENT_TIMESTAMP AS as_of",
+    "parameters": [],
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": null,
+        "partitions": null,
+        "type": null,
+        "possible_keys": null,
+        "key": null,
+        "key_len": null,
+        "ref": null,
+        "rows": null,
+        "filtered": null,
+        "Extra": "No tables used"
+      }
+    ]
+  },
+  {
+    "id": "9.4",
+    "operation": "Title-only catalog",
+    "label": "Match count",
+    "sql": "SELECT COUNT(*) FROM MATERIAL m WHERE MATCH(m.Title) AGAINST (%(title)s IN NATURAL LANGUAGE MODE)",
+    "parameters": {
+      "as_of": "2026-12-04 02:02:51",
+      "title": "Climate"
+    },
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": null,
+        "partitions": null,
+        "type": null,
+        "possible_keys": null,
+        "key": null,
+        "key_len": null,
+        "ref": null,
+        "rows": null,
+        "filtered": null,
+        "Extra": "Select tables optimized away"
+      }
+    ]
+  },
+  {
+    "id": "9.5",
+    "operation": "Title-only catalog",
+    "label": "Result page",
+    "sql": "SELECT m.Catalog_ID, m.Title, m.Genre, m.Language, m.Pub_Year FROM MATERIAL m WHERE MATCH(m.Title) AGAINST (%(title)s IN NATURAL LANGUAGE MODE) ORDER BY m.Title ASC, m.Catalog_ID ASC LIMIT %(limit)s OFFSET %(offset)s",
+    "parameters": {
+      "as_of": "2026-12-04 02:02:51",
+      "title": "Climate",
+      "limit": 20,
+      "offset": 0
+    },
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "m",
+        "partitions": null,
+        "type": "fulltext",
+        "possible_keys": "idx_material_title_fulltext",
+        "key": "idx_material_title_fulltext",
+        "key_len": "0",
+        "ref": "const",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using where; Ft_hints: no_ranking; Using filesort"
+      }
+    ]
+  },
+  {
+    "id": "9.6",
+    "operation": "Title-only catalog",
+    "label": "Creator details",
+    "sql": "SELECT cb.Catalog_ID, c.Name\n        FROM CREATED_BY cb JOIN CREATOR c ON c.Creator_ID = cb.Creator_ID\n        WHERE cb.Catalog_ID IN (%(id0)s, %(id1)s, %(id2)s, %(id3)s, %(id4)s, %(id5)s, %(id6)s, %(id7)s, %(id8)s, %(id9)s, %(id10)s, %(id11)s, %(id12)s, %(id13)s, %(id14)s, %(id15)s, %(id16)s, %(id17)s, %(id18)s, %(id19)s)\n        ORDER BY c.Name, c.Creator_ID",
+    "parameters": {
+      "id0": 35726,
+      "id1": 12516,
+      "id2": 30195,
+      "id3": 911,
+      "id4": 10565,
+      "id5": 43429,
+      "id6": 11108,
+      "id7": 2540,
+      "id8": 5577,
+      "id9": 32367,
+      "id10": 12194,
+      "id11": 35947,
+      "id12": 21305,
+      "id13": 27379,
+      "id14": 10243,
+      "id15": 22934,
+      "id16": 5798,
+      "id17": 38662,
+      "id18": 24020,
+      "id19": 44736
+    },
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "cb",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "PRIMARY,fk_created_creator",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": null,
+        "rows": 25,
+        "filtered": 100.0,
+        "Extra": "Using where; Using index; Using temporary; Using filesort"
+      },
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "c",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.cb.Creator_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ]
+  },
+  {
+    "id": "9.7",
+    "operation": "Title-only catalog",
+    "label": "Subtype and availability",
+    "sql": "SELECT m.Catalog_ID, b.ISBN,\n            \n    CASE\n        WHEN b.Catalog_ID IS NOT NULL THEN 'Book'\n        WHEN cd.Catalog_ID IS NOT NULL THEN 'CD'\n        WHEN dvd.Catalog_ID IS NOT NULL THEN 'DVD'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'E-Book'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'Streaming'\n        WHEN p.Catalog_ID IS NOT NULL THEN 'Physical'\n        WHEN d.Catalog_ID IS NOT NULL THEN 'Digital'\n        ELSE 'Unclassified'\n    END\n AS material_type,\n            \n    CASE\n        WHEN p.Catalog_ID IS NOT NULL THEN (\n    SELECT COUNT(*) FROM COPY cp\n    WHERE cp.Catalog_ID = m.Catalog_ID AND cp.Status = 'Available'\n)\n        WHEN e.Catalog_ID IS NOT NULL THEN GREATEST(0, e.Num_Licenses - (\n    SELECT COUNT(*) FROM ACCESSES a\n    WHERE a.Catalog_ID = m.Catalog_ID AND a.Access_Type = 'Download'\n      AND \n    a.Access_Start <= %(as_of)s\n    AND (a.Access_End IS NULL OR a.Access_End > %(as_of)s)\n))\n        WHEN s.Catalog_ID IS NOT NULL THEN\n            CASE WHEN s.License_Expiry >= DATE(%(as_of)s)\n                 THEN GREATEST(0, s.Max_Streams - (\n    SELECT COUNT(*) FROM ACCESSES a\n    WHERE a.Catalog_ID = m.Catalog_ID AND a.Access_Type = 'Stream'\n      AND \n    a.Access_Start <= %(as_of)s\n    AND (a.Access_End IS NULL OR a.Access_End > %(as_of)s)\n))\n                 ELSE 0 END\n    END\n AS free_units,\n            \n    CASE\n        WHEN p.Catalog_ID IS NOT NULL THEN 'available copies'\n        WHEN e.Catalog_ID IS NOT NULL THEN 'free licenses'\n        WHEN s.Catalog_ID IS NOT NULL THEN 'free streaming slots'\n    END\n AS availability_label\n        FROM MATERIAL m\n        \nLEFT JOIN PHYSICAL_MATERIAL p ON p.Catalog_ID = m.Catalog_ID\nLEFT JOIN DIGITAL_MATERIAL d ON d.Catalog_ID = m.Catalog_ID\nLEFT JOIN BOOK b ON b.Catalog_ID = m.Catalog_ID\nLEFT JOIN CD cd ON cd.Catalog_ID = m.Catalog_ID\nLEFT JOIN DVD dvd ON dvd.Catalog_ID = m.Catalog_ID\nLEFT JOIN E_BOOK e ON e.Catalog_ID = m.Catalog_ID\nLEFT JOIN STREAMING s ON s.Catalog_ID = m.Catalog_ID\n\n        WHERE m.Catalog_ID IN (%(id0)s, %(id1)s, %(id2)s, %(id3)s, %(id4)s, %(id5)s, %(id6)s, %(id7)s, %(id8)s, %(id9)s, %(id10)s, %(id11)s, %(id12)s, %(id13)s, %(id14)s, %(id15)s, %(id16)s, %(id17)s, %(id18)s, %(id19)s)",
+    "parameters": {
+      "id0": 35726,
+      "id1": 12516,
+      "id2": 30195,
+      "id3": 911,
+      "id4": 10565,
+      "id5": 43429,
+      "id6": 11108,
+      "id7": 2540,
+      "id8": 5577,
+      "id9": 32367,
+      "id10": 12194,
+      "id11": 35947,
+      "id12": 21305,
+      "id13": 27379,
+      "id14": 10243,
+      "id15": 22934,
+      "id16": 5798,
+      "id17": 38662,
+      "id18": 24020,
+      "id19": 44736,
+      "as_of": "2026-12-04 02:02:51"
+    },
+    "plan": [
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "m",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": null,
+        "rows": 20,
+        "filtered": 100.0,
+        "Extra": "Using where; Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "p",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.m.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "d",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.m.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "b",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.m.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "cd",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.m.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "dvd",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.m.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "e",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.m.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      },
+      {
+        "id": 1,
+        "select_type": "PRIMARY",
+        "table": "s",
+        "partitions": null,
+        "type": "eq_ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.m.Catalog_ID",
+        "rows": 1,
+        "filtered": 100.0,
+        "Extra": null
+      },
+      {
+        "id": 4,
+        "select_type": "DEPENDENT SUBQUERY",
+        "table": "a",
+        "partitions": null,
+        "type": "ALL",
+        "possible_keys": "fk_access_digital",
+        "key": null,
+        "key_len": null,
+        "ref": null,
+        "rows": 99914,
+        "filtered": 0.13,
+        "Extra": "Using where"
+      },
+      {
+        "id": 3,
+        "select_type": "DEPENDENT SUBQUERY",
+        "table": "a",
+        "partitions": null,
+        "type": "ALL",
+        "possible_keys": "fk_access_digital",
+        "key": null,
+        "key_len": null,
+        "ref": null,
+        "rows": 99914,
+        "filtered": 0.13,
+        "Extra": "Using where"
+      },
+      {
+        "id": 2,
+        "select_type": "DEPENDENT SUBQUERY",
+        "table": "cp",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "4",
+        "ref": "pinecrest_ft_84552425c2594d0a9c6d02964f873f19.m.Catalog_ID",
+        "rows": 1,
+        "filtered": 10.0,
+        "Extra": "Using where"
+      }
+    ]
+  }
+]

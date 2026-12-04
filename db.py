@@ -288,8 +288,10 @@ def search_queries(filters, years, as_of):
     conditions = []
     params = {"as_of": as_of}
     if filters["title"]:
-        conditions.append("m.Title LIKE %(title)s ESCAPE '!'")
-        params["title"] = like_pattern(filters["title"])
+        conditions.append(
+            "MATCH(m.Title) AGAINST (%(title)s IN NATURAL LANGUAGE MODE)"
+        )
+        params["title"] = filters["title"]
     if filters["creator"]:
         conditions.append("""
             EXISTS (

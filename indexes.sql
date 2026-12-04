@@ -14,3 +14,6 @@ ON MATERIAL (Genre, Language, Pub_Year);
 
 CREATE INDEX idx_loan_catalog_card
 ON LOAN (Catalog_ID, Card_Number);
+
+CREATE FULLTEXT INDEX idx_material_title_fulltext
+ON MATERIAL (Title);

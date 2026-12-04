@@ -168,6 +168,12 @@
     "Loan_ID"
   ],
   [
+    "loan",
+    "uq_one_open_loan",
+    1,
+    "open_copy"
+  ],
+  [
     "material",
     "fk_material_publisher",
     1,
@@ -190,6 +196,12 @@
     "idx_material_genre_lang_year",
     3,
     "Pub_Year"
+  ],
+  [
+    "material",
+    "idx_material_title_fulltext",
+    1,
+    "Title"
   ],
   [
     "material",

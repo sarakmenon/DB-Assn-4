@@ -1,0 +1,10 @@
+{
+  "server_version": "8.0.36",
+  "version_comment": "MySQL Community Server - GPL",
+  "port": 3306,
+  "database": "pinecrest_library",
+  "benchmark_date": "2026-12-04",
+  "isolation_level": "REPEATABLE READ",
+  "timing_method": "EXPLAIN ANALYZE root iterator",
+  "repetitions": 5
+}

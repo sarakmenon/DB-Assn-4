@@ -5,17 +5,84 @@
     "run": 1,
     "sql": "\nSELECT l.Loan_ID, l.Catalog_ID, l.Copy_Number, l.Checkout_Date, l.Due_Date,\n       m.Title, p.Card_Number, p.F_Name, p.L_Name, p.Email, p.Street, p.Zip,\n       z.City, z.State, p.Membership_Type,\n       DATEDIFF(%(today)s, l.Due_Date) AS overdue_days,\n       DATEDIFF(%(today)s, l.Due_Date) * r.Daily_Fine_Rate AS accrued_fine\nFROM LOAN l\nJOIN MATERIAL m ON m.Catalog_ID = l.Catalog_ID\nJOIN PATRON p ON p.Card_Number = l.Card_Number\nJOIN ZIP_INFO z ON z.Zip = p.Zip\nJOIN MEMBERSHIP_RULES r ON r.Membership_Type = p.Membership_Type\nWHERE l.Return_Date IS NULL AND l.Due_Date < %(today)s\nORDER BY l.Due_Date ASC, l.Loan_ID ASC\nLIMIT %(limit)s OFFSET %(offset)s\n",
     "parameters": {
-      "today": "2026-12-01",
+      "today": "2026-12-04",
       "limit": 20,
       "offset": 0
     },
     "explain": [
       [
-        "-> Limit: 20 row(s)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk\n        -> Stream results  (cost=19707 rows=7178)\n            -> Nested loop inner join  (cost=19707 rows=7178)\n                -> Nested loop inner join  (cost=17195 rows=7178)\n                    -> Nested loop inner join  (cost=9631 rows=20059)\n                        -> Nested loop inner join  (cost=2610 rows=20059)\n                            -> Table scan on r  (cost=0.75 rows=5)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type = r.Membership_Type)  (cost=201 rows=4012)\n                        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.25 rows=1)\n                    -> Filter: (l.Due_Date < DATE'2026-12-01')  (cost=0.27 rows=0.358)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number = p.Card_Number, Return_Date = NULL), with index condition: (l.Return_Date is null)  (cost=0.27 rows=1.07)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.25 rows=1)\n"
+        1,
+        "SIMPLE",
+        "r",
+        null,
+        "ALL",
+        "PRIMARY",
+        null,
+        null,
+        null,
+        5,
+        100.0,
+        "Using temporary; Using filesort"
+      ],
+      [
+        1,
+        "SIMPLE",
+        "p",
+        null,
+        "ref",
+        "PRIMARY,fk_patron_zip,fk_patron_membership",
+        "fk_patron_membership",
+        "82",
+        "pinecrest_library.r.Membership_Type",
+        4013,
+        100.0,
+        null
+      ],
+      [
+        1,
+        "SIMPLE",
+        "z",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "42",
+        "pinecrest_library.p.Zip",
+        1,
+        100.0,
+        null
+      ],
+      [
+        1,
+        "SIMPLE",
+        "l",
+        null,
+        "ref",
+        "fk_loan_copy,idx_loan_return_due,idx_loan_card_return,idx_loan_catalog_card",
+        "idx_loan_card_return",
+        "8",
+        "pinecrest_library.p.Card_Number,const",
+        1,
+        33.33,
+        "Using index condition; Using where"
+      ],
+      [
+        1,
+        "SIMPLE",
+        "m",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "4",
+        "pinecrest_library.l.Catalog_ID",
+        1,
+        100.0,
+        null
       ]
     ],
-    "explain_analyze": "-> Limit: 20 row(s)  (actual time=637..637 rows=20 loops=1)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk  (actual time=637..637 rows=20 loops=1)\n        -> Stream results  (cost=19707 rows=7178) (actual time=0.113..613 rows=28592 loops=1)\n            -> Nested loop inner join  (cost=19707 rows=7178) (actual time=0.107..524 rows=28592 loops=1)\n                -> Nested loop inner join  (cost=17195 rows=7178) (actual time=0.102..399 rows=28592 loops=1)\n                    -> Nested loop inner join  (cost=9631 rows=20059) (actual time=0.0883..134 rows=20000 loops=1)\n                        -> Nested loop inner join  (cost=2610 rows=20059) (actual time=0.084..69.1 rows=20000 loops=1)\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.0091..0.0195 rows=5 loops=1)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type = r.Membership_Type)  (cost=201 rows=4012) (actual time=0.116..13.3 rows=4000 loops=5)\n                        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.25 rows=1) (actual time=0.00284..0.0029 rows=1 loops=20000)\n                    -> Filter: (l.Due_Date < DATE'2026-12-01')  (cost=0.27 rows=0.358) (actual time=0.0099..0.0128 rows=1.43 loops=20000)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number = p.Card_Number, Return_Date = NULL), with index condition: (l.Return_Date is null)  (cost=0.27 rows=1.07) (actual time=0.00951..0.0122 rows=1.5 loops=20000)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.25 rows=1) (actual time=0.00393..0.00398 rows=1 loops=28592)\n",
-    "root_ms": 637.0
+    "explain_analyze": "-> Limit: 20 row(s)  (actual time=1072..1072 rows=20 loops=1)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk  (actual time=1072..1072 rows=20 loops=1)\n        -> Stream results  (cost=25098 rows=7197) (actual time=0.279..1031 rows=29273 loops=1)\n            -> Nested loop inner join  (cost=25098 rows=7197) (actual time=0.262..823 rows=29273 loops=1)\n                -> Nested loop inner join  (cost=17200 rows=7197) (actual time=0.252..684 rows=29273 loops=1)\n                    -> Nested loop inner join  (cost=9634 rows=20066) (actual time=0.219..173 rows=20000 loops=1)\n                        -> Nested loop inner join  (cost=2611 rows=20066) (actual time=0.208..78.2 rows=20000 loops=1)\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.0235..0.0405 rows=5 loops=1)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type=r.Membership_Type)  (cost=201 rows=4013) (actual time=0.153..15.1 rows=4000 loops=5)\n                        -> Single-row index lookup on z using PRIMARY (Zip=p.Zip)  (cost=0.25 rows=1) (actual time=0.00424..0.00431 rows=1 loops=20000)\n                    -> Filter: (l.Due_Date < DATE'2026-12-04')  (cost=0.269 rows=0.359) (actual time=0.0187..0.0249 rows=1.46 loops=20000)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number=p.Card_Number, Return_Date=NULL), with index condition: (l.Return_Date is null)  (cost=0.269 rows=1.08) (actual time=0.0179..0.0237 rows=1.5 loops=20000)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.997 rows=1) (actual time=0.00424..0.00431 rows=1 loops=29273)\n",
+    "root_ms": 1072.0
   },
   {
     "query": "Overdue page",
@@ -23,17 +90,98 @@
     "run": 1,
     "sql": "\nSELECT l.Loan_ID, l.Catalog_ID, l.Copy_Number, l.Checkout_Date, l.Due_Date,\n       m.Title, p.Card_Number, p.F_Name, p.L_Name, p.Email, p.Street, p.Zip,\n       z.City, z.State, p.Membership_Type,\n       DATEDIFF(%(today)s, l.Due_Date) AS overdue_days,\n       DATEDIFF(%(today)s, l.Due_Date) * r.Daily_Fine_Rate AS accrued_fine\nFROM (\n    SELECT Loan_ID, Catalog_ID, Copy_Number, Checkout_Date, Due_Date, Card_Number\n    FROM LOAN\n    WHERE Return_Date IS NULL AND Due_Date < %(today)s\n    ORDER BY Due_Date ASC, Loan_ID ASC\n    LIMIT %(limit)s OFFSET %(offset)s\n) AS l\nJOIN MATERIAL m ON m.Catalog_ID = l.Catalog_ID\nJOIN PATRON p ON p.Card_Number = l.Card_Number\nJOIN ZIP_INFO z ON z.Zip = p.Zip\nJOIN MEMBERSHIP_RULES r ON r.Membership_Type = p.Membership_Type\nORDER BY l.Due_Date ASC, l.Loan_ID ASC\n",
     "parameters": {
-      "today": "2026-12-01",
+      "today": "2026-12-04",
       "limit": 20,
       "offset": 0
     },
     "explain": [
       [
-        "-> Nested loop inner join  (cost=26293 rows=20)\n    -> Nested loop inner join  (cost=26286 rows=20)\n        -> Nested loop inner join  (cost=26279 rows=20)\n            -> Nested loop inner join  (cost=26272 rows=20)\n                -> Sort: l.Due_Date, l.Loan_ID  (cost=26265..26265 rows=20)\n                    -> Table scan on l  (cost=26253..26255 rows=20)\n                        -> Materialize  (cost=26253..26253 rows=20)\n                            -> Limit: 20 row(s)  (cost=26248 rows=20)\n                                -> Index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-01'), with index condition: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-01'))  (cost=26248 rows=58174)\n                -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.255 rows=1)\n            -> Single-row index lookup on r using PRIMARY (Membership_Type = p.Membership_Type)  (cost=0.255 rows=1)\n        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.255 rows=1)\n    -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.255 rows=1)\n"
+        1,
+        "PRIMARY",
+        "r",
+        null,
+        "ALL",
+        "PRIMARY",
+        null,
+        null,
+        null,
+        5,
+        100.0,
+        "Using temporary; Using filesort"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "<derived2>",
+        null,
+        "ALL",
+        null,
+        null,
+        null,
+        null,
+        20,
+        100.0,
+        "Using join buffer (hash join)"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "p",
+        null,
+        "eq_ref",
+        "PRIMARY,fk_patron_zip,fk_patron_membership",
+        "PRIMARY",
+        "4",
+        "l.Card_Number",
+        1,
+        20.0,
+        "Using where"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "z",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "42",
+        "pinecrest_library.p.Zip",
+        1,
+        100.0,
+        null
+      ],
+      [
+        1,
+        "PRIMARY",
+        "m",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "4",
+        "l.Catalog_ID",
+        1,
+        100.0,
+        null
+      ],
+      [
+        2,
+        "DERIVED",
+        "LOAN",
+        null,
+        "range",
+        "idx_loan_return_due",
+        "idx_loan_return_due",
+        "7",
+        null,
+        58698,
+        100.0,
+        "Using index condition"
       ]
     ],
-    "explain_analyze": "-> Nested loop inner join  (cost=26293 rows=20) (actual time=14.4..14.7 rows=20 loops=1)\n    -> Nested loop inner join  (cost=26286 rows=20) (actual time=14.4..14.6 rows=20 loops=1)\n        -> Nested loop inner join  (cost=26279 rows=20) (actual time=14.4..14.5 rows=20 loops=1)\n            -> Nested loop inner join  (cost=26272 rows=20) (actual time=14.4..14.5 rows=20 loops=1)\n                -> Sort: l.Due_Date, l.Loan_ID  (cost=26265..26265 rows=20) (actual time=14.4..14.4 rows=20 loops=1)\n                    -> Table scan on l  (cost=26253..26255 rows=20) (actual time=14.3..14.3 rows=20 loops=1)\n                        -> Materialize  (cost=26253..26253 rows=20) (actual time=14.3..14.3 rows=20 loops=1)\n                            -> Limit: 20 row(s)  (cost=26248 rows=20) (actual time=14.2..14.3 rows=20 loops=1)\n                                -> Index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-01'), with index condition: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-01'))  (cost=26248 rows=58174) (actual time=14.2..14.3 rows=20 loops=1)\n                -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.255 rows=1) (actual time=0.00519..0.00526 rows=1 loops=20)\n            -> Single-row index lookup on r using PRIMARY (Membership_Type = p.Membership_Type)  (cost=0.255 rows=1) (actual time=0.00308..0.00313 rows=1 loops=20)\n        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.255 rows=1) (actual time=0.00296..0.00302 rows=1 loops=20)\n    -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00279..0.00287 rows=1 loops=20)\n",
-    "root_ms": 14.7
+    "explain_analyze": "-> Sort: l.Due_Date, l.Loan_ID  (actual time=0.924..0.935 rows=20 loops=1)\n    -> Stream results  (cost=37.5 rows=20) (actual time=0.295..0.857 rows=20 loops=1)\n        -> Nested loop inner join  (cost=37.5 rows=20) (actual time=0.278..0.72 rows=20 loops=1)\n            -> Nested loop inner join  (cost=31.5 rows=20) (actual time=0.271..0.572 rows=20 loops=1)\n                -> Nested loop inner join  (cost=28.5 rows=20) (actual time=0.261..0.477 rows=20 loops=1)\n                    -> Inner hash join (no condition)  (cost=13.5 rows=100) (actual time=0.241..0.273 rows=100 loops=1)\n                        -> Table scan on l  (cost=26440..26442 rows=20) (actual time=0.192..0.199 rows=20 loops=1)\n                            -> Materialize  (cost=26440..26440 rows=20) (actual time=0.191..0.191 rows=20 loops=1)\n                                -> Limit: 20 row(s)  (cost=26438 rows=20) (actual time=0.0343..0.155 rows=20 loops=1)\n                                    -> Index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-04'), with index condition: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-04'))  (cost=26438 rows=58698) (actual time=0.0334..0.152 rows=20 loops=1)\n                        -> Hash\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.0229..0.0294 rows=5 loops=1)\n                    -> Filter: (p.Membership_Type = r.Membership_Type)  (cost=0.0502 rows=0.2) (actual time=0.00181..0.00184 rows=0.2 loops=100)\n                        -> Single-row index lookup on p using PRIMARY (Card_Number=l.Card_Number)  (cost=0.0502 rows=1) (actual time=0.00123..0.00126 rows=1 loops=100)\n                -> Single-row index lookup on z using PRIMARY (Zip=p.Zip)  (cost=0.055 rows=1) (actual time=0.0044..0.00443 rows=1 loops=20)\n            -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.204 rows=1) (actual time=0.00341..0.00699 rows=1 loops=20)\n",
+    "root_ms": 0.935
   },
   {
     "query": "Overdue page",
@@ -41,17 +189,98 @@
     "run": 2,
     "sql": "\nSELECT l.Loan_ID, l.Catalog_ID, l.Copy_Number, l.Checkout_Date, l.Due_Date,\n       m.Title, p.Card_Number, p.F_Name, p.L_Name, p.Email, p.Street, p.Zip,\n       z.City, z.State, p.Membership_Type,\n       DATEDIFF(%(today)s, l.Due_Date) AS overdue_days,\n       DATEDIFF(%(today)s, l.Due_Date) * r.Daily_Fine_Rate AS accrued_fine\nFROM (\n    SELECT Loan_ID, Catalog_ID, Copy_Number, Checkout_Date, Due_Date, Card_Number\n    FROM LOAN\n    WHERE Return_Date IS NULL AND Due_Date < %(today)s\n    ORDER BY Due_Date ASC, Loan_ID ASC\n    LIMIT %(limit)s OFFSET %(offset)s\n) AS l\nJOIN MATERIAL m ON m.Catalog_ID = l.Catalog_ID\nJOIN PATRON p ON p.Card_Number = l.Card_Number\nJOIN ZIP_INFO z ON z.Zip = p.Zip\nJOIN MEMBERSHIP_RULES r ON r.Membership_Type = p.Membership_Type\nORDER BY l.Due_Date ASC, l.Loan_ID ASC\n",
     "parameters": {
-      "today": "2026-12-01",
+      "today": "2026-12-04",
       "limit": 20,
       "offset": 0
     },
     "explain": [
       [
-        "-> Nested loop inner join  (cost=26293 rows=20)\n    -> Nested loop inner join  (cost=26286 rows=20)\n        -> Nested loop inner join  (cost=26279 rows=20)\n            -> Nested loop inner join  (cost=26272 rows=20)\n                -> Sort: l.Due_Date, l.Loan_ID  (cost=26265..26265 rows=20)\n                    -> Table scan on l  (cost=26253..26255 rows=20)\n                        -> Materialize  (cost=26253..26253 rows=20)\n                            -> Limit: 20 row(s)  (cost=26248 rows=20)\n                                -> Index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-01'), with index condition: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-01'))  (cost=26248 rows=58174)\n                -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.255 rows=1)\n            -> Single-row index lookup on r using PRIMARY (Membership_Type = p.Membership_Type)  (cost=0.255 rows=1)\n        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.255 rows=1)\n    -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.255 rows=1)\n"
+        1,
+        "PRIMARY",
+        "r",
+        null,
+        "ALL",
+        "PRIMARY",
+        null,
+        null,
+        null,
+        5,
+        100.0,
+        "Using temporary; Using filesort"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "<derived2>",
+        null,
+        "ALL",
+        null,
+        null,
+        null,
+        null,
+        20,
+        100.0,
+        "Using join buffer (hash join)"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "p",
+        null,
+        "eq_ref",
+        "PRIMARY,fk_patron_zip,fk_patron_membership",
+        "PRIMARY",
+        "4",
+        "l.Card_Number",
+        1,
+        20.0,
+        "Using where"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "z",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "42",
+        "pinecrest_library.p.Zip",
+        1,
+        100.0,
+        null
+      ],
+      [
+        1,
+        "PRIMARY",
+        "m",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "4",
+        "l.Catalog_ID",
+        1,
+        100.0,
+        null
+      ],
+      [
+        2,
+        "DERIVED",
+        "LOAN",
+        null,
+        "range",
+        "idx_loan_return_due",
+        "idx_loan_return_due",
+        "7",
+        null,
+        58698,
+        100.0,
+        "Using index condition"
       ]
     ],
-    "explain_analyze": "-> Nested loop inner join  (cost=26293 rows=20) (actual time=13.1..13.5 rows=20 loops=1)\n    -> Nested loop inner join  (cost=26286 rows=20) (actual time=13.1..13.4 rows=20 loops=1)\n        -> Nested loop inner join  (cost=26279 rows=20) (actual time=13..13.3 rows=20 loops=1)\n            -> Nested loop inner join  (cost=26272 rows=20) (actual time=13..13.3 rows=20 loops=1)\n                -> Sort: l.Due_Date, l.Loan_ID  (cost=26265..26265 rows=20) (actual time=13..13 rows=20 loops=1)\n                    -> Table scan on l  (cost=26253..26255 rows=20) (actual time=13..13 rows=20 loops=1)\n                        -> Materialize  (cost=26253..26253 rows=20) (actual time=13..13 rows=20 loops=1)\n                            -> Limit: 20 row(s)  (cost=26248 rows=20) (actual time=12.9..12.9 rows=20 loops=1)\n                                -> Index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-01'), with index condition: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-01'))  (cost=26248 rows=58174) (actual time=12.9..12.9 rows=20 loops=1)\n                -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.255 rows=1) (actual time=0.0117..0.0117 rows=1 loops=20)\n            -> Single-row index lookup on r using PRIMARY (Membership_Type = p.Membership_Type)  (cost=0.255 rows=1) (actual time=0.00315..0.00321 rows=1 loops=20)\n        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.255 rows=1) (actual time=0.00301..0.00305 rows=1 loops=20)\n    -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00286..0.00295 rows=1 loops=20)\n",
-    "root_ms": 13.5
+    "explain_analyze": "-> Sort: l.Due_Date, l.Loan_ID  (actual time=0.616..0.622 rows=20 loops=1)\n    -> Stream results  (cost=37.5 rows=20) (actual time=0.255..0.574 rows=20 loops=1)\n        -> Nested loop inner join  (cost=37.5 rows=20) (actual time=0.241..0.484 rows=20 loops=1)\n            -> Nested loop inner join  (cost=31.5 rows=20) (actual time=0.235..0.435 rows=20 loops=1)\n                -> Nested loop inner join  (cost=28.5 rows=20) (actual time=0.227..0.376 rows=20 loops=1)\n                    -> Inner hash join (no condition)  (cost=13.5 rows=100) (actual time=0.21..0.231 rows=100 loops=1)\n                        -> Table scan on l  (cost=26440..26442 rows=20) (actual time=0.163..0.168 rows=20 loops=1)\n                            -> Materialize  (cost=26440..26440 rows=20) (actual time=0.162..0.162 rows=20 loops=1)\n                                -> Limit: 20 row(s)  (cost=26438 rows=20) (actual time=0.0345..0.13 rows=20 loops=1)\n                                    -> Index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-04'), with index condition: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-04'))  (cost=26438 rows=58698) (actual time=0.0338..0.127 rows=20 loops=1)\n                        -> Hash\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.0237..0.0302 rows=5 loops=1)\n                    -> Filter: (p.Membership_Type = r.Membership_Type)  (cost=0.0502 rows=0.2) (actual time=0.00129..0.00131 rows=0.2 loops=100)\n                        -> Single-row index lookup on p using PRIMARY (Card_Number=l.Card_Number)  (cost=0.0502 rows=1) (actual time=890e-6..921e-6 rows=1 loops=100)\n                -> Single-row index lookup on z using PRIMARY (Zip=p.Zip)  (cost=0.055 rows=1) (actual time=0.00268..0.00271 rows=1 loops=20)\n            -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.204 rows=1) (actual time=0.0021..0.00213 rows=1 loops=20)\n",
+    "root_ms": 0.622
   },
   {
     "query": "Overdue page",
@@ -59,17 +288,84 @@
     "run": 2,
     "sql": "\nSELECT l.Loan_ID, l.Catalog_ID, l.Copy_Number, l.Checkout_Date, l.Due_Date,\n       m.Title, p.Card_Number, p.F_Name, p.L_Name, p.Email, p.Street, p.Zip,\n       z.City, z.State, p.Membership_Type,\n       DATEDIFF(%(today)s, l.Due_Date) AS overdue_days,\n       DATEDIFF(%(today)s, l.Due_Date) * r.Daily_Fine_Rate AS accrued_fine\nFROM LOAN l\nJOIN MATERIAL m ON m.Catalog_ID = l.Catalog_ID\nJOIN PATRON p ON p.Card_Number = l.Card_Number\nJOIN ZIP_INFO z ON z.Zip = p.Zip\nJOIN MEMBERSHIP_RULES r ON r.Membership_Type = p.Membership_Type\nWHERE l.Return_Date IS NULL AND l.Due_Date < %(today)s\nORDER BY l.Due_Date ASC, l.Loan_ID ASC\nLIMIT %(limit)s OFFSET %(offset)s\n",
     "parameters": {
-      "today": "2026-12-01",
+      "today": "2026-12-04",
       "limit": 20,
       "offset": 0
     },
     "explain": [
       [
-        "-> Limit: 20 row(s)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk\n        -> Stream results  (cost=19707 rows=7178)\n            -> Nested loop inner join  (cost=19707 rows=7178)\n                -> Nested loop inner join  (cost=17195 rows=7178)\n                    -> Nested loop inner join  (cost=9631 rows=20059)\n                        -> Nested loop inner join  (cost=2610 rows=20059)\n                            -> Table scan on r  (cost=0.75 rows=5)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type = r.Membership_Type)  (cost=201 rows=4012)\n                        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.25 rows=1)\n                    -> Filter: (l.Due_Date < DATE'2026-12-01')  (cost=0.27 rows=0.358)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number = p.Card_Number, Return_Date = NULL), with index condition: (l.Return_Date is null)  (cost=0.27 rows=1.07)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.25 rows=1)\n"
+        1,
+        "SIMPLE",
+        "r",
+        null,
+        "ALL",
+        "PRIMARY",
+        null,
+        null,
+        null,
+        5,
+        100.0,
+        "Using temporary; Using filesort"
+      ],
+      [
+        1,
+        "SIMPLE",
+        "p",
+        null,
+        "ref",
+        "PRIMARY,fk_patron_zip,fk_patron_membership",
+        "fk_patron_membership",
+        "82",
+        "pinecrest_library.r.Membership_Type",
+        4013,
+        100.0,
+        null
+      ],
+      [
+        1,
+        "SIMPLE",
+        "z",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "42",
+        "pinecrest_library.p.Zip",
+        1,
+        100.0,
+        null
+      ],
+      [
+        1,
+        "SIMPLE",
+        "l",
+        null,
+        "ref",
+        "fk_loan_copy,idx_loan_return_due,idx_loan_card_return,idx_loan_catalog_card",
+        "idx_loan_card_return",
+        "8",
+        "pinecrest_library.p.Card_Number,const",
+        1,
+        33.33,
+        "Using index condition; Using where"
+      ],
+      [
+        1,
+        "SIMPLE",
+        "m",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "4",
+        "pinecrest_library.l.Catalog_ID",
+        1,
+        100.0,
+        null
       ]
     ],
-    "explain_analyze": "-> Limit: 20 row(s)  (actual time=608..608 rows=20 loops=1)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk  (actual time=608..608 rows=20 loops=1)\n        -> Stream results  (cost=19707 rows=7178) (actual time=0.119..587 rows=28592 loops=1)\n            -> Nested loop inner join  (cost=19707 rows=7178) (actual time=0.113..502 rows=28592 loops=1)\n                -> Nested loop inner join  (cost=17195 rows=7178) (actual time=0.107..386 rows=28592 loops=1)\n                    -> Nested loop inner join  (cost=9631 rows=20059) (actual time=0.0913..128 rows=20000 loops=1)\n                        -> Nested loop inner join  (cost=2610 rows=20059) (actual time=0.0861..68.5 rows=20000 loops=1)\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.009..0.0192 rows=5 loops=1)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type = r.Membership_Type)  (cost=201 rows=4012) (actual time=0.113..13.3 rows=4000 loops=5)\n                        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.25 rows=1) (actual time=0.00259..0.00265 rows=1 loops=20000)\n                    -> Filter: (l.Due_Date < DATE'2026-12-01')  (cost=0.27 rows=0.358) (actual time=0.00976..0.0125 rows=1.43 loops=20000)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number = p.Card_Number, Return_Date = NULL), with index condition: (l.Return_Date is null)  (cost=0.27 rows=1.07) (actual time=0.00942..0.0119 rows=1.5 loops=20000)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.25 rows=1) (actual time=0.00366..0.00372 rows=1 loops=28592)\n",
-    "root_ms": 608.0
+    "explain_analyze": "-> Limit: 20 row(s)  (actual time=930..930 rows=20 loops=1)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk  (actual time=930..930 rows=20 loops=1)\n        -> Stream results  (cost=25098 rows=7197) (actual time=0.152..892 rows=29273 loops=1)\n            -> Nested loop inner join  (cost=25098 rows=7197) (actual time=0.143..700 rows=29273 loops=1)\n                -> Nested loop inner join  (cost=17200 rows=7197) (actual time=0.139..569 rows=29273 loops=1)\n                    -> Nested loop inner join  (cost=9634 rows=20066) (actual time=0.109..167 rows=20000 loops=1)\n                        -> Nested loop inner join  (cost=2611 rows=20066) (actual time=0.105..76.9 rows=20000 loops=1)\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.0139..0.0324 rows=5 loops=1)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type=r.Membership_Type)  (cost=201 rows=4013) (actual time=0.133..14.9 rows=4000 loops=5)\n                        -> Single-row index lookup on z using PRIMARY (Zip=p.Zip)  (cost=0.25 rows=1) (actual time=0.00403..0.00408 rows=1 loops=20000)\n                    -> Filter: (l.Due_Date < DATE'2026-12-04')  (cost=0.269 rows=0.359) (actual time=0.0146..0.0195 rows=1.46 loops=20000)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number=p.Card_Number, Return_Date=NULL), with index condition: (l.Return_Date is null)  (cost=0.269 rows=1.08) (actual time=0.0139..0.0183 rows=1.5 loops=20000)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.997 rows=1) (actual time=0.004..0.00406 rows=1 loops=29273)\n",
+    "root_ms": 930.0
   },
   {
     "query": "Overdue page",
@@ -77,17 +373,84 @@
     "run": 3,
     "sql": "\nSELECT l.Loan_ID, l.Catalog_ID, l.Copy_Number, l.Checkout_Date, l.Due_Date,\n       m.Title, p.Card_Number, p.F_Name, p.L_Name, p.Email, p.Street, p.Zip,\n       z.City, z.State, p.Membership_Type,\n       DATEDIFF(%(today)s, l.Due_Date) AS overdue_days,\n       DATEDIFF(%(today)s, l.Due_Date) * r.Daily_Fine_Rate AS accrued_fine\nFROM LOAN l\nJOIN MATERIAL m ON m.Catalog_ID = l.Catalog_ID\nJOIN PATRON p ON p.Card_Number = l.Card_Number\nJOIN ZIP_INFO z ON z.Zip = p.Zip\nJOIN MEMBERSHIP_RULES r ON r.Membership_Type = p.Membership_Type\nWHERE l.Return_Date IS NULL AND l.Due_Date < %(today)s\nORDER BY l.Due_Date ASC, l.Loan_ID ASC\nLIMIT %(limit)s OFFSET %(offset)s\n",
     "parameters": {
-      "today": "2026-12-01",
+      "today": "2026-12-04",
       "limit": 20,
       "offset": 0
     },
     "explain": [
       [
-        "-> Limit: 20 row(s)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk\n        -> Stream results  (cost=19707 rows=7178)\n            -> Nested loop inner join  (cost=19707 rows=7178)\n                -> Nested loop inner join  (cost=17195 rows=7178)\n                    -> Nested loop inner join  (cost=9631 rows=20059)\n                        -> Nested loop inner join  (cost=2610 rows=20059)\n                            -> Table scan on r  (cost=0.75 rows=5)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type = r.Membership_Type)  (cost=201 rows=4012)\n                        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.25 rows=1)\n                    -> Filter: (l.Due_Date < DATE'2026-12-01')  (cost=0.27 rows=0.358)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number = p.Card_Number, Return_Date = NULL), with index condition: (l.Return_Date is null)  (cost=0.27 rows=1.07)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.25 rows=1)\n"
+        1,
+        "SIMPLE",
+        "r",
+        null,
+        "ALL",
+        "PRIMARY",
+        null,
+        null,
+        null,
+        5,
+        100.0,
+        "Using temporary; Using filesort"
+      ],
+      [
+        1,
+        "SIMPLE",
+        "p",
+        null,
+        "ref",
+        "PRIMARY,fk_patron_zip,fk_patron_membership",
+        "fk_patron_membership",
+        "82",
+        "pinecrest_library.r.Membership_Type",
+        4013,
+        100.0,
+        null
+      ],
+      [
+        1,
+        "SIMPLE",
+        "z",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "42",
+        "pinecrest_library.p.Zip",
+        1,
+        100.0,
+        null
+      ],
+      [
+        1,
+        "SIMPLE",
+        "l",
+        null,
+        "ref",
+        "fk_loan_copy,idx_loan_return_due,idx_loan_card_return,idx_loan_catalog_card",
+        "idx_loan_card_return",
+        "8",
+        "pinecrest_library.p.Card_Number,const",
+        1,
+        33.33,
+        "Using index condition; Using where"
+      ],
+      [
+        1,
+        "SIMPLE",
+        "m",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "4",
+        "pinecrest_library.l.Catalog_ID",
+        1,
+        100.0,
+        null
       ]
     ],
-    "explain_analyze": "-> Limit: 20 row(s)  (actual time=716..716 rows=20 loops=1)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk  (actual time=716..716 rows=20 loops=1)\n        -> Stream results  (cost=19707 rows=7178) (actual time=0.122..693 rows=28592 loops=1)\n            -> Nested loop inner join  (cost=19707 rows=7178) (actual time=0.115..584 rows=28592 loops=1)\n                -> Nested loop inner join  (cost=17195 rows=7178) (actual time=0.111..432 rows=28592 loops=1)\n                    -> Nested loop inner join  (cost=9631 rows=20059) (actual time=0.0966..147 rows=20000 loops=1)\n                        -> Nested loop inner join  (cost=2610 rows=20059) (actual time=0.0917..79.7 rows=20000 loops=1)\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.0092..0.0175 rows=5 loops=1)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type = r.Membership_Type)  (cost=201 rows=4012) (actual time=0.0956..15.4 rows=4000 loops=5)\n                        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.25 rows=1) (actual time=0.00301..0.00306 rows=1 loops=20000)\n                    -> Filter: (l.Due_Date < DATE'2026-12-01')  (cost=0.27 rows=0.358) (actual time=0.0105..0.0136 rows=1.43 loops=20000)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number = p.Card_Number, Return_Date = NULL), with index condition: (l.Return_Date is null)  (cost=0.27 rows=1.07) (actual time=0.00991..0.0128 rows=1.5 loops=20000)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.25 rows=1) (actual time=0.00489..0.00496 rows=1 loops=28592)\n",
-    "root_ms": 716.0
+    "explain_analyze": "-> Limit: 20 row(s)  (actual time=958..958 rows=20 loops=1)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk  (actual time=958..958 rows=20 loops=1)\n        -> Stream results  (cost=25098 rows=7197) (actual time=0.171..917 rows=29273 loops=1)\n            -> Nested loop inner join  (cost=25098 rows=7197) (actual time=0.158..709 rows=29273 loops=1)\n                -> Nested loop inner join  (cost=17200 rows=7197) (actual time=0.153..575 rows=29273 loops=1)\n                    -> Nested loop inner join  (cost=9634 rows=20066) (actual time=0.131..175 rows=20000 loops=1)\n                        -> Nested loop inner join  (cost=2611 rows=20066) (actual time=0.125..80.6 rows=20000 loops=1)\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.0176..0.0326 rows=5 loops=1)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type=r.Membership_Type)  (cost=201 rows=4013) (actual time=0.136..15.6 rows=4000 loops=5)\n                        -> Single-row index lookup on z using PRIMARY (Zip=p.Zip)  (cost=0.25 rows=1) (actual time=0.00422..0.00428 rows=1 loops=20000)\n                    -> Filter: (l.Due_Date < DATE'2026-12-04')  (cost=0.269 rows=0.359) (actual time=0.0145..0.0194 rows=1.46 loops=20000)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number=p.Card_Number, Return_Date=NULL), with index condition: (l.Return_Date is null)  (cost=0.269 rows=1.08) (actual time=0.0137..0.0181 rows=1.5 loops=20000)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.997 rows=1) (actual time=0.00405..0.00412 rows=1 loops=29273)\n",
+    "root_ms": 958.0
   },
   {
     "query": "Overdue page",
@@ -95,17 +458,98 @@
     "run": 3,
     "sql": "\nSELECT l.Loan_ID, l.Catalog_ID, l.Copy_Number, l.Checkout_Date, l.Due_Date,\n       m.Title, p.Card_Number, p.F_Name, p.L_Name, p.Email, p.Street, p.Zip,\n       z.City, z.State, p.Membership_Type,\n       DATEDIFF(%(today)s, l.Due_Date) AS overdue_days,\n       DATEDIFF(%(today)s, l.Due_Date) * r.Daily_Fine_Rate AS accrued_fine\nFROM (\n    SELECT Loan_ID, Catalog_ID, Copy_Number, Checkout_Date, Due_Date, Card_Number\n    FROM LOAN\n    WHERE Return_Date IS NULL AND Due_Date < %(today)s\n    ORDER BY Due_Date ASC, Loan_ID ASC\n    LIMIT %(limit)s OFFSET %(offset)s\n) AS l\nJOIN MATERIAL m ON m.Catalog_ID = l.Catalog_ID\nJOIN PATRON p ON p.Card_Number = l.Card_Number\nJOIN ZIP_INFO z ON z.Zip = p.Zip\nJOIN MEMBERSHIP_RULES r ON r.Membership_Type = p.Membership_Type\nORDER BY l.Due_Date ASC, l.Loan_ID ASC\n",
     "parameters": {
-      "today": "2026-12-01",
+      "today": "2026-12-04",
       "limit": 20,
       "offset": 0
     },
     "explain": [
       [
-        "-> Nested loop inner join  (cost=26293 rows=20)\n    -> Nested loop inner join  (cost=26286 rows=20)\n        -> Nested loop inner join  (cost=26279 rows=20)\n            -> Nested loop inner join  (cost=26272 rows=20)\n                -> Sort: l.Due_Date, l.Loan_ID  (cost=26265..26265 rows=20)\n                    -> Table scan on l  (cost=26253..26255 rows=20)\n                        -> Materialize  (cost=26253..26253 rows=20)\n                            -> Limit: 20 row(s)  (cost=26248 rows=20)\n                                -> Index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-01'), with index condition: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-01'))  (cost=26248 rows=58174)\n                -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.255 rows=1)\n            -> Single-row index lookup on r using PRIMARY (Membership_Type = p.Membership_Type)  (cost=0.255 rows=1)\n        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.255 rows=1)\n    -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.255 rows=1)\n"
+        1,
+        "PRIMARY",
+        "r",
+        null,
+        "ALL",
+        "PRIMARY",
+        null,
+        null,
+        null,
+        5,
+        100.0,
+        "Using temporary; Using filesort"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "<derived2>",
+        null,
+        "ALL",
+        null,
+        null,
+        null,
+        null,
+        20,
+        100.0,
+        "Using join buffer (hash join)"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "p",
+        null,
+        "eq_ref",
+        "PRIMARY,fk_patron_zip,fk_patron_membership",
+        "PRIMARY",
+        "4",
+        "l.Card_Number",
+        1,
+        20.0,
+        "Using where"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "z",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "42",
+        "pinecrest_library.p.Zip",
+        1,
+        100.0,
+        null
+      ],
+      [
+        1,
+        "PRIMARY",
+        "m",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "4",
+        "l.Catalog_ID",
+        1,
+        100.0,
+        null
+      ],
+      [
+        2,
+        "DERIVED",
+        "LOAN",
+        null,
+        "range",
+        "idx_loan_return_due",
+        "idx_loan_return_due",
+        "7",
+        null,
+        58698,
+        100.0,
+        "Using index condition"
       ]
     ],
-    "explain_analyze": "-> Nested loop inner join  (cost=26293 rows=20) (actual time=14.1..14.6 rows=20 loops=1)\n    -> Nested loop inner join  (cost=26286 rows=20) (actual time=14.1..14.4 rows=20 loops=1)\n        -> Nested loop inner join  (cost=26279 rows=20) (actual time=14.1..14.4 rows=20 loops=1)\n            -> Nested loop inner join  (cost=26272 rows=20) (actual time=14.1..14.2 rows=20 loops=1)\n                -> Sort: l.Due_Date, l.Loan_ID  (cost=26265..26265 rows=20) (actual time=14..14 rows=20 loops=1)\n                    -> Table scan on l  (cost=26253..26255 rows=20) (actual time=14..14 rows=20 loops=1)\n                        -> Materialize  (cost=26253..26253 rows=20) (actual time=14..14 rows=20 loops=1)\n                            -> Limit: 20 row(s)  (cost=26248 rows=20) (actual time=13.9..13.9 rows=20 loops=1)\n                                -> Index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-01'), with index condition: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-01'))  (cost=26248 rows=58174) (actual time=13.9..13.9 rows=20 loops=1)\n                -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.255 rows=1) (actual time=0.00924..0.00932 rows=1 loops=20)\n            -> Single-row index lookup on r using PRIMARY (Membership_Type = p.Membership_Type)  (cost=0.255 rows=1) (actual time=0.00473..0.00477 rows=1 loops=20)\n        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.255 rows=1) (actual time=0.00416..0.00423 rows=1 loops=20)\n    -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00576..0.00584 rows=1 loops=20)\n",
-    "root_ms": 14.6
+    "explain_analyze": "-> Sort: l.Due_Date, l.Loan_ID  (actual time=0.301..0.304 rows=20 loops=1)\n    -> Stream results  (cost=37.5 rows=20) (actual time=0.155..0.281 rows=20 loops=1)\n        -> Nested loop inner join  (cost=37.5 rows=20) (actual time=0.146..0.248 rows=20 loops=1)\n            -> Nested loop inner join  (cost=31.5 rows=20) (actual time=0.143..0.226 rows=20 loops=1)\n                -> Nested loop inner join  (cost=28.5 rows=20) (actual time=0.138..0.204 rows=20 loops=1)\n                    -> Inner hash join (no condition)  (cost=13.5 rows=100) (actual time=0.129..0.137 rows=100 loops=1)\n                        -> Table scan on l  (cost=26440..26442 rows=20) (actual time=0.0992..0.101 rows=20 loops=1)\n                            -> Materialize  (cost=26440..26440 rows=20) (actual time=0.0986..0.0986 rows=20 loops=1)\n                                -> Limit: 20 row(s)  (cost=26438 rows=20) (actual time=0.0204..0.0826 rows=20 loops=1)\n                                    -> Index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-04'), with index condition: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-04'))  (cost=26438 rows=58698) (actual time=0.0192..0.0801 rows=20 loops=1)\n                        -> Hash\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.0159..0.02 rows=5 loops=1)\n                    -> Filter: (p.Membership_Type = r.Membership_Type)  (cost=0.0502 rows=0.2) (actual time=571e-6..582e-6 rows=0.2 loops=100)\n                        -> Single-row index lookup on p using PRIMARY (Card_Number=l.Card_Number)  (cost=0.0502 rows=1) (actual time=395e-6..412e-6 rows=1 loops=100)\n                -> Single-row index lookup on z using PRIMARY (Zip=p.Zip)  (cost=0.055 rows=1) (actual time=940e-6..945e-6 rows=1 loops=20)\n            -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.204 rows=1) (actual time=940e-6..970e-6 rows=1 loops=20)\n",
+    "root_ms": 0.304
   },
   {
     "query": "Overdue page",
@@ -113,17 +557,98 @@
     "run": 4,
     "sql": "\nSELECT l.Loan_ID, l.Catalog_ID, l.Copy_Number, l.Checkout_Date, l.Due_Date,\n       m.Title, p.Card_Number, p.F_Name, p.L_Name, p.Email, p.Street, p.Zip,\n       z.City, z.State, p.Membership_Type,\n       DATEDIFF(%(today)s, l.Due_Date) AS overdue_days,\n       DATEDIFF(%(today)s, l.Due_Date) * r.Daily_Fine_Rate AS accrued_fine\nFROM (\n    SELECT Loan_ID, Catalog_ID, Copy_Number, Checkout_Date, Due_Date, Card_Number\n    FROM LOAN\n    WHERE Return_Date IS NULL AND Due_Date < %(today)s\n    ORDER BY Due_Date ASC, Loan_ID ASC\n    LIMIT %(limit)s OFFSET %(offset)s\n) AS l\nJOIN MATERIAL m ON m.Catalog_ID = l.Catalog_ID\nJOIN PATRON p ON p.Card_Number = l.Card_Number\nJOIN ZIP_INFO z ON z.Zip = p.Zip\nJOIN MEMBERSHIP_RULES r ON r.Membership_Type = p.Membership_Type\nORDER BY l.Due_Date ASC, l.Loan_ID ASC\n",
     "parameters": {
-      "today": "2026-12-01",
+      "today": "2026-12-04",
       "limit": 20,
       "offset": 0
     },
     "explain": [
       [
-        "-> Nested loop inner join  (cost=26293 rows=20)\n    -> Nested loop inner join  (cost=26286 rows=20)\n        -> Nested loop inner join  (cost=26279 rows=20)\n            -> Nested loop inner join  (cost=26272 rows=20)\n                -> Sort: l.Due_Date, l.Loan_ID  (cost=26265..26265 rows=20)\n                    -> Table scan on l  (cost=26253..26255 rows=20)\n                        -> Materialize  (cost=26253..26253 rows=20)\n                            -> Limit: 20 row(s)  (cost=26248 rows=20)\n                                -> Index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-01'), with index condition: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-01'))  (cost=26248 rows=58174)\n                -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.255 rows=1)\n            -> Single-row index lookup on r using PRIMARY (Membership_Type = p.Membership_Type)  (cost=0.255 rows=1)\n        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.255 rows=1)\n    -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.255 rows=1)\n"
+        1,
+        "PRIMARY",
+        "r",
+        null,
+        "ALL",
+        "PRIMARY",
+        null,
+        null,
+        null,
+        5,
+        100.0,
+        "Using temporary; Using filesort"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "<derived2>",
+        null,
+        "ALL",
+        null,
+        null,
+        null,
+        null,
+        20,
+        100.0,
+        "Using join buffer (hash join)"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "p",
+        null,
+        "eq_ref",
+        "PRIMARY,fk_patron_zip,fk_patron_membership",
+        "PRIMARY",
+        "4",
+        "l.Card_Number",
+        1,
+        20.0,
+        "Using where"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "z",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "42",
+        "pinecrest_library.p.Zip",
+        1,
+        100.0,
+        null
+      ],
+      [
+        1,
+        "PRIMARY",
+        "m",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "4",
+        "l.Catalog_ID",
+        1,
+        100.0,
+        null
+      ],
+      [
+        2,
+        "DERIVED",
+        "LOAN",
+        null,
+        "range",
+        "idx_loan_return_due",
+        "idx_loan_return_due",
+        "7",
+        null,
+        58698,
+        100.0,
+        "Using index condition"
       ]
     ],
-    "explain_analyze": "-> Nested loop inner join  (cost=26293 rows=20) (actual time=14.3..14.5 rows=20 loops=1)\n    -> Nested loop inner join  (cost=26286 rows=20) (actual time=14.3..14.5 rows=20 loops=1)\n        -> Nested loop inner join  (cost=26279 rows=20) (actual time=14.3..14.4 rows=20 loops=1)\n            -> Nested loop inner join  (cost=26272 rows=20) (actual time=14.3..14.4 rows=20 loops=1)\n                -> Sort: l.Due_Date, l.Loan_ID  (cost=26265..26265 rows=20) (actual time=14.3..14.3 rows=20 loops=1)\n                    -> Table scan on l  (cost=26253..26255 rows=20) (actual time=14.3..14.3 rows=20 loops=1)\n                        -> Materialize  (cost=26253..26253 rows=20) (actual time=14.3..14.3 rows=20 loops=1)\n                            -> Limit: 20 row(s)  (cost=26248 rows=20) (actual time=14.2..14.2 rows=20 loops=1)\n                                -> Index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-01'), with index condition: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-01'))  (cost=26248 rows=58174) (actual time=14.2..14.2 rows=20 loops=1)\n                -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.255 rows=1) (actual time=0.00379..0.00382 rows=1 loops=20)\n            -> Single-row index lookup on r using PRIMARY (Membership_Type = p.Membership_Type)  (cost=0.255 rows=1) (actual time=0.00217..0.0022 rows=1 loops=20)\n        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.255 rows=1) (actual time=0.00277..0.00279 rows=1 loops=20)\n    -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00224..0.00228 rows=1 loops=20)\n",
-    "root_ms": 14.5
+    "explain_analyze": "-> Sort: l.Due_Date, l.Loan_ID  (actual time=0.227..0.23 rows=20 loops=1)\n    -> Stream results  (cost=37.5 rows=20) (actual time=0.0922..0.212 rows=20 loops=1)\n        -> Nested loop inner join  (cost=37.5 rows=20) (actual time=0.0867..0.182 rows=20 loops=1)\n            -> Nested loop inner join  (cost=31.5 rows=20) (actual time=0.0846..0.163 rows=20 loops=1)\n                -> Nested loop inner join  (cost=28.5 rows=20) (actual time=0.0811..0.143 rows=20 loops=1)\n                    -> Inner hash join (no condition)  (cost=13.5 rows=100) (actual time=0.0744..0.082 rows=100 loops=1)\n                        -> Table scan on l  (cost=26440..26442 rows=20) (actual time=0.0593..0.0611 rows=20 loops=1)\n                            -> Materialize  (cost=26440..26440 rows=20) (actual time=0.0589..0.0589 rows=20 loops=1)\n                                -> Limit: 20 row(s)  (cost=26438 rows=20) (actual time=0.0109..0.0485 rows=20 loops=1)\n                                    -> Index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-04'), with index condition: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-04'))  (cost=26438 rows=58698) (actual time=0.0105..0.047 rows=20 loops=1)\n                        -> Hash\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.0079..0.01 rows=5 loops=1)\n                    -> Filter: (p.Membership_Type = r.Membership_Type)  (cost=0.0502 rows=0.2) (actual time=525e-6..539e-6 rows=0.2 loops=100)\n                        -> Single-row index lookup on p using PRIMARY (Card_Number=l.Card_Number)  (cost=0.0502 rows=1) (actual time=351e-6..372e-6 rows=1 loops=100)\n                -> Single-row index lookup on z using PRIMARY (Zip=p.Zip)  (cost=0.055 rows=1) (actual time=850e-6..865e-6 rows=1 loops=20)\n            -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.204 rows=1) (actual time=825e-6..835e-6 rows=1 loops=20)\n",
+    "root_ms": 0.23
   },
   {
     "query": "Overdue page",
@@ -131,17 +656,84 @@
     "run": 4,
     "sql": "\nSELECT l.Loan_ID, l.Catalog_ID, l.Copy_Number, l.Checkout_Date, l.Due_Date,\n       m.Title, p.Card_Number, p.F_Name, p.L_Name, p.Email, p.Street, p.Zip,\n       z.City, z.State, p.Membership_Type,\n       DATEDIFF(%(today)s, l.Due_Date) AS overdue_days,\n       DATEDIFF(%(today)s, l.Due_Date) * r.Daily_Fine_Rate AS accrued_fine\nFROM LOAN l\nJOIN MATERIAL m ON m.Catalog_ID = l.Catalog_ID\nJOIN PATRON p ON p.Card_Number = l.Card_Number\nJOIN ZIP_INFO z ON z.Zip = p.Zip\nJOIN MEMBERSHIP_RULES r ON r.Membership_Type = p.Membership_Type\nWHERE l.Return_Date IS NULL AND l.Due_Date < %(today)s\nORDER BY l.Due_Date ASC, l.Loan_ID ASC\nLIMIT %(limit)s OFFSET %(offset)s\n",
     "parameters": {
-      "today": "2026-12-01",
+      "today": "2026-12-04",
       "limit": 20,
       "offset": 0
     },
     "explain": [
       [
-        "-> Limit: 20 row(s)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk\n        -> Stream results  (cost=19707 rows=7178)\n            -> Nested loop inner join  (cost=19707 rows=7178)\n                -> Nested loop inner join  (cost=17195 rows=7178)\n                    -> Nested loop inner join  (cost=9631 rows=20059)\n                        -> Nested loop inner join  (cost=2610 rows=20059)\n                            -> Table scan on r  (cost=0.75 rows=5)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type = r.Membership_Type)  (cost=201 rows=4012)\n                        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.25 rows=1)\n                    -> Filter: (l.Due_Date < DATE'2026-12-01')  (cost=0.27 rows=0.358)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number = p.Card_Number, Return_Date = NULL), with index condition: (l.Return_Date is null)  (cost=0.27 rows=1.07)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.25 rows=1)\n"
+        1,
+        "SIMPLE",
+        "r",
+        null,
+        "ALL",
+        "PRIMARY",
+        null,
+        null,
+        null,
+        5,
+        100.0,
+        "Using temporary; Using filesort"
+      ],
+      [
+        1,
+        "SIMPLE",
+        "p",
+        null,
+        "ref",
+        "PRIMARY,fk_patron_zip,fk_patron_membership",
+        "fk_patron_membership",
+        "82",
+        "pinecrest_library.r.Membership_Type",
+        4013,
+        100.0,
+        null
+      ],
+      [
+        1,
+        "SIMPLE",
+        "z",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "42",
+        "pinecrest_library.p.Zip",
+        1,
+        100.0,
+        null
+      ],
+      [
+        1,
+        "SIMPLE",
+        "l",
+        null,
+        "ref",
+        "fk_loan_copy,idx_loan_return_due,idx_loan_card_return,idx_loan_catalog_card",
+        "idx_loan_card_return",
+        "8",
+        "pinecrest_library.p.Card_Number,const",
+        1,
+        33.33,
+        "Using index condition; Using where"
+      ],
+      [
+        1,
+        "SIMPLE",
+        "m",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "4",
+        "pinecrest_library.l.Catalog_ID",
+        1,
+        100.0,
+        null
       ]
     ],
-    "explain_analyze": "-> Limit: 20 row(s)  (actual time=606..606 rows=20 loops=1)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk  (actual time=606..606 rows=20 loops=1)\n        -> Stream results  (cost=19707 rows=7178) (actual time=0.119..586 rows=28592 loops=1)\n            -> Nested loop inner join  (cost=19707 rows=7178) (actual time=0.112..503 rows=28592 loops=1)\n                -> Nested loop inner join  (cost=17195 rows=7178) (actual time=0.106..390 rows=28592 loops=1)\n                    -> Nested loop inner join  (cost=9631 rows=20059) (actual time=0.0905..132 rows=20000 loops=1)\n                        -> Nested loop inner join  (cost=2610 rows=20059) (actual time=0.0858..69.4 rows=20000 loops=1)\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.0096..0.0197 rows=5 loops=1)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type = r.Membership_Type)  (cost=201 rows=4012) (actual time=0.104..13.4 rows=4000 loops=5)\n                        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.25 rows=1) (actual time=0.00276..0.00282 rows=1 loops=20000)\n                    -> Filter: (l.Due_Date < DATE'2026-12-01')  (cost=0.27 rows=0.358) (actual time=0.00954..0.0124 rows=1.43 loops=20000)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number = p.Card_Number, Return_Date = NULL), with index condition: (l.Return_Date is null)  (cost=0.27 rows=1.07) (actual time=0.00907..0.0117 rows=1.5 loops=20000)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.25 rows=1) (actual time=0.00355..0.0036 rows=1 loops=28592)\n",
-    "root_ms": 606.0
+    "explain_analyze": "-> Limit: 20 row(s)  (actual time=907..907 rows=20 loops=1)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk  (actual time=907..907 rows=20 loops=1)\n        -> Stream results  (cost=25098 rows=7197) (actual time=0.246..870 rows=29273 loops=1)\n            -> Nested loop inner join  (cost=25098 rows=7197) (actual time=0.23..678 rows=29273 loops=1)\n                -> Nested loop inner join  (cost=17200 rows=7197) (actual time=0.222..549 rows=29273 loops=1)\n                    -> Nested loop inner join  (cost=9634 rows=20066) (actual time=0.191..167 rows=20000 loops=1)\n                        -> Nested loop inner join  (cost=2611 rows=20066) (actual time=0.182..77.2 rows=20000 loops=1)\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.018..0.0341 rows=5 loops=1)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type=r.Membership_Type)  (cost=201 rows=4013) (actual time=0.137..14.9 rows=4000 loops=5)\n                        -> Single-row index lookup on z using PRIMARY (Zip=p.Zip)  (cost=0.25 rows=1) (actual time=0.00399..0.00405 rows=1 loops=20000)\n                    -> Filter: (l.Due_Date < DATE'2026-12-04')  (cost=0.269 rows=0.359) (actual time=0.0138..0.0185 rows=1.46 loops=20000)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number=p.Card_Number, Return_Date=NULL), with index condition: (l.Return_Date is null)  (cost=0.269 rows=1.08) (actual time=0.0131..0.0173 rows=1.5 loops=20000)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.997 rows=1) (actual time=0.00389..0.00395 rows=1 loops=29273)\n",
+    "root_ms": 907.0
   },
   {
     "query": "Overdue page",
@@ -149,17 +741,84 @@
     "run": 5,
     "sql": "\nSELECT l.Loan_ID, l.Catalog_ID, l.Copy_Number, l.Checkout_Date, l.Due_Date,\n       m.Title, p.Card_Number, p.F_Name, p.L_Name, p.Email, p.Street, p.Zip,\n       z.City, z.State, p.Membership_Type,\n       DATEDIFF(%(today)s, l.Due_Date) AS overdue_days,\n       DATEDIFF(%(today)s, l.Due_Date) * r.Daily_Fine_Rate AS accrued_fine\nFROM LOAN l\nJOIN MATERIAL m ON m.Catalog_ID = l.Catalog_ID\nJOIN PATRON p ON p.Card_Number = l.Card_Number\nJOIN ZIP_INFO z ON z.Zip = p.Zip\nJOIN MEMBERSHIP_RULES r ON r.Membership_Type = p.Membership_Type\nWHERE l.Return_Date IS NULL AND l.Due_Date < %(today)s\nORDER BY l.Due_Date ASC, l.Loan_ID ASC\nLIMIT %(limit)s OFFSET %(offset)s\n",
     "parameters": {
-      "today": "2026-12-01",
+      "today": "2026-12-04",
       "limit": 20,
       "offset": 0
     },
     "explain": [
       [
-        "-> Limit: 20 row(s)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk\n        -> Stream results  (cost=19707 rows=7178)\n            -> Nested loop inner join  (cost=19707 rows=7178)\n                -> Nested loop inner join  (cost=17195 rows=7178)\n                    -> Nested loop inner join  (cost=9631 rows=20059)\n                        -> Nested loop inner join  (cost=2610 rows=20059)\n                            -> Table scan on r  (cost=0.75 rows=5)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type = r.Membership_Type)  (cost=201 rows=4012)\n                        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.25 rows=1)\n                    -> Filter: (l.Due_Date < DATE'2026-12-01')  (cost=0.27 rows=0.358)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number = p.Card_Number, Return_Date = NULL), with index condition: (l.Return_Date is null)  (cost=0.27 rows=1.07)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.25 rows=1)\n"
+        1,
+        "SIMPLE",
+        "r",
+        null,
+        "ALL",
+        "PRIMARY",
+        null,
+        null,
+        null,
+        5,
+        100.0,
+        "Using temporary; Using filesort"
+      ],
+      [
+        1,
+        "SIMPLE",
+        "p",
+        null,
+        "ref",
+        "PRIMARY,fk_patron_zip,fk_patron_membership",
+        "fk_patron_membership",
+        "82",
+        "pinecrest_library.r.Membership_Type",
+        4013,
+        100.0,
+        null
+      ],
+      [
+        1,
+        "SIMPLE",
+        "z",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "42",
+        "pinecrest_library.p.Zip",
+        1,
+        100.0,
+        null
+      ],
+      [
+        1,
+        "SIMPLE",
+        "l",
+        null,
+        "ref",
+        "fk_loan_copy,idx_loan_return_due,idx_loan_card_return,idx_loan_catalog_card",
+        "idx_loan_card_return",
+        "8",
+        "pinecrest_library.p.Card_Number,const",
+        1,
+        33.33,
+        "Using index condition; Using where"
+      ],
+      [
+        1,
+        "SIMPLE",
+        "m",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "4",
+        "pinecrest_library.l.Catalog_ID",
+        1,
+        100.0,
+        null
       ]
     ],
-    "explain_analyze": "-> Limit: 20 row(s)  (actual time=802..802 rows=20 loops=1)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk  (actual time=802..802 rows=20 loops=1)\n        -> Stream results  (cost=19707 rows=7178) (actual time=0.145..777 rows=28592 loops=1)\n            -> Nested loop inner join  (cost=19707 rows=7178) (actual time=0.137..664 rows=28592 loops=1)\n                -> Nested loop inner join  (cost=17195 rows=7178) (actual time=0.131..444 rows=28592 loops=1)\n                    -> Nested loop inner join  (cost=9631 rows=20059) (actual time=0.114..149 rows=20000 loops=1)\n                        -> Nested loop inner join  (cost=2610 rows=20059) (actual time=0.109..74.1 rows=20000 loops=1)\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.0114..0.0221 rows=5 loops=1)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type = r.Membership_Type)  (cost=201 rows=4012) (actual time=0.118..14.3 rows=4000 loops=5)\n                        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.25 rows=1) (actual time=0.00335..0.00341 rows=1 loops=20000)\n                    -> Filter: (l.Due_Date < DATE'2026-12-01')  (cost=0.27 rows=0.358) (actual time=0.0111..0.0142 rows=1.43 loops=20000)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number = p.Card_Number, Return_Date = NULL), with index condition: (l.Return_Date is null)  (cost=0.27 rows=1.07) (actual time=0.0108..0.0135 rows=1.5 loops=20000)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.25 rows=1) (actual time=0.00731..0.00736 rows=1 loops=28592)\n",
-    "root_ms": 802.0
+    "explain_analyze": "-> Limit: 20 row(s)  (actual time=917..917 rows=20 loops=1)\n    -> Sort: l.Due_Date, l.Loan_ID, limit input to 20 row(s) per chunk  (actual time=917..917 rows=20 loops=1)\n        -> Stream results  (cost=25098 rows=7197) (actual time=0.161..878 rows=29273 loops=1)\n            -> Nested loop inner join  (cost=25098 rows=7197) (actual time=0.148..681 rows=29273 loops=1)\n                -> Nested loop inner join  (cost=17200 rows=7197) (actual time=0.144..546 rows=29273 loops=1)\n                    -> Nested loop inner join  (cost=9634 rows=20066) (actual time=0.124..171 rows=20000 loops=1)\n                        -> Nested loop inner join  (cost=2611 rows=20066) (actual time=0.118..79 rows=20000 loops=1)\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.0162..0.0345 rows=5 loops=1)\n                            -> Index lookup on p using fk_patron_membership (Membership_Type=r.Membership_Type)  (cost=201 rows=4013) (actual time=0.135..15.2 rows=4000 loops=5)\n                        -> Single-row index lookup on z using PRIMARY (Zip=p.Zip)  (cost=0.25 rows=1) (actual time=0.00407..0.00413 rows=1 loops=20000)\n                    -> Filter: (l.Due_Date < DATE'2026-12-04')  (cost=0.269 rows=0.359) (actual time=0.0136..0.0182 rows=1.46 loops=20000)\n                        -> Index lookup on l using idx_loan_card_return (Card_Number=p.Card_Number, Return_Date=NULL), with index condition: (l.Return_Date is null)  (cost=0.269 rows=1.08) (actual time=0.0128..0.0169 rows=1.5 loops=20000)\n                -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.997 rows=1) (actual time=0.00412..0.00418 rows=1 loops=29273)\n",
+    "root_ms": 917.0
   },
   {
     "query": "Overdue page",
@@ -167,17 +826,98 @@
     "run": 5,
     "sql": "\nSELECT l.Loan_ID, l.Catalog_ID, l.Copy_Number, l.Checkout_Date, l.Due_Date,\n       m.Title, p.Card_Number, p.F_Name, p.L_Name, p.Email, p.Street, p.Zip,\n       z.City, z.State, p.Membership_Type,\n       DATEDIFF(%(today)s, l.Due_Date) AS overdue_days,\n       DATEDIFF(%(today)s, l.Due_Date) * r.Daily_Fine_Rate AS accrued_fine\nFROM (\n    SELECT Loan_ID, Catalog_ID, Copy_Number, Checkout_Date, Due_Date, Card_Number\n    FROM LOAN\n    WHERE Return_Date IS NULL AND Due_Date < %(today)s\n    ORDER BY Due_Date ASC, Loan_ID ASC\n    LIMIT %(limit)s OFFSET %(offset)s\n) AS l\nJOIN MATERIAL m ON m.Catalog_ID = l.Catalog_ID\nJOIN PATRON p ON p.Card_Number = l.Card_Number\nJOIN ZIP_INFO z ON z.Zip = p.Zip\nJOIN MEMBERSHIP_RULES r ON r.Membership_Type = p.Membership_Type\nORDER BY l.Due_Date ASC, l.Loan_ID ASC\n",
     "parameters": {
-      "today": "2026-12-01",
+      "today": "2026-12-04",
       "limit": 20,
       "offset": 0
     },
     "explain": [
       [
-        "-> Nested loop inner join  (cost=26293 rows=20)\n    -> Nested loop inner join  (cost=26286 rows=20)\n        -> Nested loop inner join  (cost=26279 rows=20)\n            -> Nested loop inner join  (cost=26272 rows=20)\n                -> Sort: l.Due_Date, l.Loan_ID  (cost=26265..26265 rows=20)\n                    -> Table scan on l  (cost=26253..26255 rows=20)\n                        -> Materialize  (cost=26253..26253 rows=20)\n                            -> Limit: 20 row(s)  (cost=26248 rows=20)\n                                -> Index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-01'), with index condition: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-01'))  (cost=26248 rows=58174)\n                -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.255 rows=1)\n            -> Single-row index lookup on r using PRIMARY (Membership_Type = p.Membership_Type)  (cost=0.255 rows=1)\n        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.255 rows=1)\n    -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.255 rows=1)\n"
+        1,
+        "PRIMARY",
+        "r",
+        null,
+        "ALL",
+        "PRIMARY",
+        null,
+        null,
+        null,
+        5,
+        100.0,
+        "Using temporary; Using filesort"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "<derived2>",
+        null,
+        "ALL",
+        null,
+        null,
+        null,
+        null,
+        20,
+        100.0,
+        "Using join buffer (hash join)"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "p",
+        null,
+        "eq_ref",
+        "PRIMARY,fk_patron_zip,fk_patron_membership",
+        "PRIMARY",
+        "4",
+        "l.Card_Number",
+        1,
+        20.0,
+        "Using where"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "z",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "42",
+        "pinecrest_library.p.Zip",
+        1,
+        100.0,
+        null
+      ],
+      [
+        1,
+        "PRIMARY",
+        "m",
+        null,
+        "eq_ref",
+        "PRIMARY",
+        "PRIMARY",
+        "4",
+        "l.Catalog_ID",
+        1,
+        100.0,
+        null
+      ],
+      [
+        2,
+        "DERIVED",
+        "LOAN",
+        null,
+        "range",
+        "idx_loan_return_due",
+        "idx_loan_return_due",
+        "7",
+        null,
+        58698,
+        100.0,
+        "Using index condition"
       ]
     ],
-    "explain_analyze": "-> Nested loop inner join  (cost=26293 rows=20) (actual time=12.9..13.3 rows=20 loops=1)\n    -> Nested loop inner join  (cost=26286 rows=20) (actual time=12.9..13.1 rows=20 loops=1)\n        -> Nested loop inner join  (cost=26279 rows=20) (actual time=12.9..13.1 rows=20 loops=1)\n            -> Nested loop inner join  (cost=26272 rows=20) (actual time=12.9..13 rows=20 loops=1)\n                -> Sort: l.Due_Date, l.Loan_ID  (cost=26265..26265 rows=20) (actual time=12.8..12.8 rows=20 loops=1)\n                    -> Table scan on l  (cost=26253..26255 rows=20) (actual time=12.8..12.8 rows=20 loops=1)\n                        -> Materialize  (cost=26253..26253 rows=20) (actual time=12.8..12.8 rows=20 loops=1)\n                            -> Limit: 20 row(s)  (cost=26248 rows=20) (actual time=12.8..12.8 rows=20 loops=1)\n                                -> Index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-01'), with index condition: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-01'))  (cost=26248 rows=58174) (actual time=12.8..12.8 rows=20 loops=1)\n                -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.255 rows=1) (actual time=0.00571..0.00577 rows=1 loops=20)\n            -> Single-row index lookup on r using PRIMARY (Membership_Type = p.Membership_Type)  (cost=0.255 rows=1) (actual time=0.00383..0.0039 rows=1 loops=20)\n        -> Single-row index lookup on z using PRIMARY (Zip = p.Zip)  (cost=0.255 rows=1) (actual time=0.00328..0.00333 rows=1 loops=20)\n    -> Single-row index lookup on m using PRIMARY (Catalog_ID = l.Catalog_ID)  (cost=0.255 rows=1) (actual time=0.00803..0.0081 rows=1 loops=20)\n",
-    "root_ms": 13.3
+    "explain_analyze": "-> Sort: l.Due_Date, l.Loan_ID  (actual time=0.44..0.446 rows=20 loops=1)\n    -> Stream results  (cost=37.5 rows=20) (actual time=0.199..0.409 rows=20 loops=1)\n        -> Nested loop inner join  (cost=37.5 rows=20) (actual time=0.186..0.353 rows=20 loops=1)\n            -> Nested loop inner join  (cost=31.5 rows=20) (actual time=0.182..0.32 rows=20 loops=1)\n                -> Nested loop inner join  (cost=28.5 rows=20) (actual time=0.176..0.283 rows=20 loops=1)\n                    -> Inner hash join (no condition)  (cost=13.5 rows=100) (actual time=0.161..0.176 rows=100 loops=1)\n                        -> Table scan on l  (cost=26440..26442 rows=20) (actual time=0.129..0.132 rows=20 loops=1)\n                            -> Materialize  (cost=26440..26440 rows=20) (actual time=0.128..0.128 rows=20 loops=1)\n                                -> Limit: 20 row(s)  (cost=26438 rows=20) (actual time=0.0218..0.105 rows=20 loops=1)\n                                    -> Index range scan on LOAN using idx_loan_return_due over (Return_Date = NULL AND Due_Date < '2026-12-04'), with index condition: ((loan.Return_Date is null) and (loan.Due_Date < DATE'2026-12-04'))  (cost=26438 rows=58698) (actual time=0.0208..0.0792 rows=20 loops=1)\n                        -> Hash\n                            -> Table scan on r  (cost=0.75 rows=5) (actual time=0.017..0.0216 rows=5 loops=1)\n                    -> Filter: (p.Membership_Type = r.Membership_Type)  (cost=0.0502 rows=0.2) (actual time=904e-6..923e-6 rows=0.2 loops=100)\n                        -> Single-row index lookup on p using PRIMARY (Card_Number=l.Card_Number)  (cost=0.0502 rows=1) (actual time=597e-6..627e-6 rows=1 loops=100)\n                -> Single-row index lookup on z using PRIMARY (Zip=p.Zip)  (cost=0.055 rows=1) (actual time=0.00158..0.00162 rows=1 loops=20)\n            -> Single-row index lookup on m using PRIMARY (Catalog_ID=l.Catalog_ID)  (cost=0.204 rows=1) (actual time=0.00138..0.00142 rows=1 loops=20)\n",
+    "root_ms": 0.446
   },
   {
     "query": "Genre by membership",
@@ -189,11 +929,78 @@
     ],
     "explain": [
       [
-        "-> Sort: loan_count DESC, r.Membership_Type\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0)\n        -> Temporary table  (cost=0..0 rows=0)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (cost=0 rows=0)\n                -> Nested loop left join  (cost=760 rows=0)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607)\n                        -> Materialize  (cost=0..0 rows=0)\n                            -> Table scan on <temporary>\n                                -> Aggregate using temporary table\n                                    -> Nested loop inner join  (cost=29194 rows=60720)\n                                        -> Nested loop inner join  (cost=7942 rows=60720)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.25 rows=1)\n"
+        1,
+        "PRIMARY",
+        "r",
+        null,
+        "index",
+        null,
+        "PRIMARY",
+        "82",
+        null,
+        5,
+        100.0,
+        "Using index; Using filesort"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "<derived2>",
+        null,
+        "ref",
+        "<auto_key0>",
+        "<auto_key0>",
+        "82",
+        "pinecrest_library.r.Membership_Type",
+        577,
+        100.0,
+        null
+      ],
+      [
+        2,
+        "DERIVED",
+        "m",
+        null,
+        "ref",
+        "PRIMARY,idx_material_genre_lang_year",
+        "idx_material_genre_lang_year",
+        "402",
+        "const",
+        4190,
+        100.0,
+        "Using index; Using temporary"
+      ],
+      [
+        2,
+        "DERIVED",
+        "l",
+        null,
+        "ref",
+        "fk_loan_copy,idx_loan_card_return,idx_loan_catalog_card",
+        "idx_loan_catalog_card",
+        "4",
+        "pinecrest_library.m.Catalog_ID",
+        13,
+        100.0,
+        "Using index"
+      ],
+      [
+        2,
+        "DERIVED",
+        "p",
+        null,
+        "eq_ref",
+        "PRIMARY,fk_patron_membership",
+        "PRIMARY",
+        "4",
+        "pinecrest_library.l.Card_Number",
+        1,
+        100.0,
+        null
       ]
     ],
-    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=239..239 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=239..239 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=239..239 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(`coalesce(t.loan_count,0)`) OVER ()   (cost=0 rows=0) (actual time=239..239 rows=5 loops=1)\n                -> Nested loop left join  (cost=760 rows=0) (actual time=239..239 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.011..0.0185 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607) (actual time=47.8..47.8 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=239..239 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=239..239 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=239..239 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=29194 rows=60720) (actual time=0.0682..200 rows=41763 loops=1)\n                                        -> Nested loop inner join  (cost=7942 rows=60720) (actual time=0.0589..50 rows=41763 loops=1)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190) (actual time=0.0409..2.77 rows=4190 loops=1)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5) (actual time=0.00549..0.0101 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.25 rows=1) (actual time=0.00322..0.00327 rows=1 loops=41763)\n",
-    "root_ms": 239.0
+    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=330..330 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=330..330 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=330..330 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (actual time=330..330 rows=5 loops=1)\n                -> Nested loop left join  (cost=722 rows=0) (actual time=330..330 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0145..0.0235 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type=r.Membership_Type)  (cost=0.27..156 rows=577) (actual time=65.9..65.9 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=330..330 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=329..329 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=329..329 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=31065 rows=57711) (actual time=0.0572..238 rows=41763 loops=1)\n                                        -> Nested loop inner join  (cost=10866 rows=57711) (actual time=0.0491..79.6 rows=41763 loops=1)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre='Science')  (cost=801 rows=4190) (actual time=0.0358..4.28 rows=4190 loops=1)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID=m.Catalog_ID)  (cost=1.03 rows=13.8) (actual time=0.00898..0.0164 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number=l.Card_Number)  (cost=0.25 rows=1) (actual time=0.0033..0.00336 rows=1 loops=41763)\n",
+    "root_ms": 330.0
   },
   {
     "query": "Genre by membership",
@@ -205,11 +1012,92 @@
     ],
     "explain": [
       [
-        "-> Sort: loan_count DESC, r.Membership_Type\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0)\n        -> Temporary table  (cost=0..0 rows=0)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (cost=0 rows=0)\n                -> Nested loop left join  (cost=760 rows=0)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607)\n                        -> Materialize  (cost=0..0 rows=0)\n                            -> Table scan on <temporary>\n                                -> Aggregate using temporary table\n                                    -> Nested loop inner join  (cost=15182 rows=0)\n                                        -> Table scan on a  (cost=2.5..2.5 rows=0)\n                                            -> Materialize  (cost=0..0 rows=0)\n                                                -> Table scan on <temporary>\n                                                    -> Aggregate using temporary table\n                                                        -> Nested loop inner join  (cost=7942 rows=60720)\n                                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190)\n                                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = a.Card_Number)  (cost=0.25 rows=1)\n"
+        1,
+        "PRIMARY",
+        "r",
+        null,
+        "index",
+        null,
+        "PRIMARY",
+        "82",
+        null,
+        5,
+        100.0,
+        "Using index; Using filesort"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "<derived2>",
+        null,
+        "ref",
+        "<auto_key0>",
+        "<auto_key0>",
+        "82",
+        "pinecrest_library.r.Membership_Type",
+        577,
+        100.0,
+        null
+      ],
+      [
+        2,
+        "DERIVED",
+        "<derived3>",
+        null,
+        "ALL",
+        null,
+        null,
+        null,
+        null,
+        57711,
+        100.0,
+        "Using temporary"
+      ],
+      [
+        2,
+        "DERIVED",
+        "p",
+        null,
+        "eq_ref",
+        "PRIMARY,fk_patron_membership",
+        "PRIMARY",
+        "4",
+        "a.Card_Number",
+        1,
+        100.0,
+        null
+      ],
+      [
+        3,
+        "DERIVED",
+        "m",
+        null,
+        "ref",
+        "PRIMARY,idx_material_genre_lang_year",
+        "idx_material_genre_lang_year",
+        "402",
+        "const",
+        4190,
+        100.0,
+        "Using index; Using temporary"
+      ],
+      [
+        3,
+        "DERIVED",
+        "l",
+        null,
+        "ref",
+        "fk_loan_copy,idx_loan_card_return,idx_loan_catalog_card",
+        "idx_loan_catalog_card",
+        "4",
+        "pinecrest_library.m.Catalog_ID",
+        13,
+        100.0,
+        "Using index"
       ]
     ],
-    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=143..143 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=143..143 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=143..143 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(`coalesce(t.loan_count,0)`) OVER ()   (cost=0 rows=0) (actual time=143..143 rows=5 loops=1)\n                -> Nested loop left join  (cost=760 rows=0) (actual time=143..143 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0145..0.0234 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607) (actual time=28.6..28.6 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=143..143 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=143..143 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=143..143 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=15182 rows=0) (actual time=81..126 rows=14615 loops=1)\n                                        -> Table scan on a  (cost=2.5..2.5 rows=0) (actual time=81..83.4 rows=14615 loops=1)\n                                            -> Materialize  (cost=0..0 rows=0) (actual time=81..81 rows=14615 loops=1)\n                                                -> Table scan on <temporary>  (actual time=77..79.2 rows=14615 loops=1)\n                                                    -> Aggregate using temporary table  (actual time=77..77 rows=14615 loops=1)\n                                                        -> Nested loop inner join  (cost=7942 rows=60720) (actual time=0.0332..49.4 rows=41763 loops=1)\n                                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190) (actual time=0.0226..3.62 rows=4190 loops=1)\n                                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5) (actual time=0.00537..0.00885 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = a.Card_Number)  (cost=0.25 rows=1) (actual time=0.00259..0.00265 rows=1 loops=14615)\n",
-    "root_ms": 143.0
+    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=218..218 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=218..218 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=218..218 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (actual time=218..218 rows=5 loops=1)\n                -> Nested loop left join  (cost=722 rows=0) (actual time=218..218 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0143..0.0274 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type=r.Membership_Type)  (cost=0.27..156 rows=577) (actual time=43.6..43.6 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=218..218 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=218..218 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=218..218 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=14430 rows=0) (actual time=108..172 rows=14615 loops=1)\n                                        -> Table scan on a  (cost=2.5..2.5 rows=0) (actual time=107..112 rows=14615 loops=1)\n                                            -> Materialize  (cost=0..0 rows=0) (actual time=107..107 rows=14615 loops=1)\n                                                -> Table scan on <temporary>  (actual time=101..104 rows=14615 loops=1)\n                                                    -> Aggregate using temporary table  (actual time=101..101 rows=14615 loops=1)\n                                                        -> Nested loop inner join  (cost=10866 rows=57711) (actual time=0.049..67.9 rows=41763 loops=1)\n                                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre='Science')  (cost=801 rows=4190) (actual time=0.0364..4.12 rows=4190 loops=1)\n                                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID=m.Catalog_ID)  (cost=1.03 rows=13.8) (actual time=0.00832..0.0134 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number=a.Card_Number)  (cost=0.25 rows=1) (actual time=0.0036..0.00367 rows=1 loops=14615)\n",
+    "root_ms": 218.0
   },
   {
     "query": "Genre by membership",
@@ -221,11 +1109,92 @@
     ],
     "explain": [
       [
-        "-> Sort: loan_count DESC, r.Membership_Type\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0)\n        -> Temporary table  (cost=0..0 rows=0)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (cost=0 rows=0)\n                -> Nested loop left join  (cost=760 rows=0)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607)\n                        -> Materialize  (cost=0..0 rows=0)\n                            -> Table scan on <temporary>\n                                -> Aggregate using temporary table\n                                    -> Nested loop inner join  (cost=15182 rows=0)\n                                        -> Table scan on a  (cost=2.5..2.5 rows=0)\n                                            -> Materialize  (cost=0..0 rows=0)\n                                                -> Table scan on <temporary>\n                                                    -> Aggregate using temporary table\n                                                        -> Nested loop inner join  (cost=7942 rows=60720)\n                                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190)\n                                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = a.Card_Number)  (cost=0.25 rows=1)\n"
+        1,
+        "PRIMARY",
+        "r",
+        null,
+        "index",
+        null,
+        "PRIMARY",
+        "82",
+        null,
+        5,
+        100.0,
+        "Using index; Using filesort"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "<derived2>",
+        null,
+        "ref",
+        "<auto_key0>",
+        "<auto_key0>",
+        "82",
+        "pinecrest_library.r.Membership_Type",
+        577,
+        100.0,
+        null
+      ],
+      [
+        2,
+        "DERIVED",
+        "<derived3>",
+        null,
+        "ALL",
+        null,
+        null,
+        null,
+        null,
+        57711,
+        100.0,
+        "Using temporary"
+      ],
+      [
+        2,
+        "DERIVED",
+        "p",
+        null,
+        "eq_ref",
+        "PRIMARY,fk_patron_membership",
+        "PRIMARY",
+        "4",
+        "a.Card_Number",
+        1,
+        100.0,
+        null
+      ],
+      [
+        3,
+        "DERIVED",
+        "m",
+        null,
+        "ref",
+        "PRIMARY,idx_material_genre_lang_year",
+        "idx_material_genre_lang_year",
+        "402",
+        "const",
+        4190,
+        100.0,
+        "Using index; Using temporary"
+      ],
+      [
+        3,
+        "DERIVED",
+        "l",
+        null,
+        "ref",
+        "fk_loan_copy,idx_loan_card_return,idx_loan_catalog_card",
+        "idx_loan_catalog_card",
+        "4",
+        "pinecrest_library.m.Catalog_ID",
+        13,
+        100.0,
+        "Using index"
       ]
     ],
-    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=142..142 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=142..142 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=142..142 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(`coalesce(t.loan_count,0)`) OVER ()   (cost=0 rows=0) (actual time=142..142 rows=5 loops=1)\n                -> Nested loop left join  (cost=760 rows=0) (actual time=142..142 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.009..0.0173 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607) (actual time=28.4..28.4 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=142..142 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=142..142 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=142..142 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=15182 rows=0) (actual time=73.6..126 rows=14615 loops=1)\n                                        -> Table scan on a  (cost=2.5..2.5 rows=0) (actual time=73.6..76.4 rows=14615 loops=1)\n                                            -> Materialize  (cost=0..0 rows=0) (actual time=73.6..73.6 rows=14615 loops=1)\n                                                -> Table scan on <temporary>  (actual time=67.5..70.8 rows=14615 loops=1)\n                                                    -> Aggregate using temporary table  (actual time=67.5..67.5 rows=14615 loops=1)\n                                                        -> Nested loop inner join  (cost=7942 rows=60720) (actual time=0.0278..43.5 rows=41763 loops=1)\n                                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190) (actual time=0.0188..2.59 rows=4190 loops=1)\n                                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5) (actual time=0.00557..0.0085 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = a.Card_Number)  (cost=0.25 rows=1) (actual time=0.00309..0.00315 rows=1 loops=14615)\n",
-    "root_ms": 142.0
+    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=213..213 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=213..213 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=213..213 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (actual time=213..213 rows=5 loops=1)\n                -> Nested loop left join  (cost=722 rows=0) (actual time=213..213 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0134..0.0368 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type=r.Membership_Type)  (cost=0.27..156 rows=577) (actual time=42.7..42.7 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=213..213 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=213..213 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=213..213 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=14430 rows=0) (actual time=106..170 rows=14615 loops=1)\n                                        -> Table scan on a  (cost=2.5..2.5 rows=0) (actual time=106..110 rows=14615 loops=1)\n                                            -> Materialize  (cost=0..0 rows=0) (actual time=106..106 rows=14615 loops=1)\n                                                -> Table scan on <temporary>  (actual time=100..103 rows=14615 loops=1)\n                                                    -> Aggregate using temporary table  (actual time=100..100 rows=14615 loops=1)\n                                                        -> Nested loop inner join  (cost=10866 rows=57711) (actual time=0.0496..68.2 rows=41763 loops=1)\n                                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre='Science')  (cost=801 rows=4190) (actual time=0.0362..4.03 rows=4190 loops=1)\n                                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID=m.Catalog_ID)  (cost=1.03 rows=13.8) (actual time=0.00853..0.0136 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number=a.Card_Number)  (cost=0.25 rows=1) (actual time=0.00353..0.00359 rows=1 loops=14615)\n",
+    "root_ms": 213.0
   },
   {
     "query": "Genre by membership",
@@ -237,11 +1206,78 @@
     ],
     "explain": [
       [
-        "-> Sort: loan_count DESC, r.Membership_Type\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0)\n        -> Temporary table  (cost=0..0 rows=0)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (cost=0 rows=0)\n                -> Nested loop left join  (cost=760 rows=0)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607)\n                        -> Materialize  (cost=0..0 rows=0)\n                            -> Table scan on <temporary>\n                                -> Aggregate using temporary table\n                                    -> Nested loop inner join  (cost=29194 rows=60720)\n                                        -> Nested loop inner join  (cost=7942 rows=60720)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.25 rows=1)\n"
+        1,
+        "PRIMARY",
+        "r",
+        null,
+        "index",
+        null,
+        "PRIMARY",
+        "82",
+        null,
+        5,
+        100.0,
+        "Using index; Using filesort"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "<derived2>",
+        null,
+        "ref",
+        "<auto_key0>",
+        "<auto_key0>",
+        "82",
+        "pinecrest_library.r.Membership_Type",
+        577,
+        100.0,
+        null
+      ],
+      [
+        2,
+        "DERIVED",
+        "m",
+        null,
+        "ref",
+        "PRIMARY,idx_material_genre_lang_year",
+        "idx_material_genre_lang_year",
+        "402",
+        "const",
+        4190,
+        100.0,
+        "Using index; Using temporary"
+      ],
+      [
+        2,
+        "DERIVED",
+        "l",
+        null,
+        "ref",
+        "fk_loan_copy,idx_loan_card_return,idx_loan_catalog_card",
+        "idx_loan_catalog_card",
+        "4",
+        "pinecrest_library.m.Catalog_ID",
+        13,
+        100.0,
+        "Using index"
+      ],
+      [
+        2,
+        "DERIVED",
+        "p",
+        null,
+        "eq_ref",
+        "PRIMARY,fk_patron_membership",
+        "PRIMARY",
+        "4",
+        "pinecrest_library.l.Card_Number",
+        1,
+        100.0,
+        null
       ]
     ],
-    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=328..328 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=328..328 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=328..328 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(`coalesce(t.loan_count,0)`) OVER ()   (cost=0 rows=0) (actual time=328..328 rows=5 loops=1)\n                -> Nested loop left join  (cost=760 rows=0) (actual time=328..328 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.016..0.0222 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607) (actual time=65.6..65.6 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=328..328 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=328..328 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=328..328 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=29194 rows=60720) (actual time=0.101..278 rows=41763 loops=1)\n                                        -> Nested loop inner join  (cost=7942 rows=60720) (actual time=0.0955..53.8 rows=41763 loops=1)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190) (actual time=0.0832..3.02 rows=4190 loops=1)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5) (actual time=0.00617..0.0109 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.25 rows=1) (actual time=0.005..0.00507 rows=1 loops=41763)\n",
-    "root_ms": 328.0
+    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=286..286 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=286..286 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=286..286 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (actual time=286..286 rows=5 loops=1)\n                -> Nested loop left join  (cost=722 rows=0) (actual time=286..286 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0129..0.0219 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type=r.Membership_Type)  (cost=0.27..156 rows=577) (actual time=57.2..57.2 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=286..286 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=286..286 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=286..286 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=31065 rows=57711) (actual time=0.0577..213 rows=41763 loops=1)\n                                        -> Nested loop inner join  (cost=10866 rows=57711) (actual time=0.0505..74 rows=41763 loops=1)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre='Science')  (cost=801 rows=4190) (actual time=0.037..3.9 rows=4190 loops=1)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID=m.Catalog_ID)  (cost=1.03 rows=13.8) (actual time=0.00838..0.0153 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number=l.Card_Number)  (cost=0.25 rows=1) (actual time=0.0029..0.00296 rows=1 loops=41763)\n",
+    "root_ms": 286.0
   },
   {
     "query": "Genre by membership",
@@ -253,11 +1289,78 @@
     ],
     "explain": [
       [
-        "-> Sort: loan_count DESC, r.Membership_Type\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0)\n        -> Temporary table  (cost=0..0 rows=0)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (cost=0 rows=0)\n                -> Nested loop left join  (cost=760 rows=0)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607)\n                        -> Materialize  (cost=0..0 rows=0)\n                            -> Table scan on <temporary>\n                                -> Aggregate using temporary table\n                                    -> Nested loop inner join  (cost=29194 rows=60720)\n                                        -> Nested loop inner join  (cost=7942 rows=60720)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.25 rows=1)\n"
+        1,
+        "PRIMARY",
+        "r",
+        null,
+        "index",
+        null,
+        "PRIMARY",
+        "82",
+        null,
+        5,
+        100.0,
+        "Using index; Using filesort"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "<derived2>",
+        null,
+        "ref",
+        "<auto_key0>",
+        "<auto_key0>",
+        "82",
+        "pinecrest_library.r.Membership_Type",
+        577,
+        100.0,
+        null
+      ],
+      [
+        2,
+        "DERIVED",
+        "m",
+        null,
+        "ref",
+        "PRIMARY,idx_material_genre_lang_year",
+        "idx_material_genre_lang_year",
+        "402",
+        "const",
+        4190,
+        100.0,
+        "Using index; Using temporary"
+      ],
+      [
+        2,
+        "DERIVED",
+        "l",
+        null,
+        "ref",
+        "fk_loan_copy,idx_loan_card_return,idx_loan_catalog_card",
+        "idx_loan_catalog_card",
+        "4",
+        "pinecrest_library.m.Catalog_ID",
+        13,
+        100.0,
+        "Using index"
+      ],
+      [
+        2,
+        "DERIVED",
+        "p",
+        null,
+        "eq_ref",
+        "PRIMARY,fk_patron_membership",
+        "PRIMARY",
+        "4",
+        "pinecrest_library.l.Card_Number",
+        1,
+        100.0,
+        null
       ]
     ],
-    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=253..253 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=253..253 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=253..253 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(`coalesce(t.loan_count,0)`) OVER ()   (cost=0 rows=0) (actual time=253..253 rows=5 loops=1)\n                -> Nested loop left join  (cost=760 rows=0) (actual time=253..253 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0107..0.0184 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607) (actual time=50.5..50.5 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=253..253 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=253..253 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=253..253 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=29194 rows=60720) (actual time=0.0433..205 rows=41763 loops=1)\n                                        -> Nested loop inner join  (cost=7942 rows=60720) (actual time=0.0373..55.6 rows=41763 loops=1)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190) (actual time=0.0274..3.1 rows=4190 loops=1)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5) (actual time=0.00636..0.0111 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.25 rows=1) (actual time=0.00319..0.00325 rows=1 loops=41763)\n",
-    "root_ms": 253.0
+    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=330..330 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=330..330 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=330..330 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (actual time=330..330 rows=5 loops=1)\n                -> Nested loop left join  (cost=722 rows=0) (actual time=330..330 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0133..0.023 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type=r.Membership_Type)  (cost=0.27..156 rows=577) (actual time=66..66 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=330..330 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=330..330 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=330..330 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=31065 rows=57711) (actual time=0.0548..238 rows=41763 loops=1)\n                                        -> Nested loop inner join  (cost=10866 rows=57711) (actual time=0.0473..79.9 rows=41763 loops=1)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre='Science')  (cost=801 rows=4190) (actual time=0.0355..4.06 rows=4190 loops=1)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID=m.Catalog_ID)  (cost=1.03 rows=13.8) (actual time=0.00904..0.0165 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number=l.Card_Number)  (cost=0.25 rows=1) (actual time=0.00329..0.00335 rows=1 loops=41763)\n",
+    "root_ms": 330.0
   },
   {
     "query": "Genre by membership",
@@ -269,11 +1372,92 @@
     ],
     "explain": [
       [
-        "-> Sort: loan_count DESC, r.Membership_Type\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0)\n        -> Temporary table  (cost=0..0 rows=0)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (cost=0 rows=0)\n                -> Nested loop left join  (cost=760 rows=0)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607)\n                        -> Materialize  (cost=0..0 rows=0)\n                            -> Table scan on <temporary>\n                                -> Aggregate using temporary table\n                                    -> Nested loop inner join  (cost=15182 rows=0)\n                                        -> Table scan on a  (cost=2.5..2.5 rows=0)\n                                            -> Materialize  (cost=0..0 rows=0)\n                                                -> Table scan on <temporary>\n                                                    -> Aggregate using temporary table\n                                                        -> Nested loop inner join  (cost=7942 rows=60720)\n                                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190)\n                                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = a.Card_Number)  (cost=0.25 rows=1)\n"
+        1,
+        "PRIMARY",
+        "r",
+        null,
+        "index",
+        null,
+        "PRIMARY",
+        "82",
+        null,
+        5,
+        100.0,
+        "Using index; Using filesort"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "<derived2>",
+        null,
+        "ref",
+        "<auto_key0>",
+        "<auto_key0>",
+        "82",
+        "pinecrest_library.r.Membership_Type",
+        577,
+        100.0,
+        null
+      ],
+      [
+        2,
+        "DERIVED",
+        "<derived3>",
+        null,
+        "ALL",
+        null,
+        null,
+        null,
+        null,
+        57711,
+        100.0,
+        "Using temporary"
+      ],
+      [
+        2,
+        "DERIVED",
+        "p",
+        null,
+        "eq_ref",
+        "PRIMARY,fk_patron_membership",
+        "PRIMARY",
+        "4",
+        "a.Card_Number",
+        1,
+        100.0,
+        null
+      ],
+      [
+        3,
+        "DERIVED",
+        "m",
+        null,
+        "ref",
+        "PRIMARY,idx_material_genre_lang_year",
+        "idx_material_genre_lang_year",
+        "402",
+        "const",
+        4190,
+        100.0,
+        "Using index; Using temporary"
+      ],
+      [
+        3,
+        "DERIVED",
+        "l",
+        null,
+        "ref",
+        "fk_loan_copy,idx_loan_card_return,idx_loan_catalog_card",
+        "idx_loan_catalog_card",
+        "4",
+        "pinecrest_library.m.Catalog_ID",
+        13,
+        100.0,
+        "Using index"
       ]
     ],
-    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=151..151 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=151..151 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=151..151 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(`coalesce(t.loan_count,0)`) OVER ()   (cost=0 rows=0) (actual time=151..151 rows=5 loops=1)\n                -> Nested loop left join  (cost=760 rows=0) (actual time=151..151 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0145..0.0229 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607) (actual time=30.3..30.3 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=151..151 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=151..151 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=151..151 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=15182 rows=0) (actual time=81.6..134 rows=14615 loops=1)\n                                        -> Table scan on a  (cost=2.5..2.5 rows=0) (actual time=81.5..84.6 rows=14615 loops=1)\n                                            -> Materialize  (cost=0..0 rows=0) (actual time=81.5..81.5 rows=14615 loops=1)\n                                                -> Table scan on <temporary>  (actual time=76.3..78.7 rows=14615 loops=1)\n                                                    -> Aggregate using temporary table  (actual time=76.3..76.3 rows=14615 loops=1)\n                                                        -> Nested loop inner join  (cost=7942 rows=60720) (actual time=0.0396..46.8 rows=41763 loops=1)\n                                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190) (actual time=0.0276..2.27 rows=4190 loops=1)\n                                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5) (actual time=0.00582..0.00931 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = a.Card_Number)  (cost=0.25 rows=1) (actual time=0.00297..0.00303 rows=1 loops=14615)\n",
-    "root_ms": 151.0
+    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=208..208 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=208..208 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=208..208 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (actual time=208..208 rows=5 loops=1)\n                -> Nested loop left join  (cost=722 rows=0) (actual time=208..208 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0167..0.0311 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type=r.Membership_Type)  (cost=0.27..156 rows=577) (actual time=41.6..41.6 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=208..208 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=208..208 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=208..208 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=14430 rows=0) (actual time=105..167 rows=14615 loops=1)\n                                        -> Table scan on a  (cost=2.5..2.5 rows=0) (actual time=105..109 rows=14615 loops=1)\n                                            -> Materialize  (cost=0..0 rows=0) (actual time=105..105 rows=14615 loops=1)\n                                                -> Table scan on <temporary>  (actual time=99..102 rows=14615 loops=1)\n                                                    -> Aggregate using temporary table  (actual time=99..99 rows=14615 loops=1)\n                                                        -> Nested loop inner join  (cost=10866 rows=57711) (actual time=0.0518..64.7 rows=41763 loops=1)\n                                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre='Science')  (cost=801 rows=4190) (actual time=0.0387..3.91 rows=4190 loops=1)\n                                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID=m.Catalog_ID)  (cost=1.03 rows=13.8) (actual time=0.00813..0.013 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number=a.Card_Number)  (cost=0.25 rows=1) (actual time=0.00346..0.00352 rows=1 loops=14615)\n",
+    "root_ms": 208.0
   },
   {
     "query": "Genre by membership",
@@ -285,11 +1469,92 @@
     ],
     "explain": [
       [
-        "-> Sort: loan_count DESC, r.Membership_Type\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0)\n        -> Temporary table  (cost=0..0 rows=0)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (cost=0 rows=0)\n                -> Nested loop left join  (cost=760 rows=0)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607)\n                        -> Materialize  (cost=0..0 rows=0)\n                            -> Table scan on <temporary>\n                                -> Aggregate using temporary table\n                                    -> Nested loop inner join  (cost=15182 rows=0)\n                                        -> Table scan on a  (cost=2.5..2.5 rows=0)\n                                            -> Materialize  (cost=0..0 rows=0)\n                                                -> Table scan on <temporary>\n                                                    -> Aggregate using temporary table\n                                                        -> Nested loop inner join  (cost=7942 rows=60720)\n                                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190)\n                                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = a.Card_Number)  (cost=0.25 rows=1)\n"
+        1,
+        "PRIMARY",
+        "r",
+        null,
+        "index",
+        null,
+        "PRIMARY",
+        "82",
+        null,
+        5,
+        100.0,
+        "Using index; Using filesort"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "<derived2>",
+        null,
+        "ref",
+        "<auto_key0>",
+        "<auto_key0>",
+        "82",
+        "pinecrest_library.r.Membership_Type",
+        577,
+        100.0,
+        null
+      ],
+      [
+        2,
+        "DERIVED",
+        "<derived3>",
+        null,
+        "ALL",
+        null,
+        null,
+        null,
+        null,
+        57711,
+        100.0,
+        "Using temporary"
+      ],
+      [
+        2,
+        "DERIVED",
+        "p",
+        null,
+        "eq_ref",
+        "PRIMARY,fk_patron_membership",
+        "PRIMARY",
+        "4",
+        "a.Card_Number",
+        1,
+        100.0,
+        null
+      ],
+      [
+        3,
+        "DERIVED",
+        "m",
+        null,
+        "ref",
+        "PRIMARY,idx_material_genre_lang_year",
+        "idx_material_genre_lang_year",
+        "402",
+        "const",
+        4190,
+        100.0,
+        "Using index; Using temporary"
+      ],
+      [
+        3,
+        "DERIVED",
+        "l",
+        null,
+        "ref",
+        "fk_loan_copy,idx_loan_card_return,idx_loan_catalog_card",
+        "idx_loan_catalog_card",
+        "4",
+        "pinecrest_library.m.Catalog_ID",
+        13,
+        100.0,
+        "Using index"
       ]
     ],
-    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=236..236 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=236..236 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=236..236 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(`coalesce(t.loan_count,0)`) OVER ()   (cost=0 rows=0) (actual time=236..236 rows=5 loops=1)\n                -> Nested loop left join  (cost=760 rows=0) (actual time=236..236 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0301..0.0384 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607) (actual time=47.2..47.2 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=236..236 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=236..236 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=236..236 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=15182 rows=0) (actual time=80.3..219 rows=14615 loops=1)\n                                        -> Table scan on a  (cost=2.5..2.5 rows=0) (actual time=80.3..83.4 rows=14615 loops=1)\n                                            -> Materialize  (cost=0..0 rows=0) (actual time=80.3..80.3 rows=14615 loops=1)\n                                                -> Table scan on <temporary>  (actual time=73.9..77 rows=14615 loops=1)\n                                                    -> Aggregate using temporary table  (actual time=73.9..73.9 rows=14615 loops=1)\n                                                        -> Nested loop inner join  (cost=7942 rows=60720) (actual time=0.0588..47.8 rows=41763 loops=1)\n                                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190) (actual time=0.0408..2.69 rows=4190 loops=1)\n                                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5) (actual time=0.00571..0.00948 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = a.Card_Number)  (cost=0.25 rows=1) (actual time=0.00894..0.009 rows=1 loops=14615)\n",
-    "root_ms": 236.0
+    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=213..213 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=213..213 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=213..213 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (actual time=212..212 rows=5 loops=1)\n                -> Nested loop left join  (cost=722 rows=0) (actual time=212..212 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0185..0.0349 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type=r.Membership_Type)  (cost=0.27..156 rows=577) (actual time=42.5..42.5 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=212..212 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=212..212 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=212..212 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=14430 rows=0) (actual time=105..169 rows=14615 loops=1)\n                                        -> Table scan on a  (cost=2.5..2.5 rows=0) (actual time=105..109 rows=14615 loops=1)\n                                            -> Materialize  (cost=0..0 rows=0) (actual time=105..105 rows=14615 loops=1)\n                                                -> Table scan on <temporary>  (actual time=99..102 rows=14615 loops=1)\n                                                    -> Aggregate using temporary table  (actual time=99..99 rows=14615 loops=1)\n                                                        -> Nested loop inner join  (cost=10866 rows=57711) (actual time=0.0614..68.2 rows=41763 loops=1)\n                                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre='Science')  (cost=801 rows=4190) (actual time=0.0449..4.13 rows=4190 loops=1)\n                                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID=m.Catalog_ID)  (cost=1.03 rows=13.8) (actual time=0.00846..0.0136 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number=a.Card_Number)  (cost=0.25 rows=1) (actual time=0.00364..0.0037 rows=1 loops=14615)\n",
+    "root_ms": 213.0
   },
   {
     "query": "Genre by membership",
@@ -301,11 +1566,78 @@
     ],
     "explain": [
       [
-        "-> Sort: loan_count DESC, r.Membership_Type\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0)\n        -> Temporary table  (cost=0..0 rows=0)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (cost=0 rows=0)\n                -> Nested loop left join  (cost=760 rows=0)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607)\n                        -> Materialize  (cost=0..0 rows=0)\n                            -> Table scan on <temporary>\n                                -> Aggregate using temporary table\n                                    -> Nested loop inner join  (cost=29194 rows=60720)\n                                        -> Nested loop inner join  (cost=7942 rows=60720)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.25 rows=1)\n"
+        1,
+        "PRIMARY",
+        "r",
+        null,
+        "index",
+        null,
+        "PRIMARY",
+        "82",
+        null,
+        5,
+        100.0,
+        "Using index; Using filesort"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "<derived2>",
+        null,
+        "ref",
+        "<auto_key0>",
+        "<auto_key0>",
+        "82",
+        "pinecrest_library.r.Membership_Type",
+        577,
+        100.0,
+        null
+      ],
+      [
+        2,
+        "DERIVED",
+        "m",
+        null,
+        "ref",
+        "PRIMARY,idx_material_genre_lang_year",
+        "idx_material_genre_lang_year",
+        "402",
+        "const",
+        4190,
+        100.0,
+        "Using index; Using temporary"
+      ],
+      [
+        2,
+        "DERIVED",
+        "l",
+        null,
+        "ref",
+        "fk_loan_copy,idx_loan_card_return,idx_loan_catalog_card",
+        "idx_loan_catalog_card",
+        "4",
+        "pinecrest_library.m.Catalog_ID",
+        13,
+        100.0,
+        "Using index"
+      ],
+      [
+        2,
+        "DERIVED",
+        "p",
+        null,
+        "eq_ref",
+        "PRIMARY,fk_patron_membership",
+        "PRIMARY",
+        "4",
+        "pinecrest_library.l.Card_Number",
+        1,
+        100.0,
+        null
       ]
     ],
-    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=231..231 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=231..231 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=231..231 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(`coalesce(t.loan_count,0)`) OVER ()   (cost=0 rows=0) (actual time=231..231 rows=5 loops=1)\n                -> Nested loop left join  (cost=760 rows=0) (actual time=231..231 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0078..0.0148 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607) (actual time=46.2..46.2 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=231..231 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=231..231 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=231..231 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=29194 rows=60720) (actual time=0.0319..193 rows=41763 loops=1)\n                                        -> Nested loop inner join  (cost=7942 rows=60720) (actual time=0.0279..51 rows=41763 loops=1)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190) (actual time=0.0188..2.9 rows=4190 loops=1)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5) (actual time=0.00567..0.0102 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.25 rows=1) (actual time=0.00302..0.00308 rows=1 loops=41763)\n",
-    "root_ms": 231.0
+    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=330..330 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=330..330 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=330..330 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (actual time=330..330 rows=5 loops=1)\n                -> Nested loop left join  (cost=722 rows=0) (actual time=330..330 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0277..0.0372 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type=r.Membership_Type)  (cost=0.27..156 rows=577) (actual time=66..66 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=330..330 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=330..330 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=330..330 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=31065 rows=57711) (actual time=0.115..239 rows=41763 loops=1)\n                                        -> Nested loop inner join  (cost=10866 rows=57711) (actual time=0.0992..79.4 rows=41763 loops=1)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre='Science')  (cost=801 rows=4190) (actual time=0.0756..4.04 rows=4190 loops=1)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID=m.Catalog_ID)  (cost=1.03 rows=13.8) (actual time=0.00878..0.0164 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number=l.Card_Number)  (cost=0.25 rows=1) (actual time=0.00333..0.00339 rows=1 loops=41763)\n",
+    "root_ms": 330.0
   },
   {
     "query": "Genre by membership",
@@ -317,11 +1649,78 @@
     ],
     "explain": [
       [
-        "-> Sort: loan_count DESC, r.Membership_Type\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0)\n        -> Temporary table  (cost=0..0 rows=0)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (cost=0 rows=0)\n                -> Nested loop left join  (cost=760 rows=0)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607)\n                        -> Materialize  (cost=0..0 rows=0)\n                            -> Table scan on <temporary>\n                                -> Aggregate using temporary table\n                                    -> Nested loop inner join  (cost=29194 rows=60720)\n                                        -> Nested loop inner join  (cost=7942 rows=60720)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.25 rows=1)\n"
+        1,
+        "PRIMARY",
+        "r",
+        null,
+        "index",
+        null,
+        "PRIMARY",
+        "82",
+        null,
+        5,
+        100.0,
+        "Using index; Using filesort"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "<derived2>",
+        null,
+        "ref",
+        "<auto_key0>",
+        "<auto_key0>",
+        "82",
+        "pinecrest_library.r.Membership_Type",
+        577,
+        100.0,
+        null
+      ],
+      [
+        2,
+        "DERIVED",
+        "m",
+        null,
+        "ref",
+        "PRIMARY,idx_material_genre_lang_year",
+        "idx_material_genre_lang_year",
+        "402",
+        "const",
+        4190,
+        100.0,
+        "Using index; Using temporary"
+      ],
+      [
+        2,
+        "DERIVED",
+        "l",
+        null,
+        "ref",
+        "fk_loan_copy,idx_loan_card_return,idx_loan_catalog_card",
+        "idx_loan_catalog_card",
+        "4",
+        "pinecrest_library.m.Catalog_ID",
+        13,
+        100.0,
+        "Using index"
+      ],
+      [
+        2,
+        "DERIVED",
+        "p",
+        null,
+        "eq_ref",
+        "PRIMARY,fk_patron_membership",
+        "PRIMARY",
+        "4",
+        "pinecrest_library.l.Card_Number",
+        1,
+        100.0,
+        null
       ]
     ],
-    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=220..220 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=220..220 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=220..220 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(`coalesce(t.loan_count,0)`) OVER ()   (cost=0 rows=0) (actual time=220..220 rows=5 loops=1)\n                -> Nested loop left join  (cost=760 rows=0) (actual time=220..220 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0079..0.0145 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607) (actual time=44..44 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=220..220 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=220..220 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=220..220 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=29194 rows=60720) (actual time=0.0291..184 rows=41763 loops=1)\n                                        -> Nested loop inner join  (cost=7942 rows=60720) (actual time=0.0248..46.8 rows=41763 loops=1)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190) (actual time=0.0177..2.5 rows=4190 loops=1)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5) (actual time=0.00497..0.00947 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = l.Card_Number)  (cost=0.25 rows=1) (actual time=0.00294..0.00301 rows=1 loops=41763)\n",
-    "root_ms": 220.0
+    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=309..309 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=309..309 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=309..309 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (actual time=309..309 rows=5 loops=1)\n                -> Nested loop left join  (cost=722 rows=0) (actual time=309..309 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0142..0.024 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type=r.Membership_Type)  (cost=0.27..156 rows=577) (actual time=61.7..61.7 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=309..309 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=309..309 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=309..309 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=31065 rows=57711) (actual time=0.056..225 rows=41763 loops=1)\n                                        -> Nested loop inner join  (cost=10866 rows=57711) (actual time=0.0481..75.4 rows=41763 loops=1)\n                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre='Science')  (cost=801 rows=4190) (actual time=0.0357..4.3 rows=4190 loops=1)\n                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID=m.Catalog_ID)  (cost=1.03 rows=13.8) (actual time=0.00857..0.0155 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number=l.Card_Number)  (cost=0.25 rows=1) (actual time=0.00314..0.00319 rows=1 loops=41763)\n",
+    "root_ms": 309.0
   },
   {
     "query": "Genre by membership",
@@ -333,10 +1732,91 @@
     ],
     "explain": [
       [
-        "-> Sort: loan_count DESC, r.Membership_Type\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0)\n        -> Temporary table  (cost=0..0 rows=0)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (cost=0 rows=0)\n                -> Nested loop left join  (cost=760 rows=0)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607)\n                        -> Materialize  (cost=0..0 rows=0)\n                            -> Table scan on <temporary>\n                                -> Aggregate using temporary table\n                                    -> Nested loop inner join  (cost=15182 rows=0)\n                                        -> Table scan on a  (cost=2.5..2.5 rows=0)\n                                            -> Materialize  (cost=0..0 rows=0)\n                                                -> Table scan on <temporary>\n                                                    -> Aggregate using temporary table\n                                                        -> Nested loop inner join  (cost=7942 rows=60720)\n                                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190)\n                                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = a.Card_Number)  (cost=0.25 rows=1)\n"
+        1,
+        "PRIMARY",
+        "r",
+        null,
+        "index",
+        null,
+        "PRIMARY",
+        "82",
+        null,
+        5,
+        100.0,
+        "Using index; Using filesort"
+      ],
+      [
+        1,
+        "PRIMARY",
+        "<derived2>",
+        null,
+        "ref",
+        "<auto_key0>",
+        "<auto_key0>",
+        "82",
+        "pinecrest_library.r.Membership_Type",
+        577,
+        100.0,
+        null
+      ],
+      [
+        2,
+        "DERIVED",
+        "<derived3>",
+        null,
+        "ALL",
+        null,
+        null,
+        null,
+        null,
+        57711,
+        100.0,
+        "Using temporary"
+      ],
+      [
+        2,
+        "DERIVED",
+        "p",
+        null,
+        "eq_ref",
+        "PRIMARY,fk_patron_membership",
+        "PRIMARY",
+        "4",
+        "a.Card_Number",
+        1,
+        100.0,
+        null
+      ],
+      [
+        3,
+        "DERIVED",
+        "m",
+        null,
+        "ref",
+        "PRIMARY,idx_material_genre_lang_year",
+        "idx_material_genre_lang_year",
+        "402",
+        "const",
+        4190,
+        100.0,
+        "Using index; Using temporary"
+      ],
+      [
+        3,
+        "DERIVED",
+        "l",
+        null,
+        "ref",
+        "fk_loan_copy,idx_loan_card_return,idx_loan_catalog_card",
+        "idx_loan_catalog_card",
+        "4",
+        "pinecrest_library.m.Catalog_ID",
+        13,
+        100.0,
+        "Using index"
       ]
     ],
-    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=140..140 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=140..140 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=140..140 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(`coalesce(t.loan_count,0)`) OVER ()   (cost=0 rows=0) (actual time=140..140 rows=5 loops=1)\n                -> Nested loop left join  (cost=760 rows=0) (actual time=140..140 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.0141..0.0226 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type = r.Membership_Type)  (cost=0.27..164 rows=607) (actual time=28.1..28.1 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=140..140 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=140..140 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=140..140 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=15182 rows=0) (actual time=72.6..123 rows=14615 loops=1)\n                                        -> Table scan on a  (cost=2.5..2.5 rows=0) (actual time=72.6..75.5 rows=14615 loops=1)\n                                            -> Materialize  (cost=0..0 rows=0) (actual time=72.6..72.6 rows=14615 loops=1)\n                                                -> Table scan on <temporary>  (actual time=67.7..70.2 rows=14615 loops=1)\n                                                    -> Aggregate using temporary table  (actual time=67.7..67.7 rows=14615 loops=1)\n                                                        -> Nested loop inner join  (cost=7942 rows=60720) (actual time=0.0443..42.2 rows=41763 loops=1)\n                                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre = 'Science')  (cost=775 rows=4190) (actual time=0.0323..2.51 rows=4190 loops=1)\n                                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID = m.Catalog_ID)  (cost=0.262 rows=14.5) (actual time=0.00493..0.00825 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number = a.Card_Number)  (cost=0.25 rows=1) (actual time=0.00289..0.00295 rows=1 loops=14615)\n",
-    "root_ms": 140.0
+    "explain_analyze": "-> Sort: loan_count DESC, r.Membership_Type  (actual time=215..215 rows=5 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=215..215 rows=5 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=215..215 rows=5 loops=1)\n            -> Window aggregate with buffering: sum(coalesce(t.loan_count,0)) OVER ()   (actual time=215..215 rows=5 loops=1)\n                -> Nested loop left join  (cost=722 rows=0) (actual time=215..215 rows=5 loops=1)\n                    -> Covering index scan on r using PRIMARY  (cost=0.75 rows=5) (actual time=0.017..0.0307 rows=5 loops=1)\n                    -> Index lookup on t using <auto_key0> (Membership_Type=r.Membership_Type)  (cost=0.27..156 rows=577) (actual time=42.9..42.9 rows=1 loops=5)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=215..215 rows=5 loops=1)\n                            -> Table scan on <temporary>  (actual time=214..214 rows=5 loops=1)\n                                -> Aggregate using temporary table  (actual time=214..214 rows=5 loops=1)\n                                    -> Nested loop inner join  (cost=14430 rows=0) (actual time=105..171 rows=14615 loops=1)\n                                        -> Table scan on a  (cost=2.5..2.5 rows=0) (actual time=105..110 rows=14615 loops=1)\n                                            -> Materialize  (cost=0..0 rows=0) (actual time=105..105 rows=14615 loops=1)\n                                                -> Table scan on <temporary>  (actual time=99.3..102 rows=14615 loops=1)\n                                                    -> Aggregate using temporary table  (actual time=99.3..99.3 rows=14615 loops=1)\n                                                        -> Nested loop inner join  (cost=10866 rows=57711) (actual time=0.059..68.1 rows=41763 loops=1)\n                                                            -> Covering index lookup on m using idx_material_genre_lang_year (Genre='Science')  (cost=801 rows=4190) (actual time=0.0443..4.19 rows=4190 loops=1)\n                                                            -> Covering index lookup on l using idx_loan_catalog_card (Catalog_ID=m.Catalog_ID)  (cost=1.03 rows=13.8) (actual time=0.00854..0.0136 rows=9.97 loops=4190)\n                                        -> Single-row index lookup on p using PRIMARY (Card_Number=a.Card_Number)  (cost=0.25 rows=1) (actual time=0.00367..0.00373 rows=1 loops=14615)\n",
+    "root_ms": 215.0
   }
 ]

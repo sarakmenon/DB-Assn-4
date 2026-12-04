@@ -1,0 +1,502 @@
+{
+  "version": "8.0.36",
+  "timestamp": "2026-12-04 02:00:40",
+  "date": "2026-12-04",
+  "session_time_zone": "SYSTEM",
+  "server_system_time_zone": "Central Standard Time",
+  "session_isolation": "REPEATABLE-READ",
+  "counts": {
+    "accesses": 100000,
+    "book": 25000,
+    "cd": 5000,
+    "copy": 100000,
+    "created_by": 67636,
+    "creator": 15000,
+    "digital_material": 15000,
+    "dvd": 5000,
+    "e_book": 10000,
+    "loan": 500000,
+    "material": 50000,
+    "membership_rules": 5,
+    "patron": 20000,
+    "patron_phone": 23927,
+    "physical_material": 35000,
+    "publisher": 500,
+    "reserves": 50000,
+    "section_floor": 12,
+    "shelf": 240,
+    "staff": 100,
+    "streaming": 5000,
+    "zip_info": 10
+  },
+  "active": 30000,
+  "seed_reference_date": "2026-11-18",
+  "overdue_at_seed_date": 25000,
+  "overdue_at_benchmark_date": 29273,
+  "late_returns_seed_rows": 23426,
+  "version_comment": "MySQL Community Server - GPL",
+  "phase": "indexed_fulltext",
+  "index_signature": [
+    [
+      "accesses",
+      "fk_access_digital",
+      1,
+      1,
+      "catalog_id"
+    ],
+    [
+      "accesses",
+      "fk_access_patron",
+      1,
+      1,
+      "card_number"
+    ],
+    [
+      "accesses",
+      "primary",
+      0,
+      1,
+      "access_id"
+    ],
+    [
+      "book",
+      "isbn",
+      0,
+      1,
+      "isbn"
+    ],
+    [
+      "book",
+      "primary",
+      0,
+      1,
+      "catalog_id"
+    ],
+    [
+      "cd",
+      "primary",
+      0,
+      1,
+      "catalog_id"
+    ],
+    [
+      "copy",
+      "fk_copy_shelf",
+      1,
+      1,
+      "shelf_id"
+    ],
+    [
+      "copy",
+      "primary",
+      0,
+      1,
+      "catalog_id"
+    ],
+    [
+      "copy",
+      "primary",
+      0,
+      2,
+      "copy_number"
+    ],
+    [
+      "created_by",
+      "fk_created_creator",
+      1,
+      1,
+      "creator_id"
+    ],
+    [
+      "created_by",
+      "primary",
+      0,
+      1,
+      "catalog_id"
+    ],
+    [
+      "created_by",
+      "primary",
+      0,
+      2,
+      "creator_id"
+    ],
+    [
+      "creator",
+      "primary",
+      0,
+      1,
+      "creator_id"
+    ],
+    [
+      "digital_material",
+      "primary",
+      0,
+      1,
+      "catalog_id"
+    ],
+    [
+      "dvd",
+      "primary",
+      0,
+      1,
+      "catalog_id"
+    ],
+    [
+      "e_book",
+      "primary",
+      0,
+      1,
+      "catalog_id"
+    ],
+    [
+      "loan",
+      "fk_loan_copy",
+      1,
+      1,
+      "catalog_id"
+    ],
+    [
+      "loan",
+      "fk_loan_copy",
+      1,
+      2,
+      "copy_number"
+    ],
+    [
+      "loan",
+      "fk_loan_staff",
+      1,
+      1,
+      "employee_id"
+    ],
+    [
+      "loan",
+      "idx_loan_card_return",
+      1,
+      1,
+      "card_number"
+    ],
+    [
+      "loan",
+      "idx_loan_card_return",
+      1,
+      2,
+      "return_date"
+    ],
+    [
+      "loan",
+      "idx_loan_catalog_card",
+      1,
+      1,
+      "catalog_id"
+    ],
+    [
+      "loan",
+      "idx_loan_catalog_card",
+      1,
+      2,
+      "card_number"
+    ],
+    [
+      "loan",
+      "idx_loan_checkout_catalog",
+      1,
+      1,
+      "checkout_date"
+    ],
+    [
+      "loan",
+      "idx_loan_checkout_catalog",
+      1,
+      2,
+      "catalog_id"
+    ],
+    [
+      "loan",
+      "idx_loan_return_due",
+      1,
+      1,
+      "return_date"
+    ],
+    [
+      "loan",
+      "idx_loan_return_due",
+      1,
+      2,
+      "due_date"
+    ],
+    [
+      "loan",
+      "primary",
+      0,
+      1,
+      "loan_id"
+    ],
+    [
+      "material",
+      "fk_material_publisher",
+      1,
+      1,
+      "publisher_id"
+    ],
+    [
+      "material",
+      "idx_material_genre_lang_year",
+      1,
+      1,
+      "genre"
+    ],
+    [
+      "material",
+      "idx_material_genre_lang_year",
+      1,
+      2,
+      "language"
+    ],
+    [
+      "material",
+      "idx_material_genre_lang_year",
+      1,
+      3,
+      "pub_year"
+    ],
+    [
+      "material",
+      "idx_material_title_fulltext",
+      1,
+      1,
+      "title"
+    ],
+    [
+      "material",
+      "primary",
+      0,
+      1,
+      "catalog_id"
+    ],
+    [
+      "membership_rules",
+      "primary",
+      0,
+      1,
+      "membership_type"
+    ],
+    [
+      "patron",
+      "email",
+      0,
+      1,
+      "email"
+    ],
+    [
+      "patron",
+      "fk_patron_membership",
+      1,
+      1,
+      "membership_type"
+    ],
+    [
+      "patron",
+      "fk_patron_zip",
+      1,
+      1,
+      "zip"
+    ],
+    [
+      "patron",
+      "primary",
+      0,
+      1,
+      "card_number"
+    ],
+    [
+      "patron_phone",
+      "primary",
+      0,
+      1,
+      "card_number"
+    ],
+    [
+      "patron_phone",
+      "primary",
+      0,
+      2,
+      "phone"
+    ],
+    [
+      "physical_material",
+      "primary",
+      0,
+      1,
+      "catalog_id"
+    ],
+    [
+      "publisher",
+      "fk_publisher_zip",
+      1,
+      1,
+      "zip"
+    ],
+    [
+      "publisher",
+      "primary",
+      0,
+      1,
+      "publisher_id"
+    ],
+    [
+      "reserves",
+      "fk_reserves_material",
+      1,
+      1,
+      "catalog_id"
+    ],
+    [
+      "reserves",
+      "fk_reserves_patron",
+      1,
+      1,
+      "card_number"
+    ],
+    [
+      "reserves",
+      "primary",
+      0,
+      1,
+      "reservation_id"
+    ],
+    [
+      "section_floor",
+      "primary",
+      0,
+      1,
+      "section"
+    ],
+    [
+      "shelf",
+      "fk_shelf_section",
+      1,
+      1,
+      "section"
+    ],
+    [
+      "shelf",
+      "primary",
+      0,
+      1,
+      "shelf_id"
+    ],
+    [
+      "staff",
+      "email",
+      0,
+      1,
+      "email"
+    ],
+    [
+      "staff",
+      "primary",
+      0,
+      1,
+      "employee_id"
+    ],
+    [
+      "streaming",
+      "primary",
+      0,
+      1,
+      "catalog_id"
+    ],
+    [
+      "zip_info",
+      "primary",
+      0,
+      1,
+      "zip"
+    ]
+  ],
+  "operations": [
+    {
+      "name": "Exact ISBN catalog",
+      "parameters": {
+        "isbn": "9780000020000",
+        "catalog_id": 20000,
+        "page": 1,
+        "sort": "title ASC"
+      }
+    },
+    {
+      "name": "Keyword catalog",
+      "parameters": {
+        "keyword": "Climate",
+        "genre": "Science",
+        "language": "English",
+        "page": 1,
+        "sort": "publication year DESC"
+      }
+    },
+    {
+      "name": "Checkout transaction",
+      "parameters": {
+        "card": 146,
+        "catalog_id": 20000,
+        "copy": 3,
+        "employee": 1,
+        "database_date": "2026-12-04"
+      }
+    },
+    {
+      "name": "Return transaction",
+      "parameters": {
+        "loan": 86,
+        "card": 5020,
+        "catalog_id": 8,
+        "copy": 2,
+        "due": "2026-11-11",
+        "database_date": "2026-12-04"
+      }
+    },
+    {
+      "name": "Patron dashboard",
+      "parameters": {
+        "card": 146,
+        "history_count": 30,
+        "history_page": 1
+      }
+    },
+    {
+      "name": "Staff overdue report",
+      "parameters": {
+        "database_date": "2026-12-04",
+        "page": 1,
+        "limit": 20
+      }
+    },
+    {
+      "name": "Monthly top 10",
+      "parameters": {
+        "month": "2025-10",
+        "start": "2025-10-01",
+        "end_exclusive": "2025-11-01",
+        "qualifying_loans": 8013
+      }
+    },
+    {
+      "name": "Genre by membership",
+      "parameters": {
+        "genre": "Science",
+        "qualifying_loans": 41763
+      }
+    },
+    {
+      "name": "Title-only catalog",
+      "parameters": {
+        "keyword": "Climate",
+        "page": 1,
+        "sort": "title ASC"
+      }
+    }
+  ],
+  "schema_note": "C3-stage original schema and report SQL; no later D3 or C5 changes"
+}

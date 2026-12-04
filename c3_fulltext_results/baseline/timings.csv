@@ -1,0 +1,53 @@
+id,operation,statement,access_key_table_estimates,root_estimated_rows,root_actual_rows,actual_output_or_affected_rows,median_client_ms,median_root_ms,client_run_1_ms,client_run_2_ms,client_run_3_ms,client_run_4_ms,client_run_5_ms,root_run_1_ms,root_run_2_ms,root_run_3_ms,root_run_4_ms,root_run_5_ms
+1.1,Exact ISBN catalog,Genre choices,MATERIAL ALL - (49862),,12.0,12,45.8342,50.6,45.8342,44.4031,46.093,45.7464,45.9247,52.0,49.8,49.8,50.6,52.2
+1.2,Exact ISBN catalog,Language choices,MATERIAL ALL - (49862),,6.0,6,39.792,48.8,39.5084,44.0592,55.2506,38.7385,39.792,43.3,48.8,43.1,51.3,53.0
+1.3,Exact ISBN catalog,Timestamp,No tables used - - (-),1.0,1.0,1,0.1902,0.0003,0.4606,0.3204,0.1902,0.1566,0.1415,0.0005,0.0005,0.0003,0.0003,0.0003
+1.4,Exact ISBN catalog,Match count,isbn const ISBN (1) / m const PRIMARY (1),1.0,1.0,1,0.1922,0.0009,0.2114,0.1922,0.2435,0.1872,0.1648,0.0012,0.0009,0.0009,0.0009,0.0008
+1.5,Exact ISBN catalog,Result page,isbn const ISBN (1) / m const PRIMARY (1),1.0,1.0,1,0.2024,0.0005,0.2088,0.2024,0.1934,0.2034,0.1926,0.0005,0.0005,0.0005,0.0005,0.0004
+1.6,Exact ISBN catalog,Creator details,cb ref PRIMARY (2) / c eq_ref PRIMARY (1),,2.0,2,0.2185,0.019,0.4779,0.2306,0.2185,0.2092,0.2037,0.0219,0.0194,0.019,0.019,0.0178
+1.7,Exact ISBN catalog,Subtype and availability,m const PRIMARY (1) / p const PRIMARY (1) / d const PRIMARY (0) / b const PRIMARY (1) / cd const PRIMARY (0) / dvd const PRIMARY (0) / e const PRIMARY (0) / s const PRIMARY (0) / a ref fk_access_digital (1) / a ref fk_access_digital (1) / cp ref PRIMARY (3),1.0,1.0,1,0.444,0.0001,0.5204,0.4565,0.444,0.4013,0.4403,0.0001,0.0001,0.0001,0.0002,0.0
+2.1,Keyword catalog,Genre choices,MATERIAL ALL - (49862),,12.0,12,46.3229,58.4,45.6797,47.1336,43.889,46.3229,53.9526,52.2,45.5,65.5,58.7,58.4
+2.2,Keyword catalog,Language choices,MATERIAL ALL - (49862),,6.0,6,46.2408,49.8,38.1603,42.157,49.0719,46.2408,51.4233,42.7,48.4,49.8,52.6,49.8
+2.3,Keyword catalog,Timestamp,No tables used - - (-),1.0,1.0,1,0.1611,0.0002,0.1733,0.1415,0.1288,0.1611,0.1841,0.0,0.0002,0.0,0.0003,0.0003
+2.4,Keyword catalog,Match count,m ALL - (49862),1.0,1.0,1,43.7484,48.7,43.7484,43.8026,52.0481,39.4875,43.0974,48.8,52.6,43.5,47.4,48.7
+2.5,Keyword catalog,Result page,m ALL - (49862),20.0,20.0,20,48.2148,56.2,48.2148,52.2112,46.5241,46.0963,50.249,56.8,57.4,56.2,50.5,43.7
+2.6,Keyword catalog,Creator details,cb range PRIMARY (28) / c eq_ref PRIMARY (1),,28.0,28,0.4866,0.0874,0.5984,0.4866,0.544,0.4783,0.467,0.0917,0.0874,0.0884,0.0865,0.0865
+2.7,Keyword catalog,Subtype and availability,m range PRIMARY (20) / p eq_ref PRIMARY (1) / d eq_ref PRIMARY (1) / b eq_ref PRIMARY (1) / cd eq_ref PRIMARY (1) / dvd eq_ref PRIMARY (1) / e eq_ref PRIMARY (1) / s eq_ref PRIMARY (1) / a ALL - (100000) / a ALL - (100000) / cp ref PRIMARY (1),20.0,20.0,20,164.9037,0.949,170.1519,164.9037,174.39,157.1311,163.9098,0.946,0.968,0.822,1.31,0.949
+3.1,Checkout transaction,Patron lock,PATRON const PRIMARY (1),1.0,1.0,1,0.156,0.0002,0.2576,0.1764,0.156,0.1478,0.1462,0.0002,0.0001,0.0003,0.0002,0.0001
+3.2,Checkout transaction,Copy lock,COPY const PRIMARY (1),1.0,1.0,1,0.137,0.0001,0.1377,0.1346,0.137,0.1399,0.1324,0.0001,0.0,0.0001,0.0,0.0002
+3.3,Checkout transaction,Membership lock,MEMBERSHIP_RULES const PRIMARY (1),1.0,1.0,1,0.1455,0.0002,0.1705,0.1455,0.1418,0.1422,0.2624,0.0002,0.0002,0.0,0.0001,0.0002
+3.4,Checkout transaction,Other active loan,LOAN range fk_loan_copy (3),0.3,0.0,0,0.1979,0.0148,0.1979,0.1978,0.2165,0.1979,0.1839,0.0144,0.0148,0.0196,0.0182,0.014
+3.5,Checkout transaction,Patron active count,LOAN ref fk_loan_patron (34),1.0,1.0,1,0.2088,0.0436,0.4095,0.2088,0.1965,0.2293,0.208,0.0616,0.0434,0.0428,0.0455,0.0436
+3.6,Checkout transaction,Database date,No tables used - - (-),1.0,1.0,1,0.0975,0.0002,0.0995,0.0914,0.1102,0.0975,0.0908,0.0002,0.0002,0.0003,0.0002,0.0001
+3.7,Checkout transaction,Insert loan,LOAN ALL - (-),,,1,0.7572,,0.7572,12.7832,0.5162,8.344,0.6296,,,,,
+3.8,Checkout transaction,Set copy checked out,COPY range PRIMARY (1),,,1,0.7384,,0.7384,0.6757,0.9724,1.2263,0.3511,,,,,
+3.9,Checkout transaction,Read title,MATERIAL const PRIMARY (1),1.0,1.0,1,0.1969,0.0001,0.2972,0.1969,0.1859,0.4326,0.1573,0.0002,0.0001,0.0002,0.0,0.0
+4.1,Return transaction,Read loan keys,LOAN const PRIMARY (1),1.0,1.0,1,0.2241,0.0001,0.2318,0.1978,0.2042,0.2241,0.4194,0.0001,0.0,0.0001,0.0002,0.0003
+4.2,Return transaction,Patron lock,PATRON const PRIMARY (1),1.0,1.0,1,0.2538,0.0002,0.3963,0.2538,0.2664,0.2379,0.1657,0.0002,0.0002,0.0003,0.0,0.0002
+4.3,Return transaction,Copy lock,COPY const PRIMARY (1),1.0,1.0,1,0.185,0.0002,0.185,0.1849,0.1709,0.1874,0.2858,0.0002,0.0002,0.0,0.0,0.0002
+4.4,Return transaction,Loan lock,LOAN const PRIMARY (1),1.0,1.0,1,0.1669,0.0002,0.1871,0.1669,0.1632,0.1634,0.1998,0.0001,0.0002,0.0002,0.0002,0.0
+4.5,Return transaction,Other active loan,LOAN range fk_loan_copy (2),0.2,0.0,0,0.1877,0.0086,0.2217,0.1877,0.1785,0.2045,0.1838,0.0089,0.0084,0.0103,0.0086,0.0082
+4.6,Return transaction,Membership lock,MEMBERSHIP_RULES const PRIMARY (1),1.0,1.0,1,0.1527,0.0002,0.1485,0.1425,0.1893,0.1527,0.1629,0.0001,0.0004,0.0002,0.0001,0.0002
+4.7,Return transaction,Database date,No tables used - - (-),1.0,1.0,1,0.0931,0.0002,0.1102,0.0904,0.1045,0.0931,0.0877,0.0003,0.0001,0.0002,0.0002,0.0001
+4.8,Return transaction,Update return and fine,LOAN range PRIMARY (1),,,1,0.5026,,0.4124,0.5954,0.656,0.4168,0.5026,,,,,
+4.9,Return transaction,Set copy available,COPY range PRIMARY (1),,,1,0.6144,,0.4369,0.6907,0.5773,0.6144,0.9112,,,,,
+4.10,Return transaction,Read title,MATERIAL const PRIMARY (1),1.0,1.0,1,0.19,0.0001,0.2371,0.217,0.19,0.1683,0.1634,0.0,0.0001,0.0002,0.0002,0.0001
+5.1,Patron dashboard,Patron and membership,p const PRIMARY (1) / r const PRIMARY (1),1.0,1.0,1,0.1632,0.0001,0.1787,0.1632,0.1597,0.1576,0.2683,0.0001,0.0001,0.0,0.0,0.0002
+5.2,Patron dashboard,Database date,No tables used - - (-),1.0,1.0,1,0.12,0.0001,1.528,0.1544,0.12,0.0964,0.0941,0.0002,0.0001,0.0001,0.0,0.0001
+5.3,Patron dashboard,Loan summary,LOAN ref fk_loan_patron (34),1.0,1.0,1,0.3793,0.0905,1.2299,0.357,0.3793,0.6554,0.3491,0.113,0.0905,0.0853,0.105,0.0864
+5.4,Patron dashboard,Current loans,l ref fk_loan_patron (34) / m eq_ref PRIMARY (1) / p eq_ref PRIMARY (1) / d eq_ref PRIMARY (1) / b eq_ref PRIMARY (1) / cd eq_ref PRIMARY (1) / dvd eq_ref PRIMARY (1) / e eq_ref PRIMARY (1) / s eq_ref PRIMARY (1),34.0,4.0,4,0.7316,0.137,0.8059,1.1832,0.5652,0.7316,0.5177,0.152,0.173,0.119,0.137,0.116
+5.5,Patron dashboard,History page,l ref fk_loan_patron (34) / m eq_ref PRIMARY (1) / p eq_ref PRIMARY (1) / d eq_ref PRIMARY (1) / b eq_ref PRIMARY (1) / cd eq_ref PRIMARY (1) / dvd eq_ref PRIMARY (1) / e eq_ref PRIMARY (1) / s eq_ref PRIMARY (1),20.0,20.0,20,0.8496,0.296,0.8584,0.8633,0.8089,0.7944,0.8496,0.295,0.298,0.296,0.293,0.312
+6.1,Staff overdue report,Database date,No tables used - - (-),1.0,1.0,1,0.102,0.0002,0.1105,0.102,0.1008,0.0948,0.16,0.0,0.0003,0.0002,0.0002,0.0005
+6.2,Staff overdue report,Overdue count,LOAN ALL - (498646),1.0,1.0,1,242.4547,298.0,237.2672,241.0824,242.4547,247.294,249.0571,298.0,298.0,297.0,317.0,302.0
+6.3,Staff overdue report,Overdue page,r ALL - (5) / z ALL - (10) / p ref fk_patron_zip (1) / l ref fk_loan_patron (25) / m eq_ref PRIMARY (1),,20.0,20,3304.8081,3390.0,3259.3581,3312.9355,3304.8081,3313.2952,3181.7676,3408.0,3468.0,3390.0,3326.0,3288.0
+6.4,Staff overdue report,Patron phones,PATRON_PHONE range PRIMARY (26),26.0,26.0,26,0.5479,0.0455,1.487,0.6016,0.5479,0.5393,0.4766,0.0517,0.0559,0.0455,0.0425,0.0427
+7.1,Monthly top 10,Top 10 ranking and material joins,<derived2> ALL - (10) / m eq_ref PRIMARY (1) / p eq_ref PRIMARY (1) / d eq_ref PRIMARY (1) / b eq_ref PRIMARY (1) / cd eq_ref PRIMARY (1) / dvd eq_ref PRIMARY (1) / e eq_ref PRIMARY (1) / s eq_ref PRIMARY (1) / LOAN index fk_loan_copy (498646),,10.0,10,1630.3093,1755.0,1615.8174,1630.3093,1620.6953,1713.5587,1823.5089,1702.0,1755.0,1758.0,1845.0,1750.0
+8.1,Genre by membership,Genre choices,MATERIAL ALL - (49862),,12.0,12,45.1704,52.5,48.2326,46.4347,35.4261,44.8985,45.1704,58.5,53.9,44.5,52.5,46.4
+8.2,Genre by membership,Genre aggregates and membership totals,r index PRIMARY (5) / <derived2> ref <auto_key0> (656) / m ALL - (49862) / l ref fk_loan_copy (13) / p eq_ref PRIMARY (1),,5.0,5,464.5942,528.0,464.5942,477.8424,441.91,471.1122,443.4175,532.0,528.0,528.0,524.0,503.0
+9.1,Title-only catalog,Genre choices,MATERIAL ALL - (49862),,12.0,12,43.2186,46.2,43.2186,39.4881,45.1525,43.8495,40.6053,38.2,46.1,46.2,50.8,50.7
+9.2,Title-only catalog,Language choices,MATERIAL ALL - (49862),,6.0,6,37.4539,41.2,38.4106,37.4539,24.4519,36.5458,41.1361,41.2,40.5,39.4,46.1,47.4
+9.3,Title-only catalog,Timestamp,No tables used - - (-),1.0,1.0,1,0.2164,0.0002,0.292,0.3009,0.2164,0.1989,0.1872,0.0002,0.0002,0.0001,0.0002,0.0003
+9.4,Title-only catalog,Match count,m ALL - (49862),1.0,1.0,1,49.9902,57.3,49.9902,46.362,49.9508,51.6389,56.28,57.3,56.5,56.0,59.5,64.5
+9.5,Title-only catalog,Result page,m ALL - (49862),20.0,20.0,20,74.1832,75.5,74.582,73.1048,74.1832,77.5952,71.6694,80.1,75.5,83.1,74.8,68.0
+9.6,Title-only catalog,Creator details,cb range PRIMARY (25) / c eq_ref PRIMARY (1),,25.0,25,0.7891,0.101,0.7891,0.8977,0.961,0.6768,0.6256,0.231,0.126,0.1,0.101,0.0909
+9.7,Title-only catalog,Subtype and availability,m range PRIMARY (20) / p eq_ref PRIMARY (1) / d eq_ref PRIMARY (1) / b eq_ref PRIMARY (1) / cd eq_ref PRIMARY (1) / dvd eq_ref PRIMARY (1) / e eq_ref PRIMARY (1) / s eq_ref PRIMARY (1) / a ALL - (99914) / a ALL - (99914) / cp ref PRIMARY (1),20.0,20.0,20,448.3305,1.12,437.2809,409.5688,461.49,467.354,448.3305,1.11,1.03,1.6,1.39,1.12
